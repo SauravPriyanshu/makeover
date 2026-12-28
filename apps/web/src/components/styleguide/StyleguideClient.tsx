@@ -27,6 +27,7 @@ import {
   useToast,
 } from '@/components/ui';
 import { Navbar, WhatsAppButton } from '@/components/layout';
+import { BeforeAfterSlider } from '@/components/portfolio';
 
 const CHIP_CATEGORIES = [
   { id: 'all', label: 'All looks', count: 48 },
@@ -383,6 +384,27 @@ export function StyleguideClient({
             />
             <p className="text-sm text-espresso-muted">Square · 1:1</p>
           </div>
+        </div>
+      </section>
+
+      {/* Before / After slider preview */}
+      <section aria-labelledby="sg-ba" className="space-y-6">
+        <div className="space-y-2">
+          <h2 id="sg-ba">Before &amp; after slider</h2>
+          <p className="text-base text-espresso-muted">
+            4:5 clip-path comparison driven by a CSS variable with pointer drag, touch-action:
+            pan-y, visually hidden native range input, and one-shot reveal hint.
+          </p>
+        </div>
+        <div className="max-w-md">
+          <BeforeAfterSlider
+            title="Bridal transformation preview"
+            beforeImage="/images/before-bridal-1.png"
+            afterImage="/images/after-bridal-1.png"
+            beforeAlt="Bare prepped skin before bridal makeup"
+            afterAlt="Finished soft bridal makeup look"
+            aspect="editorial"
+          />
         </div>
       </section>
 
