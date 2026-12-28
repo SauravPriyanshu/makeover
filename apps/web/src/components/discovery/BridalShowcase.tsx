@@ -32,7 +32,7 @@ function FeatureStatus({ value }: { value: PackageFeatureValue }) {
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-sm text-espresso-muted/75">
+    <span className="inline-flex items-center gap-1.5 text-sm text-espresso-muted">
       <Minus className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
       <span className="sr-only">Not included</span>
     </span>
@@ -168,7 +168,7 @@ export function BridalShowcase({ occasions, packages, looks }: BridalShowcasePro
                     <li key={feat.label} className="flex items-center justify-between gap-3">
                       <span
                         className={
-                          feat.value === 'no' ? 'text-espresso-muted/75' : 'text-espresso'
+                          feat.value === 'no' ? 'text-espresso-muted' : 'text-espresso'
                         }
                       >
                         {feat.label}

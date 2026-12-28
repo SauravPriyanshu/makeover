@@ -60,7 +60,10 @@ export function HorizontalGallery({ items }: HorizontalGalleryProps) {
     <div ref={sectionRef} className="overflow-x-clip py-4">
       <div
         ref={trackRef}
-        className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 lg:w-max lg:overflow-visible lg:pb-0"
+        role="region"
+        aria-label="Campaign and stage gallery"
+        tabIndex={0}
+        className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 focus-visible:outline-2 focus-visible:outline-gold lg:w-max lg:overflow-visible lg:pb-0"
       >
         {items.map((item, idx) => (
           <figure

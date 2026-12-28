@@ -233,7 +233,6 @@ export function Navbar({
           <div className="hidden items-center gap-3 lg:flex">
             <Link
               href="/saved"
-              aria-label={`Saved looks (${savedCount})`}
               aria-current={pathname === '/saved' ? 'page' : undefined}
               className={cn(
                 'inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-3 font-sans text-sm font-medium transition-colors duration-[var(--duration-hover)] focus-visible:outline-2 focus-visible:outline-offset-3',
@@ -244,9 +243,8 @@ export function Navbar({
               )}
             >
               <Bookmark className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-              <span className="tabular-nums" aria-hidden="true">
-                {savedCount}
-              </span>
+              <span className="sr-only">Saved looks </span>
+              <span className="tabular-nums">{savedCount}</span>
             </Link>
 
             <Link
@@ -266,16 +264,14 @@ export function Navbar({
           <div className="flex items-center gap-1 lg:hidden">
             <Link
               href="/saved"
-              aria-label={`Saved looks (${savedCount})`}
               className={cn(
                 'inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-[var(--radius-control)] px-2 text-sm font-medium transition-colors',
                 onLightHeroInk ? 'hover:bg-ivory/15' : 'hover:bg-nude',
               )}
             >
               <Bookmark className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-              <span className="tabular-nums" aria-hidden="true">
-                {savedCount}
-              </span>
+              <span className="sr-only">Saved looks </span>
+              <span className="tabular-nums">{savedCount}</span>
             </Link>
 
             <button
