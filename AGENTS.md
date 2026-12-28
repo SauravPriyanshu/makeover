@@ -15,7 +15,7 @@ You are three people in one: a senior product designer, a senior frontend UI eng
 
 ## Stack
 - pnpm workspaces: `apps/web`, `apps/api`, `packages/shared`.
-- Web: Next.js (App Router), React, TypeScript (strict), Tailwind CSS, Motion, GSAP with ScrollTrigger (scroll story and horizontal gallery only), React Hook Form, Zod, lucide-react, next/image, next/font.
+- Web: Next.js (App Router), React, TypeScript (strict), Tailwind CSS, Motion, Lenis, GSAP (ScrollTrigger, Flip, SplitText), @gsap/react, React Hook Form, Zod, lucide-react, next/image, next/font.
 - API: Node.js, Express, TypeScript, Mongoose, Zod, helmet, express-rate-limit, argon2, pino.
 - MongoDB Atlas for data, Cloudinary for images.
 - Tests: Vitest, Supertest, Playwright, axe.
@@ -37,30 +37,29 @@ packages/shared/src/   Zod schemas and types
 - Set Express `trust proxy` correctly so rate limits see the visitor's IP.
 
 ## Design system
-Theme: modern luxury beauty studio. Editorial, warm, feminine and calm. Ivory is the base, espresso gives structure, rose gives identity, gold is rare. The site must not look all pink or like a cosmetics shop.
+Theme: modern luxury beauty studio. Editorial, warm, feminine and calm. Ivory and sand give soft luminous ground, espresso anchors structure, bronze adds restraint and craft.
 
 ### Colours
 Define as CSS variables, expose as Tailwind tokens, and never write raw hex in components.
 
 | Token | Value | Use |
 |---|---|---|
-| ivory | #F8F1EA | page background |
+| ivory | #FAF8F5 | page background |
 | white | #FFFFFF | cards, navbar |
-| nude | #E9DDD3 | section fills, dividers |
-| champagne | #DDBBB3 | soft fills, empty image frames |
-| dusty-rose | #A66E68 | icons, decoration, text 24px and up only |
-| rose-deep | #85524C | small rose text, secondary buttons with white text |
-| espresso | #49372F | text, primary buttons, footer |
-| gold | #C6A477 | thin lines and icons; text only on espresso |
-| field-border | #8C7568 | input borders |
+| sand | #F2EDE6 | secondary surface, section fills, dividers |
+| espresso | #1E1B18 | text, primary buttons, footer |
+| bronze | #9E8264 | hairlines, icons, text 24px and larger only |
+| bronze-deep | #7A6249 | small text and labels |
+| field-border | #8A7B6B | input borders |
 | error | #9B2C2C | errors |
 | success | #3F6B4F | success |
 
-Contrast: dusty rose on ivory is 3.7:1, white on dusty rose 4.2:1, gold on ivory 2.1:1. None of these pairs may carry small text.
+Keep `error` (`#9B2C2C`) and `success` (`#3F6B4F`) unchanged. Never use `bronze` (`#9E8264`) for small text on `ivory` or `sand` — use `bronze-deep` (`#7A6249`).
 
 ### Type
-- Cormorant Garamond for headings, 24px and larger only. Manrope for body, buttons and navigation.
+- Cormorant Garamond for display headings (24px and larger only). Plus Jakarta Sans for body, navigation, buttons, and labels.
 - Load with next/font, subsets `latin` and `latin-ext` (for the rupee sign).
+- Uppercase micro-labels: at least 12px (`0.75rem`), `0.18em` letter spacing, applied with CSS only (never type uppercase raw in content).
 - H1 clamp(2.75rem, 6vw, 5rem), H2 clamp(2rem, 4vw, 3.25rem), H3 1.5rem, body 1rem to 1.125rem, small 0.875rem.
 - Sentence case. Keep body lines under 70 characters.
 
