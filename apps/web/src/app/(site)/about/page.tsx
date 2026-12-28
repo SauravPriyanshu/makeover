@@ -3,7 +3,14 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { getAboutPageData, getStudioSettings } from '@/lib/data';
 import { Card } from '@/components/ui';
-import { HairlineRule, HeadingReveal, ImageFrame, Parallax, Reveal } from '@/components/motion';
+import {
+  HairlineRule,
+  HeadingReveal,
+  ImageFrame,
+  PageTransition,
+  Parallax,
+  Reveal,
+} from '@/components/motion';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -15,7 +22,8 @@ export default async function AboutPage() {
   const [settings, data] = await Promise.all([getStudioSettings(), getAboutPageData()]);
 
   return (
-    <div>
+    <PageTransition>
+      <div>
       {/* Intimate story intro */}
       <section className="section-studio">
         <div className="container-studio grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
@@ -189,6 +197,7 @@ export default async function AboutPage() {
           </div>
         </div>
       </section>
-    </div>
+      </div>
+    </PageTransition>
   );
 }

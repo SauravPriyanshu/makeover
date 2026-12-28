@@ -3,7 +3,13 @@ import Link from 'next/link';
 import { ArrowRight, Calendar, Check, Users } from 'lucide-react';
 import { getAcademyPageData } from '@/lib/data';
 import { Card, Chip } from '@/components/ui';
-import { HairlineRule, HeadingReveal, ImageFrame, Reveal } from '@/components/motion';
+import {
+  HairlineRule,
+  HeadingReveal,
+  ImageFrame,
+  PageTransition,
+  Reveal,
+} from '@/components/motion';
 import { SyllabusExplorer } from '@/components/discovery/SyllabusExplorer';
 
 export const metadata: Metadata = {
@@ -16,7 +22,8 @@ export default async function AcademyPage() {
   const data = await getAcademyPageData();
 
   return (
-    <div>
+    <PageTransition>
+      <div>
       {/* Calm structured studio classroom hero */}
       <section className="section-studio bg-white">
         <div className="container-studio grid items-center gap-10 lg:grid-cols-12">
@@ -214,6 +221,7 @@ export default async function AcademyPage() {
           </div>
         </div>
       </section>
-    </div>
+      </div>
+    </PageTransition>
   );
 }

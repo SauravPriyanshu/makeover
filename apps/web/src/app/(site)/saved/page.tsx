@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getAllPublishedLooks } from '@/lib/data';
+import { PageTransition } from '@/components/motion';
 import { SavedBoard } from '@/components/portfolio';
 
 export const metadata: Metadata = {
@@ -11,7 +12,8 @@ export default async function SavedLooksPage() {
   const allLooks = await getAllPublishedLooks();
 
   return (
-    <section className="section-studio">
+    <PageTransition>
+      <section className="section-studio">
       <div className="container-studio space-y-10 md:space-y-12">
         <header className="max-w-2xl space-y-3">
           <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
@@ -26,6 +28,7 @@ export default async function SavedLooksPage() {
 
         <SavedBoard allLooks={allLooks} />
       </div>
-    </section>
+      </section>
+    </PageTransition>
   );
 }

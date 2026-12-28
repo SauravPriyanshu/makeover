@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
 import { useGSAP } from '@gsap/react';
+import { LayoutGroup } from 'motion/react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import type { LookListResponse, LookSort } from '@makeover/shared';
 import { PORTFOLIO_CATEGORIES } from '@makeover/shared';
@@ -212,27 +213,30 @@ export function PortfolioBrowser({
           </div>
         </div>
 
-        {/* Category chips with live counts */}
-        <div
-          role="group"
-          aria-label="Filter looks by category"
-          className="flex flex-wrap gap-2 border-t border-sand pt-4"
-        >
-          {PORTFOLIO_CATEGORIES.map((cat) => {
-            const count = data.counts[cat.slug] ?? 0;
-            const selected = activeCategory === cat.slug;
-            return (
-              <Chip
-                key={cat.slug}
-                count={count}
-                selected={selected}
-                onClick={() => updateQuery({ category: cat.slug, page: 1 }, 'push')}
-              >
-                {cat.label}
-              </Chip>
-            );
-          })}
-        </div>
+        {/* Category chips with live counts & single sliding pill */}
+        <LayoutGroup id="portfolio-filter-chips">
+          <div
+            role="group"
+            aria-label="Filter looks by category"
+            className="flex flex-wrap gap-2 border-t border-sand pt-4"
+          >
+            {PORTFOLIO_CATEGORIES.map((cat) => {
+              const count = data.counts[cat.slug] ?? 0;
+              const selected = activeCategory === cat.slug;
+              return (
+                <Chip
+                  key={cat.slug}
+                  layoutId="portfolio-chip-pill"
+                  count={count}
+                  selected={selected}
+                  onClick={() => updateQuery({ category: cat.slug, page: 1 }, 'push')}
+                >
+                  {cat.label}
+                </Chip>
+              );
+            })}
+          </div>
+        </LayoutGroup>
 
         {/* Result summary */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-espresso-muted">

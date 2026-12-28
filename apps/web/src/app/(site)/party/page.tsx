@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { getPartyPageData } from '@/lib/data';
 import { Card } from '@/components/ui';
-import { HeadingReveal } from '@/components/motion';
+import { HeadingReveal, PageTransition } from '@/components/motion';
 import { ServiceExplorer } from '@/components/discovery/ServiceExplorer';
 import { LookCard } from '@/components/portfolio';
 
@@ -17,7 +17,8 @@ export default async function PartyPage() {
   const data = await getPartyPageData();
 
   return (
-    <div>
+    <PageTransition>
+      <div>
       {/* Crisp airy white intro */}
       <section className="section-studio bg-white">
         <div className="container-studio grid items-end gap-8 lg:grid-cols-12">
@@ -98,6 +99,7 @@ export default async function PartyPage() {
           </Card>
         </div>
       </section>
-    </div>
+      </div>
+    </PageTransition>
   );
 }

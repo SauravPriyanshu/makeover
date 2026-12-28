@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getStudioSettings } from '@/lib/data';
 import { Card } from '@/components/ui';
+import { PageTransition } from '@/components/motion';
 
 export const metadata: Metadata = {
   title: 'Privacy policy',
@@ -11,7 +12,8 @@ export default async function PrivacyPage() {
   const settings = await getStudioSettings();
 
   return (
-    <section className="section-studio">
+    <PageTransition>
+      <section className="section-studio">
       <div className="container-studio max-w-3xl space-y-8">
         <header className="space-y-3">
           <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">Privacy</p>
@@ -47,6 +49,7 @@ export default async function PrivacyPage() {
           </div>
         </Card>
       </div>
-    </section>
+      </section>
+    </PageTransition>
   );
 }

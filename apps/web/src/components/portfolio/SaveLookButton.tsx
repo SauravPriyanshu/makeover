@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Bookmark } from 'lucide-react';
 import { toggleSavedLook, useSavedLookIds } from '@/lib/saved';
 import { useToast } from '@/components/ui';
@@ -23,6 +23,7 @@ export function SaveLookButton({
   const savedIds = useSavedLookIds();
   const { showToast } = useToast();
   const isSaved = savedIds.includes(lookId);
+  const [popKey, setPopKey] = useState(0);
 
   function handleClick(event: React.MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
@@ -36,6 +37,7 @@ export function SaveLookButton({
       });
       return;
     }
+    setPopKey((k) => k + 1);
     showToast({
       title: saved ? 'Saved to inspiration board' : 'Removed from saved looks',
       description: lookTitle,
@@ -59,7 +61,8 @@ export function SaveLookButton({
         )}
       >
         <Bookmark
-          className="h-4 w-4"
+          key={popKey}
+          className={cn('h-4 w-4', popKey > 0 && 'animate-save-pop')}
           strokeWidth={1.6}
           fill={isSaved ? 'currentColor' : 'none'}
           aria-hidden="true"
@@ -82,7 +85,8 @@ export function SaveLookButton({
       )}
     >
       <Bookmark
-        className="h-4 w-4 shrink-0"
+        key={popKey}
+        className={cn('h-4 w-4 shrink-0', popKey > 0 && 'animate-save-pop')}
         strokeWidth={1.6}
         fill={isSaved ? 'currentColor' : 'none'}
         aria-hidden="true"

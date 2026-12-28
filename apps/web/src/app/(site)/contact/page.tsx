@@ -9,6 +9,7 @@ import {
   getStudioSettings,
 } from '@/lib/data';
 import { Accordion, Card } from '@/components/ui';
+import { PageTransition } from '@/components/motion';
 import { EnquiryWizard } from '@/components/enquiry/EnquiryWizard';
 
 export const metadata: Metadata = {
@@ -66,7 +67,8 @@ export default async function ContactPage({
   );
 
   return (
-    <section className="section-studio">
+    <PageTransition>
+      <section className="section-studio">
       <div className="container-studio space-y-14">
         <header className="max-w-2xl space-y-3">
           <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
@@ -140,6 +142,7 @@ export default async function ContactPage({
           </aside>
         </div>
       </div>
-    </section>
+      </section>
+    </PageTransition>
   );
 }

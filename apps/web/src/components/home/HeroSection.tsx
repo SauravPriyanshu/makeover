@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { HomeContent } from '@makeover/shared';
-import { HairlineRule, ImageFrame, Parallax } from '@/components/motion';
+import { HairlineRule, ImageFrame, MagneticButton, Parallax } from '@/components/motion';
 
 export interface HeroSectionProps {
   hero: HomeContent['hero'];
@@ -48,20 +48,28 @@ export function HeroSection({ hero }: HeroSectionProps) {
             data-hero-cta="true"
             className="hero-rise-buttons flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
           >
-            <Link
-              href={hero.primaryCta.href}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-espresso px-7 font-sans text-sm font-medium tracking-[0.01em] text-ivory transition-[background-color,transform] duration-[var(--duration-hover)] ease-[var(--ease-silk)] hover:bg-espresso-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso"
-            >
-              <span>{hero.primaryCta.label}</span>
-              <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-            </Link>
+            <MagneticButton>
+              <Link
+                href={hero.primaryCta.href}
+                className="group/btn relative isolate inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-[var(--radius-control)] bg-espresso px-7 font-sans text-sm font-medium tracking-[0.01em] text-ivory transition-[color,transform] duration-[var(--duration-hover)] ease-[var(--ease-silk)] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-espresso-hover before:transition-transform before:duration-300 before:ease-[var(--ease-silk)] hover:before:scale-x-100 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso sm:w-auto"
+              >
+                <span>{hero.primaryCta.label}</span>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 transition-transform duration-[var(--duration-hover)] ease-[var(--ease-silk)] group-hover/btn:translate-x-1"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </Link>
+            </MagneticButton>
 
-            <Link
-              href={hero.secondaryCta.href}
-              className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-espresso bg-transparent px-7 font-sans text-sm font-medium tracking-[0.01em] text-espresso transition-[background-color,color,transform] duration-[var(--duration-hover)] ease-[var(--ease-silk)] hover:bg-espresso hover:text-ivory active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso"
-            >
-              {hero.secondaryCta.label}
-            </Link>
+            <MagneticButton>
+              <Link
+                href={hero.secondaryCta.href}
+                className="group/btn relative isolate inline-flex h-12 w-full items-center justify-center overflow-hidden rounded-[var(--radius-control)] border border-espresso bg-transparent px-7 font-sans text-sm font-medium tracking-[0.01em] text-espresso transition-[color,transform] duration-[var(--duration-hover)] ease-[var(--ease-silk)] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-espresso before:transition-transform before:duration-300 before:ease-[var(--ease-silk)] hover:text-ivory hover:before:scale-x-100 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso sm:w-auto"
+              >
+                {hero.secondaryCta.label}
+              </Link>
+            </MagneticButton>
           </div>
 
           {/* Quiet studio pillars — hairline separated */}

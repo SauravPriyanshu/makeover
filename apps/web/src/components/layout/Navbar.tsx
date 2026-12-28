@@ -65,8 +65,27 @@ export function Navbar({
   const [scrolled, setScrolled] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [countTick, setCountTick] = useState(0);
   // Read localStorage via useSyncExternalStore with 0 server snapshot to avoid hydration mismatches.
   const savedCount = useSyncExternalStore(subscribeSavedCount, readSavedCount, () => 0);
+
+  // Trigger count tick strictly when saved looks actually change after mount (not on initial load).
+  useEffect(() => {
+    function handleSavedUpdate() {
+      setCountTick((n) => n + 1);
+    }
+    function handleStorage(e: StorageEvent) {
+      if (e.key === null || e.key === SAVED_STORAGE_KEY) {
+        setCountTick((n) => n + 1);
+      }
+    }
+    window.addEventListener('saved-looks-updated', handleSavedUpdate);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('saved-looks-updated', handleSavedUpdate);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const servicesButtonRef = useRef<HTMLButtonElement>(null);
@@ -127,6 +146,7 @@ export function Navbar({
     <>
       <header
         data-scrolled={isSolid ? 'true' : 'false'}
+        style={preview ? undefined : { viewTransitionName: 'site-header' }}
         className={cn(
           preview ? 'relative w-full' : 'fixed inset-x-0 top-0 z-40',
           // Frosted ivory layer lives on a pseudo-element and fades only its opacity over 0.3s.
@@ -256,7 +276,12 @@ export function Navbar({
             >
               <Bookmark className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               <span className="sr-only">Saved looks </span>
-              <span className="tabular-nums">{savedCount}</span>
+              <span
+                key={`desk-${countTick}`}
+                className={cn('inline-block tabular-nums', countTick > 0 && 'animate-count-tick')}
+              >
+                {savedCount}
+              </span>
             </Link>
 
             <Link
@@ -283,7 +308,12 @@ export function Navbar({
             >
               <Bookmark className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
               <span className="sr-only">Saved looks </span>
-              <span className="tabular-nums">{savedCount}</span>
+              <span
+                key={`mob-${countTick}`}
+                className={cn('inline-block tabular-nums', countTick > 0 && 'animate-count-tick')}
+              >
+                {savedCount}
+              </span>
             </Link>
 
             <button

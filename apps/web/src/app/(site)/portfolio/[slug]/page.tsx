@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getAllPublishedLooks, getLookBySlug } from '@/lib/data';
+import { PageTransition } from '@/components/motion';
 import { LookDetailView } from '@/components/portfolio';
 
 export async function generateStaticParams() {
@@ -39,7 +40,8 @@ export default async function LookDetailPage({
   if (!detail) notFound();
 
   return (
-    <section className="section-studio">
+    <PageTransition>
+      <section className="section-studio">
       <div className="container-studio">
         <LookDetailView
           look={detail.look}
@@ -49,6 +51,7 @@ export default async function LookDetailPage({
           mode="page"
         />
       </div>
-    </section>
+      </section>
+    </PageTransition>
   );
 }

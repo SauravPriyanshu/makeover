@@ -298,10 +298,84 @@
   animation: studio-pulse 1.8s var(--ease-silk) infinite;
 }
 
+/* Micro-interactions: save pop & header count tick */
+@keyframes save-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.22);
+  }
+  72% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-save-pop {
+  animation: save-pop 0.32s var(--ease-silk);
+}
+
+@keyframes count-tick {
+  0% {
+    transform: translateY(5px) scale(0.9);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-count-tick {
+  animation: count-tick 0.28s var(--ease-silk);
+}
+
+/* View Transition page animations (old fades out 0.15s; new rises 10px & fades in 0.4s) */
+@keyframes vt-page-exit {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-vt-exit) {
+  animation: vt-page-exit 0.15s var(--ease-silk) both;
+}
+
+::view-transition-new(.page-vt-enter) {
+  animation: vt-page-enter 0.4s var(--ease-silk) both;
+}
+
 /* Honour reduced motion everywhere in CSS */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 
   *,

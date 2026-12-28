@@ -2,7 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { getEditorialPageData } from '@/lib/data';
-import { HairlineRule, HeadingReveal, HorizontalGallery } from '@/components/motion';
+import {
+  HairlineRule,
+  HeadingReveal,
+  HorizontalGallery,
+  PageTransition,
+} from '@/components/motion';
 
 export const metadata: Metadata = {
   title: 'Editorial & fashion',
@@ -14,7 +19,8 @@ export default async function EditorialPage() {
   const data = await getEditorialPageData();
 
   return (
-    <div>
+    <PageTransition>
+      <div>
       {/* High-contrast magazine espresso intro */}
       <section className="section-studio bg-espresso text-ivory">
         <div className="container-studio space-y-12">
@@ -134,6 +140,7 @@ export default async function EditorialPage() {
           </div>
         </div>
       </section>
-    </div>
+      </div>
+    </PageTransition>
   );
 }

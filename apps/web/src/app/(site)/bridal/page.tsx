@@ -3,7 +3,13 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { getBridalPageData } from '@/lib/data';
 import { Accordion, Card } from '@/components/ui';
-import { HairlineRule, HeadingReveal, ImageFrame, Reveal } from '@/components/motion';
+import {
+  HairlineRule,
+  HeadingReveal,
+  ImageFrame,
+  PageTransition,
+  Reveal,
+} from '@/components/motion';
 import { BridalShowcase } from '@/components/discovery/BridalShowcase';
 
 export const metadata: Metadata = {
@@ -16,7 +22,8 @@ export default async function BridalPage() {
   const data = await getBridalPageData();
 
   return (
-    <div>
+    <PageTransition>
+      <div>
       {/* Ceremonial warm hero */}
       <section className="section-studio bg-sand/55">
         <div className="container-studio grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
@@ -101,6 +108,7 @@ export default async function BridalPage() {
           </div>
         </div>
       </section>
-    </div>
+      </div>
+    </PageTransition>
   );
 }

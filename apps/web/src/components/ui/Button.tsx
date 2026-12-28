@@ -18,15 +18,15 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-espresso text-ivory hover:bg-espresso-hover active:scale-[0.98] disabled:bg-espresso/45 disabled:text-ivory/90',
+    'bg-espresso text-ivory before:bg-espresso-hover disabled:bg-espresso/45 disabled:text-ivory/90 disabled:before:hidden',
   secondary:
-    'bg-bronze-deep text-white hover:bg-bronze-deep-hover active:scale-[0.98] disabled:bg-bronze-deep/45 disabled:text-white/90',
+    'bg-bronze-deep text-white before:bg-bronze-deep-hover disabled:bg-bronze-deep/45 disabled:text-white/90 disabled:before:hidden',
   outline:
-    'border border-espresso bg-transparent text-espresso hover:bg-espresso hover:text-ivory active:scale-[0.98] disabled:border-field-border/45 disabled:text-espresso/45 disabled:hover:bg-transparent',
+    'border border-espresso bg-transparent text-espresso before:bg-espresso hover:text-ivory disabled:border-field-border/45 disabled:text-espresso/45 disabled:hover:text-espresso/45 disabled:before:hidden',
   ghost:
-    'bg-transparent text-espresso hover:bg-sand/80 active:scale-[0.98] disabled:text-espresso/45 disabled:hover:bg-transparent',
+    'bg-transparent text-espresso before:bg-sand/80 disabled:text-espresso/45 disabled:before:hidden',
   destructive:
-    'bg-error text-white hover:brightness-90 active:scale-[0.98] disabled:bg-error/45 disabled:text-white/90',
+    'bg-error text-white before:bg-error/90 disabled:bg-error/45 disabled:text-white/90 disabled:before:hidden',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -60,7 +60,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={isDisabled}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex shrink-0 select-none items-center justify-center gap-2 rounded-[var(--radius-control)] font-sans transition-[background-color,color,border-color,transform,filter] duration-[var(--duration-hover)] ease-[var(--ease-studio)] active:duration-[var(--duration-press)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso disabled:cursor-not-allowed disabled:active:scale-100',
+        'group/btn relative isolate inline-flex shrink-0 select-none items-center justify-center gap-2 overflow-hidden rounded-[var(--radius-control)] font-sans transition-[color,border-color,transform] duration-[var(--duration-hover)] ease-[var(--ease-silk)] active:scale-[0.98] active:duration-[var(--duration-press)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso disabled:cursor-not-allowed disabled:active:scale-100',
+        // Background wipe sweeping left-to-right on hover
+        'before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:transition-transform before:duration-300 before:ease-[var(--ease-silk)] hover:before:scale-x-100',
         variantClasses[variant],
         sizeClasses[size],
         fullWidth && 'w-full',
@@ -79,7 +81,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       )}
       {children}
       {!loading && rightIcon && (
-        <span className="inline-flex shrink-0" aria-hidden="true">
+        <span
+          className="inline-flex shrink-0 transition-transform duration-[var(--duration-hover)] ease-[var(--ease-silk)] group-hover/btn:translate-x-1"
+          aria-hidden="true"
+        >
           {rightIcon}
         </span>
       )}

@@ -15,12 +15,15 @@ export interface TextLinkProps
 }
 
 const variantClasses: Record<TextLinkVariant, string> = {
-  default: 'text-espresso hover:text-bronze-deep decoration-field-border hover:decoration-bronze-deep',
-  rose: 'text-bronze-deep hover:text-espresso decoration-bronze-deep/55 hover:decoration-espresso',
-  muted: 'text-espresso-muted hover:text-espresso decoration-field-border/70 hover:decoration-espresso',
-  onDark: 'text-bronze hover:text-ivory decoration-bronze/60 hover:decoration-ivory',
+  default: 'text-espresso hover:text-bronze-deep after:bg-bronze-deep',
+  rose: 'text-bronze-deep hover:text-espresso after:bg-espresso',
+  muted: 'text-espresso-muted hover:text-espresso after:bg-espresso',
+  onDark: 'text-bronze hover:text-ivory after:bg-ivory',
 };
 
+/**
+ * Editorial text link whose underline draws smoothly from the left on hover/focus.
+ */
 export function TextLink({
   href,
   variant = 'default',
@@ -31,8 +34,12 @@ export function TextLink({
   ...rest
 }: TextLinkProps) {
   const classes = cn(
-    'inline-flex min-h-6 items-center gap-1 font-sans text-sm font-medium underline-offset-4 transition-colors duration-[var(--duration-hover)] ease-[var(--ease-studio)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso rounded-sm',
-    underline === 'always' ? 'underline decoration-1' : 'no-underline hover:underline hover:decoration-1',
+    'relative inline-flex min-h-6 items-center gap-1 rounded-sm font-sans text-sm font-medium transition-colors duration-[var(--duration-hover)] ease-[var(--ease-silk)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso',
+    // Animated hairline underline drawing left-to-right
+    'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:transition-transform after:duration-[var(--duration-hover)] after:ease-[var(--ease-silk)]',
+    underline === 'always'
+      ? 'after:scale-x-100'
+      : 'after:scale-x-0 hover:after:scale-x-100 focus-visible:after:scale-x-100',
     variantClasses[variant],
     className,
   );
