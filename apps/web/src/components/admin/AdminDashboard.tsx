@@ -18,7 +18,7 @@ import {
   Phone,
   Plus,
   Settings,
-  Sparkles,
+  Tag,
   Trash2,
 } from 'lucide-react';
 import { buildWhatsAppUrl } from '@makeover/shared';
@@ -52,7 +52,7 @@ type AdminTab = 'enquiries' | 'photos' | 'prices' | 'classes' | 'reviews' | 'set
 const TAB_ITEMS: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
   { id: 'enquiries', label: 'Enquiries', icon: <Inbox className="h-4 w-4" strokeWidth={1.5} /> },
   { id: 'photos', label: 'Photos', icon: <Camera className="h-4 w-4" strokeWidth={1.5} /> },
-  { id: 'prices', label: 'Services & prices', icon: <Sparkles className="h-4 w-4" strokeWidth={1.5} /> },
+  { id: 'prices', label: 'Services & prices', icon: <Tag className="h-4 w-4" strokeWidth={1.5} /> },
   { id: 'classes', label: 'Classes', icon: <GraduationCap className="h-4 w-4" strokeWidth={1.5} /> },
   { id: 'reviews', label: 'Reviews', icon: <MessageSquareQuote className="h-4 w-4" strokeWidth={1.5} /> },
   { id: 'settings', label: 'Studio info', icon: <Settings className="h-4 w-4" strokeWidth={1.5} /> },
