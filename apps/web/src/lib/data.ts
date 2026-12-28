@@ -58,15 +58,15 @@ async function fetchApiJson<T>(path: string): Promise<T> {
 }
 
 export const PLACEHOLDER_SETTINGS: StudioSettings = {
-  brand: 'Aanya Rao Makeup Studio',
+  brand: 'Amrita Gupta Makeover Studio',
   tagline: 'Calm, skin-first artistry for weddings, celebrations, editorial shoots, and students.',
   phone: '+91 98765 43210',
   whatsapp: '919876543210',
-  instagramHandle: '@aanyarao.studio',
-  instagramUrl: 'https://instagram.com/aanyarao.studio',
-  email: 'hello@aanyaraostudio.example',
-  city: 'Bengaluru',
-  areas: ['Indiranagar', 'Koramangala', 'Sadashivanagar', 'Whitefield', 'Destination weddings'],
+  instagramHandle: '@amritagupta.studio',
+  instagramUrl: 'https://instagram.com/amritagupta.studio',
+  email: 'hello@amritaguptastudio.example',
+  city: 'Surat',
+  areas: ['Adajan', 'Vesu', 'City Light', 'Piplod', 'Athwa', 'Destination weddings'],
   hours: 'Tue–Sun, 9:00 AM – 7:00 PM IST (by appointment)',
   isPlaceholder: true,
 };
@@ -520,14 +520,14 @@ const DUMMY_TESTIMONIALS: TestimonialItem[] = [
 
 export const PLACEHOLDER_HOME_CONTENT: HomeContent = {
   hero: {
-    eyebrow: 'Bengaluru · Bridal, editorial & academy',
+    eyebrow: 'Surat · Bridal, editorial & academy',
     headline: 'Beauty that feels like you.',
     lead: 'Calm, skin-first artistry for weddings, celebrations, editorial shoots, and hands-on classes.',
     primaryCta: { label: 'Book your date', href: '/contact' },
     secondaryCta: { label: 'Explore the looks', href: '/portfolio' },
     image: null,
     imageLabel: 'Signature bridal portrait',
-    imageAlt: 'Signature arched portrait frame for Aanya Rao Makeup Studio',
+    imageAlt: 'Signature arched portrait frame for Amrita Gupta Makeover Studio',
     captionTitle: 'Skin-first finish',
     captionBody: 'Breathable HD & airbrush artistry crafted for Indian undertones and long days.',
     pillars: ['Bridal & pre-wedding', 'Party, hair & draping', 'Editorial & academy'],
@@ -544,7 +544,7 @@ export const PLACEHOLDER_HOME_CONTENT: HomeContent = {
     primaryCta: { label: 'Book your date', href: '/contact' },
     whatsappLabel: 'Ask on WhatsApp',
     whatsappMessage:
-      'Hello Aanya Rao Makeup Studio, I would like to check availability for an upcoming date.',
+      'Hello Amrita Gupta Makeover Studio, I would like to check availability for an upcoming date.',
     note: 'Response typically within 24 hours · Tue–Sun, IST',
   },
 };
@@ -1079,9 +1079,9 @@ const DUMMY_FAQS: FaqItem[] = [
   },
   {
     id: 'faq-travel',
-    question: 'Do you travel outside Bengaluru?',
+    question: 'Do you travel outside Surat?',
     answer:
-      'Yes, venue travel across Bengaluru and destination weddings are available. Travel terms are outlined clearly in your quote.',
+      'Yes, venue travel across Surat and destination weddings are available. Travel terms are outlined clearly in your quote.',
   },
   {
     id: 'faq-classes',
@@ -1353,7 +1353,7 @@ export async function getBridalPageData(): Promise<BridalPageData> {
         id: 'term-travel',
         title: 'Venue travel & destination weddings',
         content:
-          'On-location coverage is available across Bengaluru and for destination weddings across India. Travel, early-morning call charges, and accommodation are itemized transparently in your quote.',
+          'On-location coverage is available across Surat and for destination weddings across India. Travel, early-morning call charges, and accommodation are itemized transparently in your quote.',
       },
       {
         id: 'term-booking',
@@ -1634,7 +1634,7 @@ export async function getAcademyPageData(): Promise<AcademyPageData> {
 export async function getAboutPageData(): Promise<AboutPageData> {
   return {
     story: [
-      'Aanya Rao Makeup Studio began with a simple observation: too many women stepped out of bridal chairs looking like someone else. We built a calmer alternative — skin-first, unhurried, and anchored in natural light.',
+      'Amrita Gupta Makeover Studio began with a simple observation: too many women stepped out of bridal chairs looking like someone else. We built a calmer alternative — skin-first, unhurried, and anchored in natural light.',
       'Whether it is a 5:00 AM Kanjeevaram muhurtham, an intimate reception, an editorial campaign, or a small-batch academy morning, every appointment begins by listening to how you want to feel.',
       'Our aesthetic balances editorial restraint with real durability for Indian celebrations, warm climates, and hours of genuine emotion.',
     ],

@@ -11,15 +11,15 @@ import {
 
 export const SEED_SETTINGS = {
   singletonKey: 'studio',
-  brand: 'Aanya Rao Makeup Studio',
+  brand: 'Amrita Gupta Makeover Studio',
   tagline: 'Calm, skin-first artistry for weddings, celebrations, editorial shoots, and students.',
   phone: '+91 98765 43210',
   whatsapp: '919876543210',
-  instagramHandle: '@aanyarao.studio',
-  instagramUrl: 'https://instagram.com/aanyarao.studio',
-  email: 'hello@aanyaraostudio.example',
-  city: 'Bengaluru',
-  areas: ['Indiranagar', 'Koramangala', 'Sadashivanagar', 'Whitefield', 'Destination weddings'],
+  instagramHandle: '@amritagupta.studio',
+  instagramUrl: 'https://instagram.com/amritagupta.studio',
+  email: 'hello@amritaguptastudio.example',
+  city: 'Surat',
+  areas: ['Adajan', 'Vesu', 'City Light', 'Piplod', 'Athwa', 'Destination weddings'],
   hours: 'Tue–Sun, 9:00 AM – 7:00 PM IST (by appointment)',
   isPlaceholder: true,
 };

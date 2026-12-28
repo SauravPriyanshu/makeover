@@ -6,7 +6,7 @@ import { PortfolioBrowser } from '@/components/portfolio';
 export const metadata: Metadata = {
   title: 'Portfolio',
   description:
-    'Explore bridal, engagement, reception, haldi, mehendi, sangeet, party, and editorial looks by Aanya Rao Makeup Studio.',
+    'Explore bridal, engagement, reception, haldi, mehendi, sangeet, party, and editorial looks by Amrita Gupta Makeover Studio.',
 };
 
 function firstParam(value: string | string[] | undefined): string {

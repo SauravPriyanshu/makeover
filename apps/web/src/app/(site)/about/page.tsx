@@ -7,7 +7,7 @@ import { Card, MediaFrame } from '@/components/ui';
 export const metadata: Metadata = {
   title: 'About',
   description:
-    'The story, training, philosophy, and calm studio approach behind Aanya Rao Makeup Studio.',
+    'The story, training, philosophy, and calm studio approach behind Amrita Gupta Makeover Studio.',
 };
 
 export default async function AboutPage() {

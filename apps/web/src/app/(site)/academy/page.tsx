@@ -8,7 +8,7 @@ import { SyllabusExplorer } from '@/components/discovery/SyllabusExplorer';
 export const metadata: Metadata = {
   title: 'Makeup academy & classes',
   description:
-    'Small-batch self-grooming workshops, pro bridal foundations, and working-artist masterclasses in Bengaluru.',
+    'Small-batch self-grooming workshops, pro bridal foundations, and working-artist masterclasses in Surat.',
 };
 
 export default async function AcademyPage() {

@@ -61,7 +61,7 @@ test.describe('Milestone 4: Find Your Look & Enquiry Wizard', () => {
 
     await page.goto('/contact');
     await page.getByLabel(/Event date/i).fill(futureDate);
-    await page.getByLabel(/Venue or area/i).fill('Indiranagar Club');
+    await page.getByLabel(/Venue or area/i).fill('Vesu Banquet');
     await page.getByLabel(/Number of people/i).fill('3');
     await page.getByRole('button', { name: /Signature/i }).click();
     await page.getByRole('button', { name: 'Continue' }).click(); // -> Look
@@ -86,7 +86,7 @@ test.describe('Milestone 4: Find Your Look & Enquiry Wizard', () => {
 
     await page.getByRole('button', { name: 'Back' }).click(); // -> Event
     await expect(page.getByLabel(/Event date/i)).toHaveValue(futureDate);
-    await expect(page.getByLabel(/Venue or area/i)).toHaveValue('Indiranagar Club');
+    await expect(page.getByLabel(/Venue or area/i)).toHaveValue('Vesu Banquet');
     await expect(page.getByLabel(/Number of people/i)).toHaveValue('3');
     await expect(page.getByRole('button', { name: /Signature/i })).toHaveAttribute(
       'aria-pressed',
@@ -136,7 +136,7 @@ test.describe('Milestone 4: Find Your Look & Enquiry Wizard', () => {
 
     await page.goto('/contact?simulateError=1');
     await page.getByLabel(/Event date/i).fill(futureDate);
-    await page.getByLabel(/Venue or area/i).fill('Koramangala');
+    await page.getByLabel(/Venue or area/i).fill('Adajan');
     await page.getByRole('button', { name: 'Continue' }).click(); // -> Look
     await page.getByLabel(/Preferred finish/i).fill('Airbrush');
     await page.getByRole('button', { name: 'Continue' }).click(); // -> You
@@ -157,7 +157,7 @@ test.describe('Milestone 4: Find Your Look & Enquiry Wizard', () => {
 
     // Confirm typed summary values were NOT wiped
     await expect(page.getByText('Diya Menon', { exact: true })).toBeVisible();
-    await expect(page.getByText('Koramangala', { exact: true })).toBeVisible();
+    await expect(page.getByText('Adajan', { exact: true })).toBeVisible();
 
     // Retry succeeds cleanly
     await errorAlert.getByRole('button', { name: /Retry saving/i }).click();

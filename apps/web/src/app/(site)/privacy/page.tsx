@@ -4,7 +4,7 @@ import { Card } from '@/components/ui';
 
 export const metadata: Metadata = {
   title: 'Privacy policy',
-  description: 'How Aanya Rao Makeup Studio handles enquiries, consent, and saved looks.',
+  description: 'How Amrita Gupta Makeover Studio handles enquiries, consent, and saved looks.',
 };
 
 export default async function PrivacyPage() {

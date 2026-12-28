@@ -170,7 +170,7 @@ export function formatEnquiryWhatsAppMessage(
   courseTitle?: string,
 ): string {
   const lines: string[] = [
-    `Hello Aanya Rao Makeup Studio, I just submitted an enquiry (not a confirmed booking yet).`,
+    `Hello Amrita Gupta Makeover Studio, I just submitted an enquiry (not a confirmed booking yet).`,
     ``,
     `Name: ${data.name}`,
     `Phone: ${data.phone}`,

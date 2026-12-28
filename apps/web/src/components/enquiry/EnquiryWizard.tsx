@@ -551,7 +551,7 @@ export function EnquiryWizard({
 
                 <FormField
                   label="Venue or area"
-                  placeholder="e.g. Indiranagar, Bengaluru or destination"
+                  placeholder="e.g. Vesu, Surat or destination"
                   {...register('venue')}
                 />
 

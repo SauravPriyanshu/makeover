@@ -40,7 +40,7 @@ Visitor / Artist Phone
 
 1. Create a Cloudinary account (free tier is plenty to start).
 2. Copy **Cloud Name**, **API Key**, and **API Secret** into the API environment variables.
-3. Set `CLOUDINARY_UPLOAD_FOLDER=aanya-rao-studio/enquiries` (or your studio name).
+3. Set `CLOUDINARY_UPLOAD_FOLDER=amrita-gupta-studio/enquiries` (or your studio name).
 4. Optional but recommended: configure an auto-delete / lifecycle tag rule for abandoned enquiry uploads older than 30 days.
 5. Note: `POST /api/uploads/sign` enforces `image/jpeg`, `image/png`, `image/webp`, `image/avif` and `≤ 5 MB` max.
 
@@ -73,7 +73,7 @@ Recommended hosts: **Render**, **Railway**, or **Fly.io** (must run a persistent
   CLOUDINARY_CLOUD_NAME=<cloud-name>
   CLOUDINARY_API_KEY=<api-key>
   CLOUDINARY_API_SECRET=<api-secret>
-  CLOUDINARY_UPLOAD_FOLDER=aanya-rao-studio/enquiries
+  CLOUDINARY_UPLOAD_FOLDER=amrita-gupta-studio/enquiries
   ```
 
 > **Security check:** Always set `TRUST_PROXY=1` (exact hop count behind your host's single reverse proxy) — never `true`, so visitors cannot spoof `X-Forwarded-For` to bypass rate limits.

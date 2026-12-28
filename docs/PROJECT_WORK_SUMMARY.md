@@ -1,4 +1,4 @@
-# Aanya Rao Makeup Studio — Project Work Summary
+# Amrita Gupta Makeover Studio — Project Work Summary
 
 Complete record of architecture, design system, pages, API, database, admin panel, tests, audits, and commits built across Milestones 1–8 and the strict QA pass.
 

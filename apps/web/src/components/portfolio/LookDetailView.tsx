@@ -190,7 +190,7 @@ export function LookDetailView({
             <div className="flex flex-wrap gap-3">
               <SaveLookButton lookId={look.id} lookTitle={look.title} />
               <ShareButton
-                title={`${look.title} | Aanya Rao Makeup Studio`}
+                title={`${look.title} | Amrita Gupta Makeover Studio`}
                 text={look.note}
                 path={`/portfolio/${look.slug}`}
               />

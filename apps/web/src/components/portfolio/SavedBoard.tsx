@@ -100,7 +100,7 @@ export function SavedBoard({ allLooks }: SavedBoardProps) {
 
         <div className="flex flex-wrap gap-3">
           <ShareButton
-            title="My saved looks | Aanya Rao Makeup Studio"
+            title="My saved looks | Amrita Gupta Makeover Studio"
             text={`My saved looks: ${savedLooks.map((l) => l.title).join(', ')}`}
             path={sharePath}
             label="Share board"

@@ -31,7 +31,7 @@ export function createApp(env: Env): { app: Express; logger: Logger } {
   app.get('/api/health', (_req, res) => {
     const body: HealthResponse = {
       status: 'ok',
-      service: 'aanya-rao-api',
+      service: 'amrita-gupta-api',
       timestamp: new Date().toISOString(),
     };
     res.status(200).json(body);

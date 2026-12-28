@@ -158,7 +158,7 @@ export function StyleguideClient({
             <TextLink href="/privacy" variant="muted" underline="hover">
               Privacy policy
             </TextLink>
-            <TextLink href="https://instagram.com/aanyarao.studio" external>
+            <TextLink href="https://instagram.com/amritagupta.studio" external>
               Instagram
             </TextLink>
           </Card>
@@ -167,7 +167,7 @@ export function StyleguideClient({
             <TextLink href="/contact" variant="onDark">
               Book your date
             </TextLink>
-            <TextLink href="https://instagram.com/aanyarao.studio" variant="onDark" external>
+            <TextLink href="https://instagram.com/amritagupta.studio" variant="onDark" external>
               Follow studio
             </TextLink>
           </div>
@@ -325,7 +325,7 @@ export function StyleguideClient({
             />
             <FormField
               label="Studio city (disabled)"
-              defaultValue="Bengaluru"
+              defaultValue="Surat"
               disabled
               hint="Managed in studio settings."
             />
@@ -409,7 +409,7 @@ export function StyleguideClient({
                 id: 'travel',
                 title: 'Do you travel to venues and destination weddings?',
                 content:
-                  'Yes, on-location coverage is available across Bengaluru and for destination weddings. Travel and accommodation terms are shared transparently in your custom quote.',
+                  'Yes, on-location coverage is available across Surat and for destination weddings. Travel and accommodation terms are shared transparently in your custom quote.',
               },
               {
                 id: 'skin-prep',

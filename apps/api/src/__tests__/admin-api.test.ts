@@ -64,7 +64,7 @@ describe('Admin API auth, DB sessions, rate limits, CSRF, consent & CRUD', () =>
     await runSeed();
 
     const passwordHash = await argon2.hash('StudioPass123!', { type: argon2.argon2id });
-    await AdminModel.create({ email: 'aanya@studio.example', passwordHash });
+    await AdminModel.create({ email: 'amrita@studio.example', passwordHash });
 
     app = createApp({
       NODE_ENV: 'test',
@@ -75,7 +75,7 @@ describe('Admin API auth, DB sessions, rate limits, CSRF, consent & CRUD', () =>
       MONGODB_URI: mongoUri,
       SESSION_SECRET: 'test-session-secret-key-123456',
       WEB_INTERNAL_URL: 'http://127.0.0.1:3000',
-      CLOUDINARY_UPLOAD_FOLDER: 'aanya-rao-studio/test',
+      CLOUDINARY_UPLOAD_FOLDER: 'amrita-gupta-studio/test',
     }).app;
   }, 30_000);
 
@@ -102,7 +102,7 @@ describe('Admin API auth, DB sessions, rate limits, CSRF, consent & CRUD', () =>
     const res = await request(app)
       .post('/api/admin/login')
       .set('Origin', 'https://evil.example')
-      .send({ email: 'aanya@studio.example', password: 'wrong' });
+      .send({ email: 'amrita@studio.example', password: 'wrong' });
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe('INVALID_ORIGIN');
   });
@@ -111,7 +111,7 @@ describe('Admin API auth, DB sessions, rate limits, CSRF, consent & CRUD', () =>
     // 1. rememberMe: false -> NO Max-Age (session cookie ends with browser)
     const shortRes = await request(app)
       .post('/api/admin/login')
-      .send({ email: 'aanya@studio.example', password: 'StudioPass123!', rememberMe: false });
+      .send({ email: 'amrita@studio.example', password: 'StudioPass123!', rememberMe: false });
     expect(shortRes.status).toBe(200);
     const shortCookie = String(shortRes.headers['set-cookie']?.[0] ?? '');
     expect(shortCookie).toContain('HttpOnly');
@@ -121,7 +121,7 @@ describe('Admin API auth, DB sessions, rate limits, CSRF, consent & CRUD', () =>
     // 2. rememberMe: true -> 30-day Max-Age (2592000 seconds)
     const longRes = await request(app)
       .post('/api/admin/login')
-      .send({ email: 'aanya@studio.example', password: 'StudioPass123!', rememberMe: true });
+      .send({ email: 'amrita@studio.example', password: 'StudioPass123!', rememberMe: true });
     expect(longRes.status).toBe(200);
     const longCookie = String(longRes.headers['set-cookie']?.[0] ?? '');
     expect(longCookie).toContain('Max-Age=2592000');
@@ -140,7 +140,7 @@ describe('Admin API auth, DB sessions, rate limits, CSRF, consent & CRUD', () =>
   it('rejects expired sessions stored in MongoDB', async () => {
     const loginRes = await request(app)
       .post('/api/admin/login')
-      .send({ email: 'aanya@studio.example', password: 'StudioPass123!' });
+      .send({ email: 'amrita@studio.example', password: 'StudioPass123!' });
     const rawPair = String(loginRes.headers['set-cookie']?.[0] ?? '').split(';')[0] ?? '';
 
     await SessionModel.updateMany({}, { $set: { expiresAt: new Date(Date.now() - 10_000) } });
@@ -153,12 +153,12 @@ describe('Admin API auth, DB sessions, rate limits, CSRF, consent & CRUD', () =>
   it('change-password keeps current session active and signs out other devices', async () => {
     const deviceA = await request(app)
       .post('/api/admin/login')
-      .send({ email: 'aanya@studio.example', password: 'StudioPass123!' });
+      .send({ email: 'amrita@studio.example', password: 'StudioPass123!' });
     const cookieA = String(deviceA.headers['set-cookie']?.[0] ?? '').split(';')[0] ?? '';
 
     const deviceB = await request(app)
       .post('/api/admin/login')
-      .send({ email: 'aanya@studio.example', password: 'StudioPass123!' });
+      .send({ email: 'amrita@studio.example', password: 'StudioPass123!' });
     const cookieB = String(deviceB.headers['set-cookie']?.[0] ?? '').split(';')[0] ?? '';
 
     const changed = await request(app)
@@ -183,7 +183,7 @@ describe('Admin API auth, DB sessions, rate limits, CSRF, consent & CRUD', () =>
   it('refuses publishing looks/testimonials without consent and handles CRUD', async () => {
     const loginRes = await request(app)
       .post('/api/admin/login')
-      .send({ email: 'aanya@studio.example', password: 'StudioPass123!' });
+      .send({ email: 'amrita@studio.example', password: 'StudioPass123!' });
     const cookie = String(loginRes.headers['set-cookie']?.[0] ?? '').split(';')[0] ?? '';
 
     const denied = await request(app).post('/api/admin/looks').set('Cookie', cookie).send({
@@ -241,7 +241,7 @@ describe('Admin API auth, DB sessions, rate limits, CSRF, consent & CRUD', () =>
       MONGODB_URI: mongoUri,
       SESSION_SECRET: 'test-session-secret-key-123456',
       WEB_INTERNAL_URL: 'http://127.0.0.1:3000',
-      CLOUDINARY_UPLOAD_FOLDER: 'aanya-rao-studio/test',
+      CLOUDINARY_UPLOAD_FOLDER: 'amrita-gupta-studio/test',
     }).app;
 
     const wrongEmail = await request(freshApp)
@@ -251,7 +251,7 @@ describe('Admin API auth, DB sessions, rate limits, CSRF, consent & CRUD', () =>
 
     const wrongPass = await request(freshApp)
       .post('/api/admin/login')
-      .send({ email: 'aanya@studio.example', password: 'wrong' });
+      .send({ email: 'amrita@studio.example', password: 'wrong' });
     expect(wrongPass.status).toBe(401);
     expect(wrongEmail.body.error.message).toBe(wrongPass.body.error.message);
 
@@ -259,14 +259,14 @@ describe('Admin API auth, DB sessions, rate limits, CSRF, consent & CRUD', () =>
     for (let i = 0; i < 3; i++) {
       const r = await request(freshApp)
         .post('/api/admin/login')
-        .send({ email: 'aanya@studio.example', password: 'wrong' });
+        .send({ email: 'amrita@studio.example', password: 'wrong' });
       expect(r.status).toBe(401);
     }
 
     // Attempt 6 is blocked with 429 RATE_LIMITED
     const blocked = await request(freshApp)
       .post('/api/admin/login')
-      .send({ email: 'aanya@studio.example', password: 'wrong' });
+      .send({ email: 'amrita@studio.example', password: 'wrong' });
     expect(blocked.status).toBe(429);
     expect(blocked.body.error.code).toBe('RATE_LIMITED');
   });

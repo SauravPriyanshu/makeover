@@ -15,7 +15,7 @@ export interface WhatsAppButtonProps {
 export function WhatsAppButton({
   whatsapp,
   label = 'Chat on WhatsApp',
-  message = 'Hello Aanya Rao Makeup Studio, I would like to enquire about availability.',
+  message = 'Hello Amrita Gupta Makeover Studio, I would like to enquire about availability.',
   placement = 'floating',
   className,
 }: WhatsAppButtonProps) {

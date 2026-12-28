@@ -55,7 +55,7 @@ describe('Public Express API + MongoDB integration', () => {
       MONGODB_URI: mongoUri,
       SESSION_SECRET: 'test-session-secret-key-123456',
       WEB_INTERNAL_URL: 'http://127.0.0.1:3000',
-      CLOUDINARY_UPLOAD_FOLDER: 'aanya-rao-studio/test',
+      CLOUDINARY_UPLOAD_FOLDER: 'amrita-gupta-studio/test',
     });
     app = built.app;
   }, 30_000);
@@ -155,7 +155,7 @@ describe('Public Express API + MongoDB integration', () => {
     expect(testimonials.status).toBe(200);
     expect(testimonials.body.items).toHaveLength(0);
     expect(settings.status).toBe(200);
-    expect(settings.body.brand).toBe('Aanya Rao Makeup Studio');
+    expect(settings.body.brand).toBe('Amrita Gupta Makeover Studio');
   });
 
   it('POST /api/enquiries validates phone, past date, unknown keys and honeypot', async () => {
@@ -220,7 +220,7 @@ describe('Public Express API + MongoDB integration', () => {
       idempotencyKey: 'idem-unique-test-0001',
       occasion: 'Bridal',
       eventDate: formatDateInIndia(25),
-      venue: 'Indiranagar Club',
+      venue: 'Vesu Banquet',
       packageName: 'Signature',
       lookIds: ['soft-rose-kanjeevaram-bride'],
       name: 'Kavya Rao',

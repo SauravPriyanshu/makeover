@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Aanya Rao Makeup Studio';
+export const alt = 'Amrita Gupta Makeover Studio';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -57,7 +57,7 @@ export default function OpenGraphImage() {
             color: '#49372F',
           }}
         >
-          <span>Aanya Rao Makeup Studio</span>
+          <span>Amrita Gupta Makeover Studio</span>
           <span style={{ fontSize: 22, fontFamily: 'sans-serif', color: '#85524C' }}>
             Skin-first artistry
           </span>

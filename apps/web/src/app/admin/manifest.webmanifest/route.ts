@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 /* eslint-disable no-restricted-syntax */
 export function GET() {
   const manifest = {
-    name: 'Studio Admin — Aanya Rao Makeup Studio',
+    name: 'Studio Admin — Amrita Gupta Makeover Studio',
     short_name: 'Studio Admin',
     description: 'Private admin app for managing photos, enquiries, prices, and classes.',
     start_url: '/admin',

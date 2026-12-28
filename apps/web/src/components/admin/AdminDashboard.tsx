@@ -458,7 +458,7 @@ function EnquiriesTab({
             const phone = enq.details.phone ?? '';
             const waHref = buildWhatsAppUrl(
               phone.replace(/\D/g, '') || whatsapp,
-              `Hello ${enq.details.name ?? ''}, thank you for contacting Aanya Rao Makeup Studio!`,
+              `Hello ${enq.details.name ?? ''}, thank you for contacting Amrita Gupta Makeover Studio!`,
             );
             return (
               <Card key={enq._id} tone="white" padding="md" className="space-y-4">
@@ -1306,7 +1306,7 @@ function ReviewsTab({
           <FormField
             label="Occasion"
             required
-            placeholder="e.g. Bridal, Bengaluru"
+            placeholder="e.g. Bridal, Surat"
             value={occasion}
             onChange={(e) => setOccasion(e.target.value)}
           />

@@ -14,7 +14,7 @@ import { EnquiryWizard } from '@/components/enquiry/EnquiryWizard';
 export const metadata: Metadata = {
   title: 'Contact & enquire',
   description:
-    'Send a bridal, party, editorial, or academy class enquiry to Aanya Rao Makeup Studio.',
+    'Send a bridal, party, editorial, or academy class enquiry to Amrita Gupta Makeover Studio.',
 };
 
 function firstParam(val: string | string[] | undefined): string {

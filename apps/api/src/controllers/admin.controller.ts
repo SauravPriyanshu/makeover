@@ -242,7 +242,7 @@ export function createAdminController(env: Env) {
         ...parsed,
         slug,
         imageLabel: parsed.imageLabel || parsed.title,
-        alt: parsed.alt || `${parsed.title} by Aanya Rao Makeup Studio`,
+        alt: parsed.alt || `${parsed.title} by Amrita Gupta Makeover Studio`,
         createdDate: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(
           new Date(),
         ),
