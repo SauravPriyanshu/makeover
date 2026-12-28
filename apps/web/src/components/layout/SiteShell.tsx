@@ -16,14 +16,21 @@ export interface SiteShellProps {
 
 /**
  * Route-aware shell so the navbar stays transparent over the home hero
- * and solid ivory on scroll (and always solid on subpages).
+ * and fades in its frosted layer after scrolling past the 60px sentinel
+ * (always frosted on subpages).
  */
 export function SiteShell({ settings, serviceItems, navLinks, children }: SiteShellProps) {
   const pathname = usePathname();
   const isHome = pathname === '/';
 
   return (
-    <>
+    <div className="relative flex flex-1 flex-col">
+      {/* 60px sentinel observed by Navbar via IntersectionObserver (zero scroll listeners) */}
+      <div
+        id="header-scroll-sentinel"
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 h-[60px] w-px"
+      />
       <Navbar
         settings={settings}
         serviceItems={serviceItems}
@@ -34,6 +41,6 @@ export function SiteShell({ settings, serviceItems, navLinks, children }: SiteSh
       <main id="main-content" className={cn('flex-1 pb-20 sm:pb-0', !isHome && 'pt-[72px]')}>
         {children}
       </main>
-    </>
+    </div>
   );
 }

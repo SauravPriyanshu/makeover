@@ -55,7 +55,6 @@ export default async function BridalPage() {
               arched
               priority
               sizes="(max-width: 1024px) 360px, 400px"
-              imgClassName="object-top"
               className="shadow-[var(--shadow-soft)]"
             />
           </div>

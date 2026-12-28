@@ -27,7 +27,6 @@ export default async function AboutPage() {
               arched
               priority
               sizes="(max-width: 1024px) 360px, 440px"
-              imgClassName="object-top"
               className="shadow-[var(--shadow-soft)]"
             />
           </div>

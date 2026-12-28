@@ -103,9 +103,8 @@ export function ToastView({
       role={toast.tone === 'error' ? 'alert' : 'status'}
       aria-live={toast.tone === 'error' ? 'assertive' : 'polite'}
       initial={{ opacity: 0, y: 12, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 8, scale: 0.98 }}
-      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] } }}
+      exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] } }}
       className={cn(
         'pointer-events-auto flex w-full items-start gap-3 rounded-[var(--radius-card)] border p-4 shadow-[var(--shadow-popover)]',
         toast.tone === 'error'

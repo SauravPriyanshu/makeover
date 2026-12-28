@@ -2,54 +2,55 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { HomeContent } from '@makeover/shared';
-import { MediaFrame } from '@/components/ui';
+import { ImageFrame } from '@/components/motion/ImageFrame';
 
 export interface HeroSectionProps {
   hero: HomeContent['hero'];
 }
 
 /**
- * Home hero — LCP-safe server component.
- * The hero portrait and H1 paint immediately at full opacity (no opacity:0 or clip hide)
- * with fixed aspect ratio for zero layout shift (CLS 0).
+ * Home hero — uniform ivory backdrop so the transparent header never looks split.
+ * - Pure CSS entrance (runs on first paint, zero JS wait; buttons clickable from frame 0).
+ * - One element, one owner: clip on frame wrapper, scale on inner wrapper, image inside.
+ * - 3:4 portrait sized by both viewport height and width so headline, buttons, and face
+ *   fit without scrolling at 1366x768, 1440x900, and 1920x960.
+ * - Even concentric bronze arch outline around the photo.
  */
 export function HeroSection({ hero }: HeroSectionProps) {
   return (
     <section
       aria-labelledby="home-hero-title"
-      className="relative overflow-x-clip bg-ivory pt-[92px] pb-12 sm:pt-[104px] md:pb-16 lg:min-h-[calc(100svh-1px)] lg:flex lg:items-center lg:pt-[96px] lg:pb-14"
+      className="relative overflow-x-clip bg-ivory pt-[84px] pb-10 sm:pt-[96px] md:pb-14 lg:flex lg:min-h-[100svh] lg:items-center lg:pt-[84px] lg:pb-8"
     >
-      {/* Subtle architectural nude sweep in the right backdrop — purely decorative */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 right-0 hidden h-full w-[40%] bg-sand/45 lg:block"
-      />
-
-      <div className="container-studio relative z-10 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="container-studio relative z-10 grid items-center gap-7 sm:gap-9 lg:grid-cols-12 lg:gap-12">
         {/* Left: Editorial headline & actions */}
-        <div className="space-y-6 lg:col-span-6 lg:pr-6 xl:col-span-7">
-          <div className="space-y-4">
-            <p className="font-sans text-xs font-medium tracking-[0.14em] uppercase text-bronze-deep sm:text-sm">
+        <div className="space-y-4 sm:space-y-5 lg:col-span-6 lg:pr-4 xl:col-span-7">
+          <div className="space-y-3 sm:space-y-4">
+            <p className="micro-label hero-rise-label font-medium text-bronze-deep">
               {hero.eyebrow}
             </p>
             <h1
               id="home-hero-title"
-              className="max-w-[11ch] font-serif font-medium text-espresso"
+              className="hero-rise-headline max-w-[11ch] font-serif font-medium text-espresso"
             >
               {hero.headline}
             </h1>
           </div>
 
-          <div className="h-px w-16 bg-bronze" aria-hidden="true" />
+          <div className="hero-rise-paragraph space-y-4 sm:space-y-5">
+            <div className="h-px w-16 bg-bronze" aria-hidden="true" />
+            <p className="max-w-[44ch] text-base leading-relaxed text-espresso-muted sm:text-lg">
+              {hero.lead}
+            </p>
+          </div>
 
-          <p className="max-w-[44ch] text-base leading-relaxed text-espresso-muted sm:text-lg">
-            {hero.lead}
-          </p>
-
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+          <div
+            data-hero-cta="true"
+            className="hero-rise-buttons flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
+          >
             <Link
               href={hero.primaryCta.href}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-espresso px-7 font-sans text-sm font-medium tracking-[0.01em] text-ivory transition-[background-color,transform] duration-[var(--duration-hover)] ease-[var(--ease-studio)] hover:bg-espresso-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-espresso px-7 font-sans text-sm font-medium tracking-[0.01em] text-ivory transition-[background-color,transform] duration-[var(--duration-hover)] ease-[var(--ease-silk)] hover:bg-espresso-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso"
             >
               <span>{hero.primaryCta.label}</span>
               <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
@@ -57,16 +58,16 @@ export function HeroSection({ hero }: HeroSectionProps) {
 
             <Link
               href={hero.secondaryCta.href}
-              className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-espresso bg-transparent px-7 font-sans text-sm font-medium tracking-[0.01em] text-espresso transition-[background-color,color,transform] duration-[var(--duration-hover)] ease-[var(--ease-studio)] hover:bg-espresso hover:text-ivory active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso"
+              className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-espresso bg-transparent px-7 font-sans text-sm font-medium tracking-[0.01em] text-espresso transition-[background-color,color,transform] duration-[var(--duration-hover)] ease-[var(--ease-silk)] hover:bg-espresso hover:text-ivory active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso"
             >
               {hero.secondaryCta.label}
             </Link>
           </div>
 
-          {/* Quiet studio pillars — hairline separated, zero loud badges */}
+          {/* Quiet studio pillars — hairline separated */}
           <ul
             aria-label="Studio focus"
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-sand pt-5 text-sm text-espresso-muted"
+            className="hero-rise-note flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-sand pt-4 text-sm text-espresso-muted sm:pt-5"
           >
             {hero.pillars.map((pillar) => (
               <li key={pillar} className="inline-flex items-center gap-2">
@@ -77,26 +78,27 @@ export function HeroSection({ hero }: HeroSectionProps) {
           </ul>
         </div>
 
-        {/* Right: Signature arched LCP portrait frame */}
-        <div className="relative mx-auto w-full max-w-[330px] sm:max-w-[390px] lg:col-span-6 lg:mx-0 lg:ml-auto lg:max-w-[430px] xl:col-span-5 xl:max-w-[460px]">
-          {/* Offset thin gold arch frame for quiet editorial depth */}
+        {/* Right: 3:4 arched LCP portrait sized by both viewport height and width */}
+        <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[360px] lg:col-span-6 lg:mx-0 lg:ml-auto lg:w-[min(100%,calc((100svh-140px)*0.75))] lg:max-w-[440px] xl:col-span-5 xl:max-w-[480px] 2xl:max-w-[520px]">
+          {/* Concentric bronze arch outline spaced evenly (12px) around all sides */}
           <div
             aria-hidden="true"
-            className="frame-arch pointer-events-none absolute -inset-x-3 -top-3 bottom-3 hidden border border-bronze/65 sm:block lg:-left-4 lg:right-4"
+            className="pointer-events-none absolute -inset-3 hidden rounded-t-full rounded-b-[calc(var(--radius-card)+12px)] border border-bronze/55 sm:block"
           />
 
-          <div className="relative">
-            <MediaFrame
-              src={hero.image}
-              alt={hero.imageAlt}
-              label={hero.imageLabel}
-              aspect="portrait"
-              arched
-              priority
-              sizes="(max-width: 640px) 330px, (max-width: 1024px) 390px, 460px"
-              imgClassName="object-top"
-              className="shadow-[var(--shadow-soft)]"
-            />
+          {/* Nesting: frame (clip) > scale > image */}
+          <div className="hero-photo-clip frame-arch relative overflow-hidden shadow-[var(--shadow-soft)]">
+            <div className="hero-photo-scale">
+              <ImageFrame
+                src={hero.image}
+                alt={hero.imageAlt}
+                label={hero.imageLabel}
+                aspect="portrait"
+                arched
+                priority
+                sizes="(max-width: 640px) 300px, (max-width: 1024px) 360px, 500px"
+              />
+            </div>
           </div>
         </div>
       </div>

@@ -15,7 +15,7 @@ export interface NavbarProps {
   settings: StudioSettings;
   serviceItems: readonly NavServiceItem[];
   navLinks: readonly NavLinkItem[];
-  /** When true, sits transparently at the top and becomes solid ivory after scroll */
+  /** When true, sits transparently at the top and fades in frosted ivory after 60px */
   transparentOverHero?: boolean;
   /** Controls ink color while transparent over a hero background */
   heroTone?: NavbarHeroTone;
@@ -70,22 +70,31 @@ export function Navbar({
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const servicesButtonRef = useRef<HTMLButtonElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
   const isSolid = forceSolid || !transparentOverHero || scrolled;
   const onLightHeroInk = !isSolid && heroTone === 'light';
 
+  // Observe a 60px top sentinel rather than attaching a scroll listener.
   useEffect(() => {
     if (preview || !transparentOverHero) return;
 
-    function onScroll() {
-      setScrolled(window.scrollY > 24);
-    }
+    const sentinel = document.getElementById('header-scroll-sentinel');
+    if (!sentinel) return;
 
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [preview, transparentOverHero]);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry) {
+          setScrolled(!entry.isIntersecting);
+        }
+      },
+      { threshold: 0 },
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [preview, transparentOverHero, pathname]);
 
   useEffect(() => {
     if (!servicesOpen) return;
@@ -117,22 +126,21 @@ export function Navbar({
   return (
     <>
       <header
+        data-scrolled={isSolid ? 'true' : 'false'}
         className={cn(
           preview ? 'relative w-full' : 'fixed inset-x-0 top-0 z-40',
-          'transition-[background-color,border-color,color,box-shadow] duration-[var(--duration-hover)] ease-[var(--ease-studio)]',
-          isSolid
-            ? 'border-b border-sand bg-ivory/95 text-espresso backdrop-blur-md'
-            : onLightHeroInk
-              ? 'border-b border-transparent bg-gradient-to-b from-espresso/45 to-transparent text-ivory'
-              : 'border-b border-transparent bg-transparent text-espresso',
+          // Frosted ivory layer lives on a pseudo-element and fades only its opacity over 0.3s.
+          'isolate before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:border-b before:border-espresso/10 before:bg-ivory/72 before:backdrop-blur-[12px] before:transition-opacity before:duration-300 before:ease-[var(--ease-silk)]',
+          isSolid ? 'before:opacity-100 text-espresso' : 'before:opacity-0',
+          !isSolid && (onLightHeroInk ? 'text-ivory' : 'text-espresso'),
         )}
       >
-        <div className="container-studio flex h-[72px] items-center justify-between gap-4">
-          {/* Studio wordmark */}
+        <div className="container-studio flex h-[72px] items-center justify-between gap-2 sm:gap-4">
+          {/* Studio wordmark — wraps cleanly on 375px phones so menu button never clips */}
           <Link
             href="/"
             className={cn(
-              'inline-flex min-h-11 shrink-0 items-center font-serif text-2xl font-medium tracking-tight transition-colors duration-[var(--duration-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 rounded-sm',
+              'inline-flex min-h-11 min-w-0 items-center rounded-sm font-serif text-2xl leading-[1.02] font-medium tracking-tight transition-colors duration-[var(--duration-hover)] sm:shrink-0 sm:leading-normal sm:whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4',
               onLightHeroInk
                 ? 'text-ivory hover:text-bronze focus-visible:outline-ivory'
                 : 'text-espresso hover:text-bronze-deep focus-visible:outline-espresso',
@@ -165,7 +173,7 @@ export function Navbar({
                 <span>Services</span>
                 <ChevronDown
                   className={cn(
-                    'h-4 w-4 transition-transform duration-[var(--duration-hover)] ease-[var(--ease-studio)]',
+                    'h-4 w-4 transition-transform duration-[var(--duration-hover)] ease-[var(--ease-silk)]',
                     servicesOpen && 'rotate-180',
                   )}
                   strokeWidth={1.5}
@@ -254,7 +262,7 @@ export function Navbar({
             <Link
               href="/contact"
               className={cn(
-                'inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] px-5 font-sans text-sm font-medium transition-[background-color,color,transform] duration-[var(--duration-hover)] ease-[var(--ease-studio)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3',
+                'inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] px-5 font-sans text-sm font-medium transition-[background-color,color,transform] duration-[var(--duration-hover)] ease-[var(--ease-silk)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3',
                 onLightHeroInk
                   ? 'bg-ivory text-espresso hover:bg-sand focus-visible:outline-ivory'
                   : 'bg-espresso text-ivory hover:bg-espresso-hover focus-visible:outline-espresso',
@@ -264,12 +272,12 @@ export function Navbar({
             </Link>
           </div>
 
-          {/* Mobile controls */}
-          <div className="flex items-center gap-1 lg:hidden">
+          {/* Mobile controls — shrink-0 guarantees menu button never clips at 375px */}
+          <div className="flex shrink-0 items-center gap-0.5 lg:hidden">
             <Link
               href="/saved"
               className={cn(
-                'inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-[var(--radius-control)] px-2 text-sm font-medium transition-colors',
+                'inline-flex h-12 min-w-12 items-center justify-center gap-1 rounded-[var(--radius-control)] px-2 text-sm font-medium transition-colors',
                 onLightHeroInk ? 'hover:bg-ivory/15' : 'hover:bg-sand',
               )}
             >
@@ -279,12 +287,13 @@ export function Navbar({
             </Link>
 
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
               aria-expanded={mobileOpen}
               className={cn(
-                'inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
+                'inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-control)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
                 onLightHeroInk
                   ? 'hover:bg-ivory/15 focus-visible:outline-ivory'
                   : 'hover:bg-sand focus-visible:outline-espresso',
@@ -299,6 +308,7 @@ export function Navbar({
       <PhoneMenu
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
+        returnFocusRef={menuButtonRef}
         settings={settings}
         serviceItems={serviceItems}
         navLinks={navLinks}

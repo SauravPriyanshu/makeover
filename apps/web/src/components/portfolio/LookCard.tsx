@@ -57,8 +57,7 @@ export function LookCard({ look, onOpen, priority = false }: LookCardProps) {
               aspect={look.aspect}
               priority={priority}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              imgClassName="object-top"
-              className="rounded-none transition-transform duration-[var(--duration-filter)] ease-[var(--ease-studio)] group-hover:scale-[1.02]"
+              className="rounded-none transition-transform duration-[var(--duration-zoom)] ease-[var(--ease-silk)] group-hover:scale-[1.03]"
             />
 
             {/* "View" cursor label — rendered purely decoratively over photo on mouse devices */}

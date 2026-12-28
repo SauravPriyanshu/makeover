@@ -223,6 +223,66 @@
   filter: blur(0px);
 }
 
+/* Pure CSS hero entrance — runs on first paint with zero JS wait.
+ * One owner per node: clip on frame wrapper, scale on inner wrapper.
+ * Buttons remain clickable from frame 0; photo never starts fully hidden. */
+@keyframes hero-photo-clip {
+  from {
+    clip-path: inset(8% 0% 0% 0% round 9999px 9999px var(--radius-card) var(--radius-card));
+  }
+  to {
+    clip-path: inset(0% 0% 0% 0% round 9999px 9999px var(--radius-card) var(--radius-card));
+  }
+}
+
+@keyframes hero-photo-scale {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes hero-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-photo-clip {
+  animation: hero-photo-clip var(--duration-hero) var(--ease-silk) 0ms both;
+}
+
+.hero-photo-scale {
+  animation: hero-photo-scale var(--duration-hero) var(--ease-silk) 0ms both;
+}
+
+.hero-rise-label {
+  animation: hero-rise-in 0.8s var(--ease-silk) 150ms both;
+}
+
+.hero-rise-headline {
+  animation: hero-rise-in 0.8s var(--ease-silk) 250ms both;
+}
+
+.hero-rise-paragraph {
+  animation: hero-rise-in 0.8s var(--ease-silk) 450ms both;
+}
+
+.hero-rise-buttons {
+  animation: hero-rise-in 0.8s var(--ease-silk) 600ms both;
+}
+
+.hero-rise-note {
+  animation: hero-rise-in 0.8s var(--ease-silk) 750ms both;
+}
+
 /* Shimmer for Skeleton placeholders */
 @keyframes studio-pulse {
   0%,

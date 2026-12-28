@@ -14,6 +14,7 @@ import { useLenisControl } from '@/components/motion/SmoothScrollProvider';
 export interface PhoneMenuProps {
   open: boolean;
   onClose: () => void;
+  returnFocusRef?: React.RefObject<HTMLButtonElement | null>;
   settings: StudioSettings;
   serviceItems: readonly NavServiceItem[];
   navLinks: readonly NavLinkItem[];
@@ -23,11 +24,30 @@ export interface PhoneMenuProps {
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+const SILK = [0.22, 1, 0.36, 1] as const;
+
 const emptySubscribe = () => () => {};
+
+function getRiseVariants(delayIndex: number) {
+  return {
+    hidden: { opacity: 0, y: 16 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.4, delay: delayIndex * 0.05, ease: SILK },
+    },
+    exit: {
+      opacity: 0,
+      y: 8,
+      transition: { duration: 0.14, ease: SILK },
+    },
+  };
+}
 
 export function PhoneMenu({
   open,
   onClose,
+  returnFocusRef,
   settings,
   serviceItems,
   navLinks,
@@ -46,7 +66,7 @@ export function PhoneMenu({
     if (!open) return;
 
     const prevOverflow = document.body.style.overflow;
-    const prevFocus = document.activeElement as HTMLElement | null;
+    const prevFocus = returnFocusRef?.current ?? (document.activeElement as HTMLElement | null);
     document.body.style.overflow = 'hidden';
     pause();
 
@@ -86,9 +106,12 @@ export function PhoneMenu({
       resume();
       prevFocus?.focus();
     };
-  }, [open, onClose, pause, resume]);
+  }, [open, onClose, pause, resume, returnFocusRef]);
 
   if (!mounted) return null;
+
+  let stagger = 0;
+  const servicesHeadingIdx = stagger++;
 
   return createPortal(
     <AnimatePresence>
@@ -99,18 +122,18 @@ export function PhoneMenu({
           aria-modal="true"
           aria-labelledby={headingId}
           initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
-          exit={{ opacity: 0, y: -10, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
+          animate={{ opacity: 1, y: 0, transition: { duration: 0.32, ease: SILK } }}
+          exit={{ opacity: 0, y: -8, transition: { duration: 0.18, ease: SILK } }}
           data-lenis-prevent
           className="fixed inset-0 z-50 flex flex-col bg-ivory text-espresso lg:hidden"
         >
           {/* Header */}
-          <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-sand px-4 sm:px-6">
+          <div className="flex h-[72px] shrink-0 items-center justify-between gap-2 border-b border-sand px-4 sm:px-6">
             <Link
               id={headingId}
               href="/"
               onClick={onClose}
-              className="font-serif text-2xl font-medium tracking-tight text-espresso focus-visible:outline-2 focus-visible:outline-espresso rounded-sm"
+              className="inline-flex min-h-12 min-w-0 items-center rounded-sm font-serif text-2xl leading-[1.02] font-medium tracking-tight text-espresso focus-visible:outline-2 focus-visible:outline-espresso"
             >
               {settings.brand}
             </Link>
@@ -119,56 +142,67 @@ export function PhoneMenu({
               type="button"
               onClick={onClose}
               aria-label="Close menu"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] text-espresso transition-colors hover:bg-sand focus-visible:outline-2 focus-visible:outline-espresso"
+              className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-espresso transition-colors hover:bg-sand focus-visible:outline-2 focus-visible:outline-espresso"
             >
               <X className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
             </button>
           </div>
 
-          {/* Navigation links */}
+          {/* Navigation links — staggered 16px rise & fade, 50ms apart */}
           <nav
             aria-label="Mobile navigation"
             data-lenis-prevent
             className="flex-1 overflow-y-auto px-4 py-6 sm:px-6"
           >
             <div className="border-b border-sand pb-4">
-              <button
+              <motion.button
                 type="button"
                 aria-expanded={servicesOpen}
                 aria-controls={servicesListId}
+                variants={getRiseVariants(servicesHeadingIdx)}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
                 onClick={() => setServicesOpen((prev) => !prev)}
-                className="flex min-h-12 w-full items-center justify-between font-serif text-2xl text-espresso focus-visible:outline-2 focus-visible:outline-espresso rounded-sm"
+                className="flex min-h-12 w-full items-center justify-between rounded-sm font-serif text-2xl text-espresso focus-visible:outline-2 focus-visible:outline-espresso"
               >
                 <span>Services</span>
                 <ChevronDown
                   className={cn(
-                    'h-5 w-5 text-espresso-muted transition-transform duration-[var(--duration-hover)] ease-[var(--ease-studio)]',
+                    'h-5 w-5 text-espresso-muted transition-transform duration-[var(--duration-hover)] ease-[var(--ease-silk)]',
                     servicesOpen && 'rotate-180',
                   )}
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-              </button>
+              </motion.button>
 
               {servicesOpen && (
                 <ul id={servicesListId} className="mt-2 space-y-1 pl-1">
                   {serviceItems.map((item) => {
                     const active = pathname === item.href;
+                    const idx = stagger++;
                     return (
-                      <li key={item.href}>
+                      <motion.li
+                        key={item.href}
+                        variants={getRiseVariants(idx)}
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                      >
                         <Link
                           href={item.href}
                           onClick={onClose}
                           aria-current={active ? 'page' : undefined}
                           className={cn(
-                            'flex min-h-11 flex-col justify-center rounded-[var(--radius-control)] px-3 py-2 transition-colors hover:bg-sand',
+                            'flex min-h-12 flex-col justify-center rounded-[var(--radius-control)] px-3 py-2 transition-colors hover:bg-sand',
                             active && 'bg-sand text-bronze-deep',
                           )}
                         >
                           <span className="font-sans text-base font-medium">{item.label}</span>
                           <span className="text-sm text-espresso-muted">{item.description}</span>
                         </Link>
-                      </li>
+                      </motion.li>
                     );
                   })}
                 </ul>
@@ -178,29 +212,41 @@ export function PhoneMenu({
             <ul className="divide-y divide-sand py-2">
               {navLinks.map((link) => {
                 const active = pathname === link.href;
+                const idx = stagger++;
                 return (
-                  <li key={link.href}>
+                  <motion.li
+                    key={link.href}
+                    variants={getRiseVariants(idx)}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                  >
                     <Link
                       href={link.href}
                       onClick={onClose}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'flex min-h-14 items-center font-serif text-2xl transition-colors hover:text-bronze-deep',
+                        'flex min-h-12 items-center font-serif text-2xl transition-colors hover:text-bronze-deep',
                         active ? 'text-bronze-deep' : 'text-espresso',
                       )}
                     >
                       {link.label}
                     </Link>
-                  </li>
+                  </motion.li>
                 );
               })}
-              <li>
+              <motion.li
+                variants={getRiseVariants(stagger++)}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
                 <Link
                   href="/saved"
                   onClick={onClose}
                   aria-current={pathname === '/saved' ? 'page' : undefined}
                   className={cn(
-                    'flex min-h-14 items-center justify-between font-serif text-2xl transition-colors hover:text-bronze-deep',
+                    'flex min-h-12 items-center justify-between font-serif text-2xl transition-colors hover:text-bronze-deep',
                     pathname === '/saved' ? 'text-bronze-deep' : 'text-espresso',
                   )}
                 >
@@ -212,7 +258,7 @@ export function PhoneMenu({
                     {savedCount}
                   </span>
                 </Link>
-              </li>
+              </motion.li>
             </ul>
           </nav>
 
@@ -221,14 +267,14 @@ export function PhoneMenu({
             <Link
               href="/contact"
               onClick={onClose}
-              className="flex h-12 w-full items-center justify-center rounded-[var(--radius-control)] bg-espresso font-sans text-base font-medium text-ivory transition-colors hover:bg-espresso-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso"
+              className="flex min-h-12 w-full items-center justify-center rounded-[var(--radius-control)] bg-espresso font-sans text-base font-medium text-ivory transition-colors hover:bg-espresso-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso"
             >
               Book your date
             </Link>
             <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-espresso-muted">
               <a
                 href={`tel:${settings.phone.replace(/\s+/g, '')}`}
-                className="inline-flex min-h-11 items-center gap-2 hover:text-espresso"
+                className="inline-flex min-h-12 items-center gap-2 hover:text-espresso"
               >
                 <Phone className="h-4 w-4 text-bronze" strokeWidth={1.5} aria-hidden="true" />
                 {settings.phone}
@@ -237,7 +283,7 @@ export function PhoneMenu({
                 href={settings.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 hover:text-espresso"
+                className="inline-flex min-h-12 items-center gap-2 hover:text-espresso"
               >
                 <svg
                   viewBox="0 0 24 24"

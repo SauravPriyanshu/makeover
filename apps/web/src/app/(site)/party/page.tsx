@@ -65,7 +65,6 @@ export default async function PartyPage() {
                     aspect={index === 0 ? 'portrait' : 'editorial'}
                     arched={index === 0}
                     sizes="(max-width: 768px) 100vw, 440px"
-                    imgClassName="object-top"
                   />
                 </div>
 

@@ -71,9 +71,8 @@ export function Accordion({
                   role="region"
                   aria-labelledby={buttonId}
                   initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{ opacity: 1, height: 'auto', transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } }}
+                  exit={{ opacity: 0, height: 0, transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] } }}
                   className="overflow-hidden"
                 >
                   <div className="max-w-[65ch] pb-5 pr-8 text-base text-espresso-muted">

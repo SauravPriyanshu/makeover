@@ -1,4 +1,7 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { MessageCircle } from 'lucide-react';
 import { buildWhatsAppUrl } from '@makeover/shared';
 import { cn } from '@/lib/cn';
@@ -19,6 +22,36 @@ export function WhatsAppButton({
   placement = 'floating',
   className,
 }: WhatsAppButtonProps) {
+  const pathname = usePathname();
+  const isFloatingHome = placement === 'floating' && pathname === '/';
+  const [heroCtaVisible, setHeroCtaVisible] = useState(isFloatingHome);
+
+  // On the home page, show the floating WhatsApp button only after the hero buttons leave view.
+  useEffect(() => {
+    if (placement !== 'floating') return;
+    if (pathname !== '/') {
+      return;
+    }
+
+    const heroCta = document.querySelector<HTMLElement>('[data-hero-cta="true"]');
+    if (!heroCta) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry) {
+          setHeroCtaVisible(entry.isIntersecting);
+        }
+      },
+      { threshold: 0 },
+    );
+
+    observer.observe(heroCta);
+    return () => observer.disconnect();
+  }, [pathname, placement]);
+
+  const hidden = isFloatingHome && heroCtaVisible;
   const href = buildWhatsAppUrl(whatsapp, message);
 
   return (
@@ -27,10 +60,13 @@ export function WhatsAppButton({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${label} (opens WhatsApp in a new tab)`}
+      aria-hidden={hidden || undefined}
+      tabIndex={hidden ? -1 : undefined}
       className={cn(
-        'inline-flex h-12 items-center justify-center gap-2.5 rounded-full border border-bronze/40 bg-espresso px-5 font-sans text-sm font-medium text-ivory shadow-[var(--shadow-popover)] transition-[background-color,transform] duration-[var(--duration-hover)] ease-[var(--ease-studio)] hover:bg-espresso-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso',
+        'inline-flex h-12 items-center justify-center gap-2.5 rounded-full border border-bronze/40 bg-espresso px-5 font-sans text-sm font-medium text-ivory shadow-[var(--shadow-popover)] transition-[background-color,opacity,transform] duration-300 ease-[var(--ease-silk)] hover:bg-espresso-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso',
         placement === 'floating' &&
           'fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 sm:right-6 sm:bottom-6',
+        hidden ? 'pointer-events-none translate-y-2 opacity-0' : 'translate-y-0 opacity-100',
         className,
       )}
     >
