@@ -66,3 +66,13 @@ export function createSignedImageUpload(env: Env): SignedUploadPayload {
     resourceType: 'image',
   };
 }
+
+export async function destroyCloudinaryAsset(env: Env, publicId: string): Promise<void> {
+  if (!env.CLOUDINARY_CLOUD_NAME || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) return;
+  cloudinary.config({
+    cloud_name: env.CLOUDINARY_CLOUD_NAME,
+    api_key: env.CLOUDINARY_API_KEY,
+    api_secret: env.CLOUDINARY_API_SECRET,
+  });
+  await cloudinary.uploader.destroy(publicId, { resource_type: 'image' });
+}

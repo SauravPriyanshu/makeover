@@ -53,6 +53,8 @@ describe('Public Express API + MongoDB integration', () => {
       TRUST_PROXY: 0,
       ALLOWED_ORIGINS: 'http://localhost:3000',
       MONGODB_URI: mongoUri,
+      SESSION_SECRET: 'test-session-secret-key-123456',
+      WEB_INTERNAL_URL: 'http://127.0.0.1:3000',
       CLOUDINARY_UPLOAD_FOLDER: 'aanya-rao-studio/test',
     });
     app = built.app;

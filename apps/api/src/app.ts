@@ -7,6 +7,7 @@ import type { Env } from './env.js';
 import { createLogger } from './logger.js';
 import { createErrorHandler, notFoundHandler } from './errors.js';
 import { createPublicRouter } from './routes/public.routes.js';
+import { createAdminRouter } from './routes/admin.routes.js';
 
 export function createApp(env: Env): { app: Express; logger: Logger } {
   const logger = createLogger(env.LOG_LEVEL);
@@ -36,6 +37,7 @@ export function createApp(env: Env): { app: Express; logger: Logger } {
     res.status(200).json(body);
   });
 
+  app.use('/api/admin', createAdminRouter(env));
   app.use('/api', createPublicRouter(env));
 
   app.use(notFoundHandler);
