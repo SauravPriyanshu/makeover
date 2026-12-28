@@ -1,0 +1,309 @@
+'use client';
+
+import React, { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Bookmark, ChevronDown, Menu } from 'lucide-react';
+import type { StudioSettings } from '@makeover/shared';
+import type { NavLinkItem, NavServiceItem } from '@/lib/data';
+import { cn } from '@/lib/cn';
+import { PhoneMenu } from './PhoneMenu';
+
+export type NavbarHeroTone = 'espresso' | 'light';
+
+export interface NavbarProps {
+  settings: StudioSettings;
+  serviceItems: readonly NavServiceItem[];
+  navLinks: readonly NavLinkItem[];
+  /** When true, sits transparently at the top and becomes solid ivory after scroll */
+  transparentOverHero?: boolean;
+  /** Controls ink color while transparent over a hero background */
+  heroTone?: NavbarHeroTone;
+  /** Optional override (used on /styleguide to demonstrate scrolled/transparent states) */
+  forceSolid?: boolean;
+  /** Renders inline instead of fixed (for /styleguide live preview) */
+  preview?: boolean;
+}
+
+const SAVED_STORAGE_KEY = 'aanya_saved_looks';
+
+function readSavedCount(): number {
+  try {
+    const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
+    if (!raw) return 0;
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function subscribeSavedCount(callback: () => void): () => void {
+  function handleStorage(e: StorageEvent) {
+    if (e.key === null || e.key === SAVED_STORAGE_KEY) {
+      callback();
+    }
+  }
+  window.addEventListener('storage', handleStorage);
+  window.addEventListener('saved-looks-updated', callback);
+  return () => {
+    window.removeEventListener('storage', handleStorage);
+    window.removeEventListener('saved-looks-updated', callback);
+  };
+}
+
+export function Navbar({
+  settings,
+  serviceItems,
+  navLinks,
+  transparentOverHero = false,
+  heroTone = 'espresso',
+  forceSolid = false,
+  preview = false,
+}: NavbarProps) {
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  // Read localStorage via useSyncExternalStore with 0 server snapshot to avoid hydration mismatches.
+  const savedCount = useSyncExternalStore(subscribeSavedCount, readSavedCount, () => 0);
+
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+
+  const isSolid = forceSolid || !transparentOverHero || scrolled;
+  const onLightHeroInk = !isSolid && heroTone === 'light';
+
+  useEffect(() => {
+    if (preview || !transparentOverHero) return;
+
+    function onScroll() {
+      setScrolled(window.scrollY > 24);
+    }
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [preview, transparentOverHero]);
+
+  useEffect(() => {
+    if (!servicesOpen) return;
+
+    function onPointerDown(event: MouseEvent) {
+      if (!dropdownRef.current?.contains(event.target as Node)) {
+        setServicesOpen(false);
+      }
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setServicesOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [servicesOpen]);
+
+  const isServiceActive = serviceItems.some((item) => pathname.startsWith(item.href));
+
+  return (
+    <>
+      <header
+        className={cn(
+          preview ? 'relative w-full' : 'fixed inset-x-0 top-0 z-40',
+          'transition-[background-color,border-color,color,box-shadow] duration-[var(--duration-hover)] ease-[var(--ease-studio)]',
+          isSolid
+            ? 'border-b border-nude bg-ivory/95 text-espresso backdrop-blur-md'
+            : onLightHeroInk
+              ? 'border-b border-transparent bg-gradient-to-b from-espresso/45 to-transparent text-ivory'
+              : 'border-b border-transparent bg-transparent text-espresso',
+        )}
+      >
+        <div className="container-studio flex h-[72px] items-center justify-between gap-4">
+          {/* Studio wordmark */}
+          <Link
+            href="/"
+            className={cn(
+              'shrink-0 font-serif text-2xl font-medium tracking-tight transition-colors duration-[var(--duration-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 rounded-sm',
+              onLightHeroInk
+                ? 'text-ivory hover:text-gold focus-visible:outline-ivory'
+                : 'text-espresso hover:text-rose-deep focus-visible:outline-espresso',
+            )}
+          >
+            {settings.brand}
+          </Link>
+
+          {/* Desktop nav */}
+          <nav aria-label="Primary navigation" className="hidden items-center gap-6 lg:flex">
+            {/* Services dropdown */}
+            <div ref={dropdownRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={servicesOpen}
+                aria-controls={menuId}
+                onClick={() => setServicesOpen((prev) => !prev)}
+                className={cn(
+                  'inline-flex min-h-11 items-center gap-1 rounded-sm font-sans text-sm font-medium transition-colors duration-[var(--duration-hover)] focus-visible:outline-2 focus-visible:outline-offset-3',
+                  onLightHeroInk
+                    ? 'hover:text-gold focus-visible:outline-ivory'
+                    : 'hover:text-rose-deep focus-visible:outline-espresso',
+                  isServiceActive &&
+                    (onLightHeroInk
+                      ? 'text-gold underline decoration-1 underline-offset-8'
+                      : 'text-rose-deep underline decoration-1 underline-offset-8'),
+                )}
+              >
+                <span>Services</span>
+                <ChevronDown
+                  className={cn(
+                    'h-4 w-4 transition-transform duration-[var(--duration-hover)] ease-[var(--ease-studio)]',
+                    servicesOpen && 'rotate-180',
+                  )}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {servicesOpen && (
+                <div
+                  id={menuId}
+                  className="absolute left-0 top-full z-50 mt-2 w-80 rounded-[var(--radius-card)] border border-nude bg-white p-2 text-espresso shadow-[var(--shadow-popover)]"
+                >
+                  {serviceItems.map((item) => {
+                    const active = pathname === item.href;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setServicesOpen(false)}
+                        aria-current={active ? 'page' : undefined}
+                        className={cn(
+                          'block rounded-[var(--radius-control)] px-3.5 py-3 transition-colors hover:bg-ivory focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-espresso',
+                          active && 'bg-ivory',
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            'font-sans text-sm font-semibold',
+                            active ? 'text-rose-deep' : 'text-espresso',
+                          )}
+                        >
+                          {item.label}
+                        </div>
+                        <p className="mt-0.5 text-xs leading-relaxed text-espresso-muted">
+                          {item.description}
+                        </p>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {navLinks.map((link) => {
+              const active = pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex min-h-11 items-center rounded-sm font-sans text-sm font-medium transition-colors duration-[var(--duration-hover)] focus-visible:outline-2 focus-visible:outline-offset-3',
+                    onLightHeroInk
+                      ? 'hover:text-gold focus-visible:outline-ivory'
+                      : 'hover:text-rose-deep focus-visible:outline-espresso',
+                    active &&
+                      (onLightHeroInk
+                        ? 'text-gold underline decoration-1 underline-offset-8'
+                        : 'text-rose-deep underline decoration-1 underline-offset-8'),
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Desktop actions */}
+          <div className="hidden items-center gap-3 lg:flex">
+            <Link
+              href="/saved"
+              aria-label={`Saved looks (${savedCount})`}
+              aria-current={pathname === '/saved' ? 'page' : undefined}
+              className={cn(
+                'inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-3 font-sans text-sm font-medium transition-colors duration-[var(--duration-hover)] focus-visible:outline-2 focus-visible:outline-offset-3',
+                onLightHeroInk
+                  ? 'hover:bg-ivory/15 focus-visible:outline-ivory'
+                  : 'hover:bg-nude focus-visible:outline-espresso',
+                pathname === '/saved' && (onLightHeroInk ? 'text-gold' : 'text-rose-deep'),
+              )}
+            >
+              <Bookmark className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              <span className="tabular-nums" aria-hidden="true">
+                {savedCount}
+              </span>
+            </Link>
+
+            <Link
+              href="/contact"
+              className={cn(
+                'inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] px-5 font-sans text-sm font-medium transition-[background-color,color,transform] duration-[var(--duration-hover)] ease-[var(--ease-studio)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3',
+                onLightHeroInk
+                  ? 'bg-ivory text-espresso hover:bg-nude focus-visible:outline-ivory'
+                  : 'bg-espresso text-ivory hover:bg-espresso-hover focus-visible:outline-espresso',
+              )}
+            >
+              Book your date
+            </Link>
+          </div>
+
+          {/* Mobile controls */}
+          <div className="flex items-center gap-1 lg:hidden">
+            <Link
+              href="/saved"
+              aria-label={`Saved looks (${savedCount})`}
+              className={cn(
+                'inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-[var(--radius-control)] px-2 text-sm font-medium transition-colors',
+                onLightHeroInk ? 'hover:bg-ivory/15' : 'hover:bg-nude',
+              )}
+            >
+              <Bookmark className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+              <span className="tabular-nums" aria-hidden="true">
+                {savedCount}
+              </span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={mobileOpen}
+              className={cn(
+                'inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
+                onLightHeroInk
+                  ? 'hover:bg-ivory/15 focus-visible:outline-ivory'
+                  : 'hover:bg-nude focus-visible:outline-espresso',
+              )}
+            >
+              <Menu className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <PhoneMenu
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        settings={settings}
+        serviceItems={serviceItems}
+        navLinks={navLinks}
+        savedCount={savedCount}
+      />
+    </>
+  );
+}

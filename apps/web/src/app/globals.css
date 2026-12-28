@@ -1,0 +1,243 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+ * Design Tokens — Aanya Rao Makeup Studio
+ * Raw hex values live strictly here. Components must use semantic tokens.
+ * ========================================================================== */
+
+:root {
+  /* Brand palette */
+  --color-ivory: #f8f1ea;
+  --color-white: #ffffff;
+  --color-nude: #e9ddd3;
+  --color-champagne: #ddbbb3;
+  --color-dusty-rose: #a66e68;
+  --color-rose-deep: #85524c;
+  --color-espresso: #49372f;
+  --color-gold: #c6a477;
+  --color-field-border: #8c7568;
+  --color-error: #9b2c2c;
+  --color-success: #3f6b4f;
+
+  /* Derived subtle surfaces & shadows */
+  --color-espresso-muted: color-mix(in srgb, var(--color-espresso) 78%, var(--color-ivory));
+  --color-espresso-hover: color-mix(in srgb, var(--color-espresso) 88%, black);
+  --color-rose-deep-hover: color-mix(in srgb, var(--color-rose-deep) 88%, black);
+  --color-error-bg: color-mix(in srgb, var(--color-error) 8%, var(--color-white));
+  --color-success-bg: color-mix(in srgb, var(--color-success) 9%, var(--color-white));
+  --color-scrim: color-mix(in srgb, var(--color-espresso) 54%, transparent);
+  --shadow-soft: 0 10px 30px -12px color-mix(in srgb, var(--color-espresso) 14%, transparent);
+  --shadow-popover: 0 18px 48px -18px color-mix(in srgb, var(--color-espresso) 22%, transparent);
+
+  /* Radii */
+  --radius-card: 16px;
+  --radius-control: 10px;
+
+  /* Motion */
+  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-press: 150ms;
+  --duration-hover: 250ms;
+  --duration-filter: 500ms;
+  --duration-hero: 900ms;
+
+  /* Layout */
+  --container-max: 1280px;
+}
+
+@theme inline {
+  /* Colours */
+  --color-ivory: var(--color-ivory);
+  --color-white: var(--color-white);
+  --color-nude: var(--color-nude);
+  --color-champagne: var(--color-champagne);
+  --color-dusty-rose: var(--color-dusty-rose);
+  --color-rose-deep: var(--color-rose-deep);
+  --color-espresso: var(--color-espresso);
+  --color-espresso-muted: var(--color-espresso-muted);
+  --color-espresso-hover: var(--color-espresso-hover);
+  --color-rose-deep-hover: var(--color-rose-deep-hover);
+  --color-gold: var(--color-gold);
+  --color-field-border: var(--color-field-border);
+  --color-error: var(--color-error);
+  --color-error-bg: var(--color-error-bg);
+  --color-success: var(--color-success);
+  --color-success-bg: var(--color-success-bg);
+  --color-scrim: var(--color-scrim);
+
+  /* Fonts */
+  --font-serif: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
+  --font-sans: var(--font-manrope), 'Manrope', system-ui, -apple-system, sans-serif;
+
+  /* Border radii */
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
+
+  /* Shadows */
+  --shadow-soft: var(--shadow-soft);
+  --shadow-popover: var(--shadow-popover);
+
+  /* Motion */
+  --ease-studio: var(--ease-studio);
+}
+
+/* ==========================================================================
+ * Base rules
+ * ========================================================================== */
+
+@layer base {
+  html {
+    background-color: var(--color-ivory);
+    color: var(--color-espresso);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-espresso);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  /* Headings: Cormorant Garamond, strictly >= 24px (1.5rem) */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--color-espresso);
+  }
+
+  h1 {
+    font-size: clamp(2.75rem, 6vw, 5rem);
+    line-height: 1.05;
+  }
+
+  h2 {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    line-height: 1.12;
+  }
+
+  h3 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  p {
+    max-width: 68ch;
+  }
+
+  /* Consistent accessible focus indicator across all controls */
+  :focus-visible {
+    outline: 2px solid var(--color-espresso);
+    outline-offset: 3px;
+  }
+
+  /* Selection tint */
+  ::selection {
+    background-color: var(--color-champagne);
+    color: var(--color-espresso);
+  }
+}
+
+/* Reusable layout helpers */
+@layer components {
+  .container-studio {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .container-studio {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container-studio {
+      padding-inline: 2rem;
+    }
+  }
+
+  .section-studio {
+    padding-block: 3.5rem; /* 56px phone */
+  }
+
+  @media (min-width: 768px) {
+    .section-studio {
+      padding-block: 6rem; /* 96px desktop */
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .section-studio {
+      padding-block: 7rem; /* 112px wide desktop */
+    }
+  }
+
+  /* Signature studio arch shape for editorial frames */
+  .frame-arch {
+    border-top-left-radius: 9999px;
+    border-top-right-radius: 9999px;
+    border-bottom-left-radius: var(--radius-card);
+    border-bottom-right-radius: var(--radius-card);
+  }
+
+  /* Skip-to-content link */
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    transform: translateY(-200%);
+    border-radius: var(--radius-control);
+    background-color: var(--color-espresso);
+    color: var(--color-ivory);
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: transform var(--duration-press) var(--ease-studio);
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+}
+
+/* Shimmer for Skeleton placeholders */
+@keyframes studio-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-studio-pulse {
+  animation: studio-pulse 1.8s var(--ease-studio) infinite;
+}
+
+/* Honour reduced motion everywhere in CSS */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
