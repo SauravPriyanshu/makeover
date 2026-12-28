@@ -78,14 +78,15 @@ export function LookCard({ look, onOpen, priority = false, className }: LookCard
             onPointerLeave={() => setCursor((prev) => ({ ...prev, active: false }))}
             className="relative overflow-hidden md:cursor-none"
           >
-            {/* Inner image scale owned strictly by hover/focus CSS (1.04 over 0.7s ease-silk) */}
-            <div className="transition-transform duration-[var(--duration-zoom)] ease-[var(--ease-silk)] group-hover:scale-[1.04] group-focus-within:scale-[1.04]">
+            {/* Inner image scale owned strictly by hover/focus CSS (1.05 over 0.7s ease-silk) */}
+            <div className="transition-transform duration-700 ease-[var(--ease-silk)] will-change-transform group-hover:[transform:scale(1.05)] group-focus-within:[transform:scale(1.05)]">
               <ImageFrame
                 src={look.image}
                 alt={look.alt}
                 label={look.imageLabel}
                 aspect="portrait"
                 priority={priority}
+                hoverZoom={false}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className="rounded-none"
               />

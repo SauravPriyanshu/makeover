@@ -17,8 +17,8 @@ export interface ParallaxProps {
 /**
  * Scroll-scrubbed vertical parallax obeying "one element, one animation owner":
  * - Outer container clips overflow.
- * - Inner layer (`data-motion="parallax-layer"`) is 112% tall (-top-[6%]) so
- *   scrubbed travel (~6% desktop, ~3% mobile) never reveals empty edges.
+ * - Inner layer (`data-motion="parallax-layer"`) is 118% tall (-top-[9%]) so
+ *   scrubbed travel (~12% desktop, ~6% mobile) never reveals empty edges.
  * - Uses useGSAP for automatic cleanup on navigation and skips reduced motion.
  */
 export function Parallax({ children, className, innerClassName }: ParallaxProps) {
@@ -42,8 +42,8 @@ export function Parallax({ children, className, innerClassName }: ParallaxProps)
           const { isDesktop, noPreference } = context.conditions ?? {};
           if (!noPreference) return;
 
-          // Total travel = 6% on desktop (-3% to +3%), 3% on phones (-1.5% to +1.5%).
-          const travel = isDesktop ? 3 : 1.5;
+          // Total travel = 12% on desktop (-6% to +6%), 6% on phones (-3% to +3%).
+          const travel = isDesktop ? 6 : 3;
 
           gsap.fromTo(
             layer,
@@ -72,7 +72,7 @@ export function Parallax({ children, className, innerClassName }: ParallaxProps)
     <div ref={containerRef} className={cn('relative overflow-hidden', className)}>
       <div
         data-motion="parallax-layer"
-        className={cn('relative -top-[6%] h-[112%] w-full will-change-transform', innerClassName)}
+        className={cn('relative -top-[9%] h-[118%] w-full will-change-transform', innerClassName)}
       >
         {children}
       </div>

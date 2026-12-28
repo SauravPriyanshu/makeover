@@ -15,6 +15,8 @@ export interface ImageFrameProps {
   aspect?: ImageFrameAspect;
   arched?: boolean;
   priority?: boolean;
+  /** Subtle hover zoom on fine-pointer mouse devices (set false when parent owns hover scale) */
+  hoverZoom?: boolean;
   sizes?: string;
   className?: string;
   imgClassName?: string;
@@ -43,6 +45,7 @@ export function ImageFrame({
   aspect = 'portrait',
   arched = false,
   priority = false,
+  hoverZoom = true,
   sizes = '(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 40vw',
   className,
   imgClassName,
@@ -64,7 +67,7 @@ export function ImageFrame({
   return (
     <div
       className={cn(
-        'relative w-full overflow-hidden bg-sand',
+        'group/imgframe relative w-full overflow-hidden bg-sand',
         aspectClasses[aspect],
         arched ? 'frame-arch' : 'rounded-[var(--radius-card)]',
         className,
@@ -86,6 +89,8 @@ export function ImageFrame({
           className={cn(
             !priority && 'image-frame-img',
             'object-cover',
+            hoverZoom &&
+              'transition-[transform,filter] duration-700 ease-[var(--ease-silk)] [@media(hover:hover)]:group-hover/imgframe:[transform:scale(1.045)]',
             isPortrait ? 'object-[50%_20%]' : 'object-center',
             imgClassName,
           )}
