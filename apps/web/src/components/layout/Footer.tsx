@@ -37,7 +37,7 @@ export function Footer({ settings, serviceItems, navLinks }: FooterProps) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-flex min-h-8 items-center text-sm text-ivory/90 transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold rounded-sm"
+                    className="inline-flex min-h-11 items-center text-sm text-ivory/90 transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold rounded-sm"
                   >
                     {item.label}
                   </Link>
@@ -54,7 +54,7 @@ export function Footer({ settings, serviceItems, navLinks }: FooterProps) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex min-h-8 items-center text-sm text-ivory/90 transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold rounded-sm"
+                    className="inline-flex min-h-11 items-center text-sm text-ivory/90 transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold rounded-sm"
                   >
                     {link.label}
                   </Link>
@@ -63,7 +63,7 @@ export function Footer({ settings, serviceItems, navLinks }: FooterProps) {
               <li>
                 <Link
                   href="/saved"
-                  className="inline-flex min-h-8 items-center text-sm text-ivory/90 transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold rounded-sm"
+                  className="inline-flex min-h-11 items-center text-sm text-ivory/90 transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold rounded-sm"
                 >
                   Saved looks
                 </Link>
@@ -78,7 +78,7 @@ export function Footer({ settings, serviceItems, navLinks }: FooterProps) {
               <li>
                 <a
                   href={`tel:${settings.phone.replace(/\s+/g, '')}`}
-                  className="inline-flex items-center gap-2.5 transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold rounded-sm"
+                  className="inline-flex min-h-11 items-center gap-2.5 transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold rounded-sm"
                 >
                   <Phone className="h-4 w-4 shrink-0 text-gold" strokeWidth={1.5} aria-hidden="true" />
                   <span>{settings.phone}</span>
@@ -89,7 +89,7 @@ export function Footer({ settings, serviceItems, navLinks }: FooterProps) {
                   href={settings.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold rounded-sm"
+                  className="inline-flex min-h-11 items-center gap-2.5 transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold rounded-sm"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -129,13 +129,13 @@ export function Footer({ settings, serviceItems, navLinks }: FooterProps) {
           <div className="flex flex-wrap items-center gap-6">
             <Link
               href="/privacy"
-              className="transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold rounded-sm"
+              className="inline-flex min-h-11 items-center transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold rounded-sm"
             >
               Privacy policy
             </Link>
             <Link
               href="/contact"
-              className="transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold rounded-sm"
+              className="inline-flex min-h-11 items-center transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold rounded-sm"
             >
               Enquire
             </Link>

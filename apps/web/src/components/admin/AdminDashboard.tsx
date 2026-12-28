@@ -341,20 +341,36 @@ function EnquiriesTab({
   const visible = filter === 'all' ? enquiries : enquiries.filter((e) => e.status === filter);
 
   async function updateStatus(id: string, status: 'new' | 'contacted' | 'closed') {
-    await adminFetch(`/api/admin/enquiries/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    });
-    showToast({ title: `Marked as ${status}`, tone: 'success' });
-    await onRefresh();
+    try {
+      await adminFetch(`/api/admin/enquiries/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
+      showToast({ title: `Marked as ${status}`, tone: 'success' });
+      await onRefresh();
+    } catch (err) {
+      showToast({
+        title: 'Could not update status',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        tone: 'error',
+      });
+    }
   }
 
   async function confirmDelete() {
     if (!deleteTarget) return;
-    await adminFetch(`/api/admin/enquiries/${deleteTarget._id}`, { method: 'DELETE' });
-    setDeleteTarget(null);
-    showToast({ title: 'Enquiry deleted', tone: 'info' });
-    await onRefresh();
+    try {
+      await adminFetch(`/api/admin/enquiries/${deleteTarget._id}`, { method: 'DELETE' });
+      setDeleteTarget(null);
+      showToast({ title: 'Enquiry deleted', tone: 'info' });
+      await onRefresh();
+    } catch (err) {
+      showToast({
+        title: 'Could not delete enquiry',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        tone: 'error',
+      });
+    }
   }
 
   return (
@@ -523,6 +539,7 @@ function PhotosTab({
 }) {
   const { showToast } = useToast();
   const [showAdd, setShowAdd] = useState(false);
+  const [deleteLookTarget, setDeleteLookTarget] = useState<AdminLook | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -645,10 +662,20 @@ function PhotosTab({
     }
   }
 
-  async function deleteLook(id: string) {
-    await adminFetch(`/api/admin/looks/${id}`, { method: 'DELETE' });
-    showToast({ title: 'Photo removed', tone: 'info' });
-    await onRefresh();
+  async function confirmDeleteLook() {
+    if (!deleteLookTarget) return;
+    try {
+      await adminFetch(`/api/admin/looks/${deleteLookTarget._id}`, { method: 'DELETE' });
+      setDeleteLookTarget(null);
+      showToast({ title: 'Photo removed', tone: 'info' });
+      await onRefresh();
+    } catch (err) {
+      showToast({
+        title: 'Could not delete photo',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        tone: 'error',
+      });
+    }
   }
 
   return (
@@ -812,7 +839,7 @@ function PhotosTab({
             <div className="space-y-3 p-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-serif text-xl text-espresso">{look.title}</p>
+                  <p className="font-serif text-2xl leading-snug text-espresso">{look.title}</p>
                   <p className="text-xs text-espresso-muted">
                     {look.occasions.join(', ')} · {look.finish}
                   </p>
@@ -837,7 +864,7 @@ function PhotosTab({
                 </button>
                 <button
                   type="button"
-                  onClick={() => void deleteLook(look._id)}
+                  onClick={() => setDeleteLookTarget(look)}
                   aria-label={`Delete ${look.title}`}
                   className="inline-flex h-10 items-center gap-1 rounded-[var(--radius-control)] px-3 text-xs font-medium text-error hover:bg-error-bg"
                 >
@@ -849,6 +876,28 @@ function PhotosTab({
           </Card>
         ))}
       </div>
+
+      <Modal
+        open={Boolean(deleteLookTarget)}
+        onClose={() => setDeleteLookTarget(null)}
+        title="Delete this photo?"
+        description="It will be removed from the studio portfolio right away."
+        size="sm"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDeleteLookTarget(null)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={() => void confirmDeleteLook()}>
+              Delete photo
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-espresso-muted">
+          Removing <strong>{deleteLookTarget?.title}</strong> cannot be undone.
+        </p>
+      </Modal>
     </div>
   );
 }
@@ -872,23 +921,39 @@ function PricesTab({
   );
 
   async function savePackage(pkg: AdminPackage) {
-    const raw = pkgPrices[pkg._id] ?? '';
-    const numeric = raw.trim() ? Math.round(Number(raw)) : null;
-    await adminFetch(`/api/admin/packages/${pkg._id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ priceFrom: numeric, isDummyPrice: false }),
-    });
-    showToast({ title: `${pkg.name} price updated`, tone: 'success' });
-    await onRefresh();
+    try {
+      const raw = pkgPrices[pkg._id] ?? '';
+      const numeric = raw.trim() ? Math.round(Number(raw)) : null;
+      await adminFetch(`/api/admin/packages/${pkg._id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ priceFrom: numeric, isDummyPrice: false }),
+      });
+      showToast({ title: `${pkg.name} price updated`, tone: 'success' });
+      await onRefresh();
+    } catch (err) {
+      showToast({
+        title: 'Could not update price',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        tone: 'error',
+      });
+    }
   }
 
   async function toggleServicePublished(srv: AdminService) {
-    await adminFetch(`/api/admin/services/${srv._id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ published: !srv.published }),
-    });
-    showToast({ title: `${srv.name} updated`, tone: 'success' });
-    await onRefresh();
+    try {
+      await adminFetch(`/api/admin/services/${srv._id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ published: !srv.published }),
+      });
+      showToast({ title: `${srv.name} updated`, tone: 'success' });
+      await onRefresh();
+    } catch (err) {
+      showToast({
+        title: 'Could not update service',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        tone: 'error',
+      });
+    }
   }
 
   return (
@@ -967,44 +1032,68 @@ function ClassesTab({
   const [newBatchSeats, setNewBatchSeats] = useState<Record<string, string>>({});
 
   async function saveFee(course: AdminCourse) {
-    const fee = Math.max(0, Math.round(Number(fees[course._id] || course.fee)));
-    await adminFetch(`/api/admin/courses/${course._id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ fee, isDummyPrice: false }),
-    });
-    showToast({ title: `${course.title} fee updated`, tone: 'success' });
-    await onRefresh();
+    try {
+      const fee = Math.max(0, Math.round(Number(fees[course._id] || course.fee)));
+      await adminFetch(`/api/admin/courses/${course._id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ fee, isDummyPrice: false }),
+      });
+      showToast({ title: `${course.title} fee updated`, tone: 'success' });
+      await onRefresh();
+    } catch (err) {
+      showToast({
+        title: 'Could not update fee',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        tone: 'error',
+      });
+    }
   }
 
   async function addBatch(course: AdminCourse) {
     const startDate = newBatchDate[course._id];
     const seats = Number(newBatchSeats[course._id] || 6);
     if (!startDate) return;
-    const nextBatches = [
-      ...course.batches,
-      {
-        id: `batch-${Date.now().toString(36)}`,
-        startDate,
-        seats,
-        schedule: 'By schedule',
-      },
-    ];
-    await adminFetch(`/api/admin/courses/${course._id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ batches: nextBatches }),
-    });
-    setNewBatchDate((prev) => ({ ...prev, [course._id]: '' }));
-    showToast({ title: 'Batch added', tone: 'success' });
-    await onRefresh();
+    try {
+      const nextBatches = [
+        ...course.batches,
+        {
+          id: `batch-${Date.now().toString(36)}`,
+          startDate,
+          seats,
+          schedule: 'By schedule',
+        },
+      ];
+      await adminFetch(`/api/admin/courses/${course._id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ batches: nextBatches }),
+      });
+      setNewBatchDate((prev) => ({ ...prev, [course._id]: '' }));
+      showToast({ title: 'Batch added', tone: 'success' });
+      await onRefresh();
+    } catch (err) {
+      showToast({
+        title: 'Could not add batch',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        tone: 'error',
+      });
+    }
   }
 
   async function removeBatch(course: AdminCourse, batchId: string) {
-    await adminFetch(`/api/admin/courses/${course._id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ batches: course.batches.filter((b) => b.id !== batchId) }),
-    });
-    showToast({ title: 'Batch removed', tone: 'info' });
-    await onRefresh();
+    try {
+      await adminFetch(`/api/admin/courses/${course._id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ batches: course.batches.filter((b) => b.id !== batchId) }),
+      });
+      showToast({ title: 'Batch removed', tone: 'info' });
+      await onRefresh();
+    } catch (err) {
+      showToast({
+        title: 'Could not remove batch',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        tone: 'error',
+      });
+    }
   }
 
   return (
@@ -1133,9 +1222,17 @@ function ReviewsTab({
   }
 
   async function deleteReview(id: string) {
-    await adminFetch(`/api/admin/testimonials/${id}`, { method: 'DELETE' });
-    showToast({ title: 'Review removed', tone: 'info' });
-    await onRefresh();
+    try {
+      await adminFetch(`/api/admin/testimonials/${id}`, { method: 'DELETE' });
+      showToast({ title: 'Review removed', tone: 'info' });
+      await onRefresh();
+    } catch (err) {
+      showToast({
+        title: 'Could not delete review',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        tone: 'error',
+      });
+    }
   }
 
   return (

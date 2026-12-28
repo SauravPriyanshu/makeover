@@ -95,8 +95,8 @@ export default async function AboutPage() {
             <div className="space-y-4">
               {data.principles.map((p, idx) => (
                 <Card key={p.title} tone="ivory" padding="md" className="space-y-1.5">
-                  <p className="text-xs font-medium tracking-[0.08em] uppercase text-gold tabular-nums">
-                    <span className="text-rose-deep">0{idx + 1}</span>
+                  <p className="text-xs font-medium tracking-[0.08em] uppercase text-rose-deep tabular-nums">
+                    0{idx + 1}
                   </p>
                   <h3 className="font-serif text-2xl text-espresso">{p.title}</h3>
                   <p className="text-sm text-espresso-muted">{p.body}</p>

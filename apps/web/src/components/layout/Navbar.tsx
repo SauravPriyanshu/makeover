@@ -69,6 +69,7 @@ export function Navbar({
   const savedCount = useSyncExternalStore(subscribeSavedCount, readSavedCount, () => 0);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const servicesButtonRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
   const isSolid = forceSolid || !transparentOverHero || scrolled;
@@ -97,7 +98,9 @@ export function Navbar({
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        event.preventDefault();
         setServicesOpen(false);
+        servicesButtonRef.current?.focus();
       }
     }
 
@@ -129,7 +132,7 @@ export function Navbar({
           <Link
             href="/"
             className={cn(
-              'shrink-0 font-serif text-2xl font-medium tracking-tight transition-colors duration-[var(--duration-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 rounded-sm',
+              'inline-flex min-h-11 shrink-0 items-center font-serif text-2xl font-medium tracking-tight transition-colors duration-[var(--duration-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 rounded-sm',
               onLightHeroInk
                 ? 'text-ivory hover:text-gold focus-visible:outline-ivory'
                 : 'text-espresso hover:text-rose-deep focus-visible:outline-espresso',
@@ -143,6 +146,7 @@ export function Navbar({
             {/* Services dropdown */}
             <div ref={dropdownRef} className="relative">
               <button
+                ref={servicesButtonRef}
                 type="button"
                 aria-expanded={servicesOpen}
                 aria-controls={menuId}
