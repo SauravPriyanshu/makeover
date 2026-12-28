@@ -6,3 +6,4 @@ export { TestimonialModel } from './testimonial.model.js';
 export { EnquiryModel } from './enquiry.model.js';
 export { SettingsModel } from './settings.model.js';
 export { AdminModel } from './admin.model.js';
+export { SessionModel } from './session.model.js';

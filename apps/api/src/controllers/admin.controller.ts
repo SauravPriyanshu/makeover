@@ -5,8 +5,11 @@ import { studioSettingsSchema } from '@makeover/shared';
 import type { Env } from '../env.js';
 import { AppError } from '../errors.js';
 import {
+  ADMIN_COOKIE_NAME,
   clearAdminSessionCookie,
-  createSessionToken,
+  createDbSession,
+  parseCookieHeader,
+  revokeDbSessionByToken,
   setAdminSessionCookie,
   type AuthedRequest,
 } from '../middleware/auth.js';
@@ -17,6 +20,7 @@ import {
   LookModel,
   PackageModel,
   ServiceModel,
+  SessionModel,
   SettingsModel,
   TestimonialModel,
 } from '../models/index.js';
@@ -30,6 +34,12 @@ import { revalidateSitePaths } from '../services/revalidate.js';
 const loginSchema = z.strictObject({
   email: z.string().trim().email().toLowerCase(),
   password: z.string().min(1, 'Enter your password.'),
+  rememberMe: z.boolean().optional().default(false),
+});
+
+const changePasswordSchema = z.strictObject({
+  currentPassword: z.string().min(1, 'Enter your current password.'),
+  newPassword: z.string().min(8, 'Use at least 8 characters for the new password.').max(128),
 });
 
 function slugify(input: string): string {
@@ -145,18 +155,61 @@ export function createAdminController(env: Env) {
         throw new AppError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
       }
 
-      const token = createSessionToken(String(admin._id), admin.email, env.SESSION_SECRET);
-      setAdminSessionCookie(res, token, env);
-      res.status(200).json({ email: admin.email });
+      const { token } = await createDbSession({
+        adminId: String(admin._id),
+        email: admin.email,
+        rememberMe: parsed.rememberMe,
+      });
+      setAdminSessionCookie(res, token, env, parsed.rememberMe);
+      res.status(200).json({ email: admin.email, rememberMe: parsed.rememberMe });
     },
 
-    logout(_req: Request, res: Response) {
+    async logout(req: Request, res: Response) {
+      const cookies = parseCookieHeader(req.headers.cookie);
+      await revokeDbSessionByToken(cookies[ADMIN_COOKIE_NAME]);
       clearAdminSessionCookie(res, env);
       res.status(200).json({ ok: true });
     },
 
     me(req: AuthedRequest, res: Response) {
-      res.status(200).json({ email: req.admin?.email ?? null });
+      res.status(200).json({
+        email: req.admin?.email ?? null,
+        rememberMe: req.admin?.rememberMe ?? false,
+      });
+    },
+
+    async changePassword(req: AuthedRequest, res: Response) {
+      const parsed = changePasswordSchema.parse(req.body);
+      if (!req.admin) {
+        throw new AppError(401, 'UNAUTHORIZED', 'Please sign in to continue.');
+      }
+
+      const admin = await AdminModel.findById(req.admin.adminId).select('+passwordHash');
+      if (!admin) {
+        throw new AppError(401, 'UNAUTHORIZED', 'Account not found.');
+      }
+
+      const valid = await argon2.verify(admin.passwordHash, parsed.currentPassword);
+      if (!valid) {
+        throw new AppError(400, 'INVALID_PASSWORD', 'Current password is incorrect.', {
+          currentPassword: 'Current password is incorrect.',
+        });
+      }
+
+      const nextHash = await argon2.hash(parsed.newPassword, { type: argon2.argon2id });
+      admin.passwordHash = nextHash;
+      await admin.save();
+
+      // Sign out every other device for this admin while keeping the current session active.
+      const deleted = await SessionModel.deleteMany({
+        adminId: admin._id,
+        _id: { $ne: req.admin.sessionId },
+      });
+
+      res.status(200).json({
+        ok: true,
+        signedOutOtherDevices: deleted.deletedCount ?? 0,
+      });
     },
 
     signUpload(req: Request, res: Response) {

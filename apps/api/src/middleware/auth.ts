@@ -2,59 +2,49 @@ import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import type { Env } from '../env.js';
 import { AppError } from '../errors.js';
+import { SessionModel } from '../models/index.js';
 
 export const ADMIN_COOKIE_NAME = 'aanya_admin_session';
-const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
+export const REMEMBER_ME_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+export const BROWSER_SESSION_SERVER_TTL_MS = 24 * 60 * 60 * 1000; // 24h cap for non-persistent sessions
 
-export interface AdminSessionPayload {
-  sub: string;
+export interface AdminSessionContext {
+  sessionId: string;
+  adminId: string;
   email: string;
-  exp: number;
+  rememberMe: boolean;
+  expiresAt: Date;
 }
 
-function base64UrlEncode(input: string): string {
-  return Buffer.from(input, 'utf8').toString('base64url');
+export function hashSessionToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
 }
 
-function base64UrlDecode(input: string): string {
-  return Buffer.from(input, 'base64url').toString('utf8');
+export async function createDbSession(params: {
+  adminId: string;
+  email: string;
+  rememberMe: boolean;
+}): Promise<{ token: string; expiresAt: Date; sessionId: string }> {
+  const token = crypto.randomBytes(32).toString('base64url');
+  const tokenHash = hashSessionToken(token);
+  const ttlMs = params.rememberMe ? REMEMBER_ME_MS : BROWSER_SESSION_SERVER_TTL_MS;
+  const expiresAt = new Date(Date.now() + ttlMs);
+
+  const created = await SessionModel.create({
+    tokenHash,
+    adminId: params.adminId,
+    email: params.email,
+    rememberMe: params.rememberMe,
+    expiresAt,
+  });
+
+  return { token, expiresAt, sessionId: String(created._id) };
 }
 
-function sign(data: string, secret: string): string {
-  return crypto.createHmac('sha256', secret).update(data).digest('base64url');
-}
-
-export function createSessionToken(adminId: string, email: string, secret: string): string {
-  const payload: AdminSessionPayload = {
-    sub: adminId,
-    email,
-    exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
-  };
-  const encoded = base64UrlEncode(JSON.stringify(payload));
-  const sig = sign(encoded, secret);
-  return `${encoded}.${sig}`;
-}
-
-export function verifySessionToken(token: string, secret: string): AdminSessionPayload | null {
-  const parts = token.split('.');
-  if (parts.length !== 2) return null;
-  const [encoded, sig] = parts;
-  if (!encoded || !sig) return null;
-
-  const expectedSig = sign(encoded, secret);
-  const sigBuf = Buffer.from(sig, 'utf8');
-  const expectedBuf = Buffer.from(expectedSig, 'utf8');
-  if (sigBuf.length !== expectedBuf.length) return null;
-  if (!crypto.timingSafeEqual(sigBuf, expectedBuf)) return null;
-
-  try {
-    const payload = JSON.parse(base64UrlDecode(encoded)) as AdminSessionPayload;
-    if (!payload.sub || !payload.email || typeof payload.exp !== 'number') return null;
-    if (payload.exp < Math.floor(Date.now() / 1000)) return null;
-    return payload;
-  } catch {
-    return null;
-  }
+export async function revokeDbSessionByToken(token: string | undefined): Promise<void> {
+  if (!token) return;
+  const tokenHash = hashSessionToken(token);
+  await SessionModel.deleteOne({ tokenHash });
 }
 
 export function parseCookieHeader(cookieHeader: string | undefined): Record<string, string> {
@@ -70,13 +60,19 @@ export function parseCookieHeader(cookieHeader: string | undefined): Record<stri
   return result;
 }
 
-export function setAdminSessionCookie(res: Response, token: string, env: Env): void {
+export function setAdminSessionCookie(
+  res: Response,
+  token: string,
+  env: Env,
+  rememberMe: boolean,
+): void {
   res.cookie(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
     secure: env.NODE_ENV === 'production',
     path: '/',
-    maxAge: SESSION_TTL_SECONDS * 1000,
+    // Persistent 30-day cookie when "Keep me signed in" is checked; otherwise session cookie (ends with browser).
+    ...(rememberMe ? { maxAge: REMEMBER_ME_MS } : {}),
   });
 }
 
@@ -90,24 +86,40 @@ export function clearAdminSessionCookie(res: Response, env: Env): void {
 }
 
 export interface AuthedRequest extends Request {
-  admin?: AdminSessionPayload;
+  admin?: AdminSessionContext;
 }
 
-export function createRequireAdmin(env: Env) {
-  return (req: AuthedRequest, _res: Response, next: NextFunction): void => {
-    const cookies = parseCookieHeader(req.headers.cookie);
-    const token = cookies[ADMIN_COOKIE_NAME];
-    if (!token) {
-      next(new AppError(401, 'UNAUTHORIZED', 'Please sign in to continue.'));
-      return;
+export function createRequireAdmin() {
+  return async (req: AuthedRequest, _res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const cookies = parseCookieHeader(req.headers.cookie);
+      const token = cookies[ADMIN_COOKIE_NAME];
+      if (!token) {
+        next(new AppError(401, 'UNAUTHORIZED', 'Please sign in to continue.'));
+        return;
+      }
+
+      const tokenHash = hashSessionToken(token);
+      const session = await SessionModel.findOne({ tokenHash }).lean();
+      if (!session || new Date(session.expiresAt).getTime() <= Date.now()) {
+        if (session) {
+          await SessionModel.deleteOne({ _id: session._id });
+        }
+        next(new AppError(401, 'SESSION_EXPIRED', 'Your session has expired. Please sign in again.'));
+        return;
+      }
+
+      req.admin = {
+        sessionId: String(session._id),
+        adminId: String(session.adminId),
+        email: session.email,
+        rememberMe: Boolean(session.rememberMe),
+        expiresAt: new Date(session.expiresAt),
+      };
+      next();
+    } catch (err) {
+      next(err);
     }
-    const payload = verifySessionToken(token, env.SESSION_SECRET);
-    if (!payload) {
-      next(new AppError(401, 'UNAUTHORIZED', 'Your session has expired. Please sign in again.'));
-      return;
-    }
-    req.admin = payload;
-    next();
   };
 }
 
@@ -127,7 +139,6 @@ export function createOriginGuard(env: Env) {
       return;
     }
     const origin = req.headers.origin;
-    // Allow non-browser CLI/Supertest requests without an Origin header.
     if (!origin) {
       next();
       return;
@@ -136,7 +147,6 @@ export function createOriginGuard(env: Env) {
       next();
       return;
     }
-    // Also allow same-origin host match behind Next.js proxy rewrites.
     const host = req.headers['x-forwarded-host'] || req.headers.host;
     if (host) {
       try {

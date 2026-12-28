@@ -2,12 +2,16 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Camera,
   Check,
   ExternalLink,
+  Eye,
+  EyeOff,
   GraduationCap,
   Inbox,
+  KeyRound,
   LogOut,
   MessageCircle,
   MessageSquareQuote,
@@ -41,6 +45,7 @@ import {
   type AdminSettings,
   type AdminTestimonial,
 } from './adminApi';
+import { clearAdminHint, setAdminHint } from './adminAuth';
 
 type AdminTab = 'enquiries' | 'photos' | 'prices' | 'classes' | 'reviews' | 'settings';
 
@@ -54,16 +59,19 @@ const TAB_ITEMS: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> =
 ];
 
 export function AdminDashboard() {
+  const router = useRouter();
   const { showToast } = useToast();
-  const [authState, setAuthState] = useState<'checking' | 'signed-out' | 'signed-in'>('checking');
+  const [authState, setAuthState] = useState<'checking' | 'signed-in'>('checking');
   const [adminEmail, setAdminEmail] = useState<string>('');
   const [tab, setTab] = useState<AdminTab>('enquiries');
 
-  // Login form state
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loginError, setLoginError] = useState<string | null>(null);
-  const [loginBusy, setLoginBusy] = useState(false);
+  // Re-auth modal state (shown if session expires mid-edit so typed drafts are NEVER lost)
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const [reauthPassword, setReauthPassword] = useState('');
+  const [reauthShowPwd, setReauthShowPwd] = useState(false);
+  const [reauthRemember, setReauthRemember] = useState(false);
+  const [reauthError, setReauthError] = useState<string | null>(null);
+  const [reauthBusy, setReauthBusy] = useState(false);
 
   // Loaded data
   const [enquiries, setEnquiries] = useState<AdminEnquiry[]>([]);
@@ -96,7 +104,7 @@ export function AdminDashboard() {
       setSettings(stg);
     } catch (err) {
       if (err instanceof AdminClientError && err.status === 401) {
-        setAuthState('signed-out');
+        setSessionExpired(true);
       } else {
         showToast({
           title: 'Could not load studio data',
@@ -115,42 +123,62 @@ export function AdminDashboard() {
       .then((res) => {
         if (!active) return;
         setAdminEmail(res.email);
+        setAdminHint();
         setAuthState('signed-in');
         void loadAll();
       })
       .catch(() => {
         if (!active) return;
-        setAuthState('signed-out');
+        clearAdminHint();
+        const nextPath = `${window.location.pathname}${window.location.search}`;
+        router.replace(`/admin/login?next=${encodeURIComponent(nextPath)}`);
       });
     return () => {
       active = false;
     };
-  }, [loadAll]);
+  }, [loadAll, router]);
 
-  async function handleLogin(event: React.FormEvent) {
+  useEffect(() => {
+    function onExpired() {
+      setSessionExpired(true);
+    }
+    window.addEventListener('aanya-admin-expired', onExpired);
+    return () => window.removeEventListener('aanya-admin-expired', onExpired);
+  }, []);
+
+  async function handleReauth(event: React.FormEvent) {
     event.preventDefault();
-    setLoginBusy(true);
-    setLoginError(null);
+    setReauthBusy(true);
+    setReauthError(null);
     try {
       const res = await adminFetch<{ email: string }>('/api/admin/login', {
         method: 'POST',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({
+          email: adminEmail,
+          password: reauthPassword,
+          rememberMe: reauthRemember,
+        }),
       });
       setAdminEmail(res.email);
-      setPassword('');
-      setAuthState('signed-in');
-      void loadAll();
+      setReauthPassword('');
+      setSessionExpired(false);
+      setAdminHint();
+      showToast({
+        title: 'Signed back in',
+        description: 'Everything you typed is still here.',
+        tone: 'success',
+      });
     } catch (err) {
-      setLoginError(err instanceof Error ? err.message : 'Unable to sign in.');
+      setReauthError(err instanceof Error ? err.message : 'Email or password is incorrect.');
     } finally {
-      setLoginBusy(false);
+      setReauthBusy(false);
     }
   }
 
   async function handleLogout() {
     await adminFetch('/api/admin/logout', { method: 'POST' }).catch(() => {});
-    setAuthState('signed-out');
-    setAdminEmail('');
+    clearAdminHint();
+    router.replace('/admin/login');
   }
 
   if (authState === 'checking') {
@@ -159,63 +187,6 @@ export function AdminDashboard() {
         <Skeleton variant="heading" />
         <Skeleton variant="line" className="h-12" />
         <Skeleton variant="line" className="h-12" />
-      </div>
-    );
-  }
-
-  if (authState === 'signed-out') {
-    return (
-      <div className="container-studio flex min-h-screen items-center justify-center py-12">
-        <Card tone="white" padding="lg" elevated className="w-full max-w-md space-y-6">
-          <div className="space-y-2">
-            <p className="text-xs font-semibold tracking-[0.12em] uppercase text-rose-deep">
-              Studio admin
-            </p>
-            <h1 className="font-serif text-[2.25rem] leading-tight text-espresso">
-              Welcome back
-            </h1>
-            <p className="text-sm text-espresso-muted">
-              Sign in to manage photos, enquiries, prices, classes, and studio details.
-            </p>
-          </div>
-
-          {loginError && (
-            <p
-              role="alert"
-              className="rounded-[var(--radius-control)] border border-error/40 bg-error-bg px-4 py-3 text-sm font-medium text-error"
-            >
-              {loginError}
-            </p>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-5">
-            <FormField
-              label="Email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <FormField
-              label="Password"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <Button type="submit" variant="primary" fullWidth loading={loginBusy}>
-              {loginBusy ? 'Signing in...' : 'Sign in'}
-            </Button>
-          </form>
-
-          <p className="text-center text-xs text-espresso-muted">
-            <Link href="/" className="underline underline-offset-4 hover:text-espresso">
-              Return to website
-            </Link>
-          </p>
-        </Card>
       </div>
     );
   }
@@ -236,15 +207,16 @@ export function AdminDashboard() {
             <Link
               href="/portfolio"
               target="_blank"
-              className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-control)] border border-field-border/65 bg-white px-3.5 text-xs font-medium text-espresso hover:border-espresso"
+              className="inline-flex h-11 items-center gap-1.5 rounded-[var(--radius-control)] border border-field-border/65 bg-white px-3.5 text-xs font-medium text-espresso hover:border-espresso"
             >
               <span>View site</span>
               <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             </Link>
             <button
               type="button"
+              aria-label="Sign out"
               onClick={handleLogout}
-              className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-control)] px-3 text-xs font-medium text-espresso hover:bg-nude"
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-3 text-xs font-medium text-espresso hover:bg-nude"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               <span className="hidden sm:inline">Sign out</span>
@@ -317,6 +289,85 @@ export function AdminDashboard() {
           </>
         )}
       </main>
+
+      {/* Mid-edit re-authentication modal — keeps every unsaved form value intact */}
+      <Modal
+        open={sessionExpired}
+        onClose={() => {}}
+        title="Sign in again to continue"
+        description="Your session expired, but nothing you typed was lost."
+        size="sm"
+      >
+        <form method="post" onSubmit={handleReauth} className="space-y-4">
+          {reauthError && (
+            <p
+              role="alert"
+              className="rounded-[var(--radius-control)] border border-error/40 bg-error-bg px-3.5 py-2.5 text-sm font-medium text-error"
+            >
+              {reauthError}
+            </p>
+          )}
+
+          <FormField
+            label="Email"
+            name="username"
+            type="email"
+            autoComplete="username"
+            value={adminEmail}
+            onChange={(e) => setAdminEmail(e.target.value)}
+            required
+          />
+
+          <div className="space-y-2">
+            <label htmlFor="reauth-password" className="block text-sm font-medium text-espresso">
+              Password
+            </label>
+            <div className="relative">
+              <input
+                id="reauth-password"
+                name="password"
+                type={reauthShowPwd ? 'text' : 'password'}
+                required
+                autoComplete="current-password"
+                value={reauthPassword}
+                onChange={(e) => setReauthPassword(e.target.value)}
+                className="h-12 w-full rounded-[var(--radius-control)] border border-field-border bg-white pr-12 pl-4 text-base text-espresso focus-visible:outline-2 focus-visible:outline-espresso"
+              />
+              <button
+                type="button"
+                onClick={() => setReauthShowPwd((prev) => !prev)}
+                aria-label={reauthShowPwd ? 'Hide password' : 'Show password'}
+                className="absolute top-1/2 right-0.5 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-control)] text-espresso-muted hover:bg-nude hover:text-espresso"
+              >
+                {reauthShowPwd ? (
+                  <EyeOff className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <label className="flex min-h-11 cursor-pointer items-center gap-3">
+            <input
+              type="checkbox"
+              checked={reauthRemember}
+              onChange={(e) => setReauthRemember(e.target.checked)}
+              className="h-5 w-5 shrink-0 accent-espresso"
+            />
+            <span className="text-sm text-espresso">Keep me signed in on this device</span>
+          </label>
+
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Button type="submit" variant="primary" loading={reauthBusy}>
+              {reauthBusy ? 'Signing in...' : 'Sign back in'}
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => void handleLogout()}>
+              Sign out
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
@@ -1448,6 +1499,152 @@ function SettingsTab({
           </div>
         </form>
       </Card>
+
+      <ChangePasswordCard />
     </div>
+  );
+}
+
+function ChangePasswordCard() {
+  const { showToast } = useToast();
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleChangePassword(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+    if (newPassword.length < 8) {
+      setError('Use at least 8 characters for the new password.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError('New password and confirmation do not match.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await adminFetch<{ ok: boolean; signedOutOtherDevices: number }>(
+        '/api/admin/change-password',
+        {
+          method: 'POST',
+          body: JSON.stringify({ currentPassword, newPassword }),
+        },
+      );
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      showToast({
+        title: 'Password updated',
+        description:
+          res.signedOutOtherDevices > 0
+            ? `Signed out ${res.signedOutOtherDevices} other device(s).`
+            : 'Other devices will be asked to sign in next time.',
+        tone: 'success',
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update password.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Card tone="white" padding="lg" className="space-y-5">
+      <div className="flex items-start gap-3">
+        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ivory text-rose-deep">
+          <KeyRound className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+        </span>
+        <div className="space-y-1">
+          <h3 className="font-serif text-2xl text-espresso">Change password</h3>
+          <p className="text-sm text-espresso-muted">
+            Changing your password automatically signs out all other devices.
+          </p>
+        </div>
+      </div>
+
+      {error && (
+        <p
+          role="alert"
+          className="rounded-[var(--radius-control)] border border-error/40 bg-error-bg px-4 py-3 text-sm font-medium text-error"
+        >
+          {error}
+        </p>
+      )}
+
+      <form onSubmit={handleChangePassword} className="grid gap-5 md:grid-cols-2">
+        <div className="space-y-2 md:col-span-2 md:max-w-md">
+          <label htmlFor="change-current-password" className="block text-sm font-medium text-espresso">
+            Current password
+          </label>
+          <div className="relative">
+            <input
+              id="change-current-password"
+              type={showCurrent ? 'text' : 'password'}
+              autoComplete="current-password"
+              required
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              className="h-12 w-full rounded-[var(--radius-control)] border border-field-border bg-white pr-12 pl-4 text-base text-espresso focus-visible:outline-2 focus-visible:outline-espresso"
+            />
+            <button
+              type="button"
+              onClick={() => setShowCurrent((p) => !p)}
+              aria-label={showCurrent ? 'Hide current password' : 'Show current password'}
+              className="absolute top-1/2 right-0.5 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-control)] text-espresso-muted hover:bg-nude"
+            >
+              {showCurrent ? <EyeOff className="h-4 w-4" strokeWidth={1.5} /> : <Eye className="h-4 w-4" strokeWidth={1.5} />}
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <label htmlFor="change-new-password" className="block text-sm font-medium text-espresso">
+            New password
+          </label>
+          <div className="relative">
+            <input
+              id="change-new-password"
+              type={showNew ? 'text' : 'password'}
+              autoComplete="new-password"
+              required
+              minLength={8}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="h-12 w-full rounded-[var(--radius-control)] border border-field-border bg-white pr-12 pl-4 text-base text-espresso focus-visible:outline-2 focus-visible:outline-espresso"
+            />
+            <button
+              type="button"
+              onClick={() => setShowNew((p) => !p)}
+              aria-label={showNew ? 'Hide new password' : 'Show new password'}
+              className="absolute top-1/2 right-0.5 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-control)] text-espresso-muted hover:bg-nude"
+            >
+              {showNew ? <EyeOff className="h-4 w-4" strokeWidth={1.5} /> : <Eye className="h-4 w-4" strokeWidth={1.5} />}
+            </button>
+          </div>
+        </div>
+
+        <FormField
+          label="Confirm new password"
+          type={showNew ? 'text' : 'password'}
+          autoComplete="new-password"
+          required
+          minLength={8}
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+        />
+
+        <div className="md:col-span-2">
+          <Button type="submit" variant="primary" loading={saving}>
+            {saving ? 'Updating...' : 'Update password'}
+          </Button>
+        </div>
+      </form>
+    </Card>
   );
 }

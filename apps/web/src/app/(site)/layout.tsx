@@ -1,6 +1,6 @@
 import React from 'react';
 import { getPrimaryNavLinks, getServiceNavItems, getStudioSettings } from '@/lib/data';
-import { Footer, SiteShell, WhatsAppButton } from '@/components/layout';
+import { AdminShortcut, Footer, SiteShell, WhatsAppButton } from '@/components/layout';
 
 export default async function SiteLayout({
   children,
@@ -25,6 +25,7 @@ export default async function SiteLayout({
         label="Chat on WhatsApp"
         message={`Hello ${settings.brand}, I would like to ask about availability.`}
       />
+      <AdminShortcut />
     </div>
   );
 }

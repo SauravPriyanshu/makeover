@@ -8,7 +8,7 @@ export function createAdminRouter(env: Env): Router {
   const router = Router();
   const controller = createAdminController(env);
   const { loginLimiter } = createRateLimiters(env.NODE_ENV === 'test');
-  const requireAdmin = createRequireAdmin(env);
+  const requireAdmin = createRequireAdmin();
   const originGuard = createOriginGuard(env);
 
   // Check Origin on all state-changing admin routes (CSRF defense)
@@ -18,10 +18,11 @@ export function createAdminRouter(env: Env): Router {
   router.post('/login', loginLimiter, controller.login);
   router.post('/logout', controller.logout);
 
-  // All routes below require a valid httpOnly admin session cookie
+  // All routes below require a valid DB-backed httpOnly admin session cookie
   router.use(requireAdmin);
 
   router.get('/me', controller.me);
+  router.post('/change-password', controller.changePassword);
   router.post('/uploads/sign', controller.signUpload);
 
   // Looks / photos

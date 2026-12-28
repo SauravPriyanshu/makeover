@@ -4,9 +4,15 @@ import React from 'react';
 export const metadata: Metadata = {
   title: 'Studio Admin',
   description: 'Private studio management panel.',
+  manifest: '/admin/manifest.webmanifest',
   robots: {
     index: false,
     follow: false,
+  },
+  appleWebApp: {
+    capable: true,
+    title: 'Studio Admin',
+    statusBarStyle: 'default',
   },
 };
 

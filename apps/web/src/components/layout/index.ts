@@ -8,3 +8,4 @@ export { WhatsAppButton } from './WhatsAppButton';
 export type { WhatsAppButtonProps } from './WhatsAppButton';
 export { SiteShell } from './SiteShell';
 export type { SiteShellProps } from './SiteShell';
+export { AdminShortcut } from './AdminShortcut';

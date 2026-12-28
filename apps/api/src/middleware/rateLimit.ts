@@ -31,12 +31,16 @@ export function createRateLimiters(isTest = false) {
     handler: rateLimitHandler('Too many upload requests. Please try again shortly.'),
   });
 
+  // Strict failed-login limit: 5 failed attempts per 15 minutes (successful logins do not count).
   const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: isTest ? 500 : 8,
+    limit: 5,
+    skipSuccessfulRequests: true,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
-    handler: rateLimitHandler('Too many sign-in attempts. Please wait before trying again.'),
+    handler: rateLimitHandler(
+      'Too many failed sign-in attempts. Please wait 15 minutes before trying again.',
+    ),
   });
 
   return { enquiryLimiter, uploadSignLimiter, loginLimiter };

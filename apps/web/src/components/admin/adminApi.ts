@@ -35,6 +35,14 @@ export async function adminFetch<T>(
 
   const body = (await res.json().catch(() => null)) as (T & AdminApiErrorShape) | null;
   if (!res.ok) {
+    if (
+      res.status === 401 &&
+      typeof window !== 'undefined' &&
+      !path.startsWith('/api/admin/login') &&
+      !path.startsWith('/api/admin/me')
+    ) {
+      window.dispatchEvent(new Event('aanya-admin-expired'));
+    }
     throw new AdminClientError(
       res.status,
       body?.error?.code ?? 'REQUEST_FAILED',
