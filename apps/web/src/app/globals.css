@@ -333,20 +333,22 @@
   animation: count-tick 0.28s var(--ease-silk);
 }
 
-/* View Transition page animations (old fades out 0.15s; new rises 10px & fades in 0.4s) */
+/* View Transition page animations (old lifts -8px & fades 0.18s; new rises 12px & fades 0.38s) */
 @keyframes vt-page-exit {
   from {
     opacity: 1;
+    transform: translateY(0);
   }
   to {
     opacity: 0;
+    transform: translateY(-8px);
   }
 }
 
 @keyframes vt-page-enter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -359,11 +361,11 @@
 }
 
 ::view-transition-old(.page-vt-exit) {
-  animation: vt-page-exit 0.15s var(--ease-silk) both;
+  animation: vt-page-exit 0.18s cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 ::view-transition-new(.page-vt-enter) {
-  animation: vt-page-enter 0.4s var(--ease-silk) both;
+  animation: vt-page-enter 0.38s var(--ease-silk) both;
 }
 
 /* Honour reduced motion everywhere in CSS */

@@ -3,85 +3,52 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import gsap from 'gsap';
-import { Flip } from 'gsap/Flip';
+import { CustomEase } from 'gsap/CustomEase';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { LookDetailResponse } from '@makeover/shared';
 import { LookDetailView } from './LookDetailView';
 import { useLenisControl } from '@/components/motion/SmoothScrollProvider';
-import type { LookCardOriginRect } from './LookCard';
+import { markLookOriginAnimated, readLookOrigin } from '@/lib/lookOrigin';
 
-gsap.registerPlugin(Flip);
+gsap.registerPlugin(CustomEase);
+const SILK_EASE = CustomEase.create('silk-lightbox', '0.22, 1, 0.36, 1');
+const SILK_ARRAY = [0.22, 1, 0.36, 1] as const;
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-const SCROLL_KEY = 'aanya_portfolio_scroll';
 
 export interface LookLightboxProps {
   detail: LookDetailResponse;
 }
 
-interface StoredOrigin {
-  url?: string;
-  y?: number;
-  slug?: string;
-  originRect?: LookCardOriginRect;
-  openAnimated?: boolean;
-}
-
-function readStoredOrigin(): StoredOrigin {
-  try {
-    const raw = window.sessionStorage.getItem(SCROLL_KEY);
-    if (!raw) return {};
-    return JSON.parse(raw) as StoredOrigin;
-  } catch {
-    return {};
-  }
-}
-
-function markOpenAnimated(stored: StoredOrigin): void {
-  try {
-    window.sessionStorage.setItem(
-      SCROLL_KEY,
-      JSON.stringify({ url: stored.url, y: stored.y, slug: stored.slug, openAnimated: true }),
-    );
-  } catch {
-    // Ignore storage errors.
-  }
-}
-
-async function decodeImage(src: string | null | undefined): Promise<void> {
-  if (!src) return;
-  try {
-    const img = new window.Image();
-    img.src = src;
-    if (typeof img.decode === 'function') {
-      await img.decode();
-    }
-  } catch {
-    // Ignore decode failures; still show lightbox gracefully.
-  }
-}
-
 /**
- * Magazine-spread intercepting-route lightbox on ivory:
- * - Photo left, details right; stacked on phones.
- * - Opens via GSAP Flip (0.8s, power3.inOut) after decoding the image; details arrive at 2/3.
- * - Close / Esc shrinks back into the originating card (0.55s) then calls router.back().
- * - Prev / Next: 0.3s crossfade, arrow keys & swipe, neighbour preload, router.replace.
- * - Ignores repeat clicks / keys while animating; traps focus, returns focus, stops Lenis.
+ * Luxury magazine-spread lightbox (intercepting route):
+ * - Opens immediately from clicked card via pure GPU transform (0.46s, ease-silk),
+ *   gradual scrim + 8px backdrop blur, details rising gently at 0.16s.
+ * - Closes smoothly back into the originating card (0.34s, ease-silk) via pure transform,
+ *   preserving exact scroll position and returning keyboard focus to the card.
+ * - Preloads adjacent looks into a local client cache so Next/Prev arrows & swipes
+ *   slide directionally (±24px, 0.3s) with zero server roundtrip lag.
+ * - StrictMode-safe: always restores media/details opacity on cleanup.
  */
-export function LookLightbox({ detail }: LookLightboxProps) {
+export function LookLightbox({ detail: initialDetail }: LookLightboxProps) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const originSlugRef = useRef<string>(detail.look.slug);
-  const isAnimatingRef = useRef<boolean>(false);
+  const originSlugRef = useRef<string>(initialDetail.look.slug);
+  const isClosingRef = useRef(false);
+  const hasPlayedOpenRef = useRef(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  const hasPlayedOpenRef = useRef<boolean>(false);
+  const detailCacheRef = useRef<Map<string, LookDetailResponse>>(
+    new Map([[initialDetail.look.slug, initialDetail]]),
+  );
+
+  const [activeDetail, setActiveDetail] = useState<LookDetailResponse>(initialDetail);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [closing, setClosing] = useState(false);
+  const [switchingSlug, setSwitchingSlug] = useState<string | null>(null);
   const { pause, resume } = useLenisControl();
 
   // Body scroll lock + Lenis pause + initial focus
@@ -99,22 +66,29 @@ export function LookLightbox({ detail }: LookLightboxProps) {
     };
   }, [pause, resume]);
 
-  // Preload related & neighbour look images so prev/next switches are instant.
+  // Preload adjacent look JSON + images into client cache for instant arrow switches.
   useEffect(() => {
-    detail.related.forEach((item) => {
+    const cache = detailCacheRef.current;
+    cache.set(activeDetail.look.slug, activeDetail);
+
+    activeDetail.related.forEach((item) => {
       if (item.image) {
         const img = new window.Image();
         img.src = item.image;
       }
     });
 
-    const neighbours = [detail.prevSlug, detail.nextSlug].filter((s): s is string => Boolean(s));
+    const neighbours = [activeDetail.prevSlug, activeDetail.nextSlug].filter(
+      (s): s is string => Boolean(s),
+    );
     neighbours.forEach((slug) => {
-      router.prefetch(`/portfolio/${slug}`);
+      if (cache.has(slug)) return;
       fetch(`/api/looks/${encodeURIComponent(slug)}`)
         .then((res) => (res.ok ? res.json() : null))
         .then((json: LookDetailResponse | null) => {
-          if (json?.look?.image) {
+          if (!json?.look) return;
+          cache.set(slug, json);
+          if (json.look.image) {
             const img = new window.Image();
             img.src = json.look.image;
           }
@@ -123,29 +97,30 @@ export function LookLightbox({ detail }: LookLightboxProps) {
           // Non-blocking preload.
         });
     });
-  }, [detail.nextSlug, detail.prevSlug, detail.related, router]);
+  }, [activeDetail]);
 
-  // Open animation via GSAP Flip (0.8s, power3.inOut) with details arriving at 2/3 (0.53s).
-  // StrictMode-safe: always restores media/details opacity on cleanup, and marks openAnimated
-  // only once the animation genuinely completes.
+  // Pure-transform open animation (0.46s, ease-silk) from clicked thumbnail rect.
+  // Never blocks waiting for decode() on already-painted thumbnails; StrictMode-safe.
   useEffect(() => {
     if (hasPlayedOpenRef.current) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const stored = readStoredOrigin();
+    const stored = readLookOrigin();
     if (stored.slug) originSlugRef.current = stored.slug;
     const originRect = stored.originRect;
     const container = contentRef.current;
 
-    // Only play the Flip grow-from-card animation on initial open, never when switching prev/next.
-    if (reduced || stored.openAnimated || !originRect || !container || !detail.look.image) {
+    if (reduced || stored.openAnimated || !originRect || !container || !initialDetail.look.image) {
       hasPlayedOpenRef.current = true;
       return;
     }
 
     const mediaEl = container.querySelector<HTMLElement>('[data-lightbox-media="true"]');
     const detailsEl = container.querySelector<HTMLElement>('[data-lightbox-details="true"]');
-    if (!mediaEl) return;
+    if (!mediaEl) {
+      hasPlayedOpenRef.current = true;
+      return;
+    }
 
     const targetRect = mediaEl.getBoundingClientRect();
     if (targetRect.width <= 0 || targetRect.height <= 0) {
@@ -153,107 +128,99 @@ export function LookLightbox({ detail }: LookLightboxProps) {
       return;
     }
 
-    let cancelled = false;
     let clone: HTMLImageElement | null = null;
+    let cloneTween: gsap.core.Tween | null = null;
     let detailsTween: gsap.core.Tween | null = null;
-    let flipTween: gsap.core.Timeline | null = null;
+    let dialogTween: gsap.core.Tween | null = null;
 
-    isAnimatingRef.current = true;
-    gsap.set(mediaEl, { opacity: 0 });
-    if (detailsEl) gsap.set(detailsEl, { opacity: 0, y: 18 });
-
-    const revealImmediately = () => {
+    const cleanupStyles = () => {
       gsap.set(mediaEl, { clearProps: 'opacity,transform' });
       if (detailsEl) gsap.set(detailsEl, { clearProps: 'opacity,transform' });
+      if (dialogRef.current) gsap.set(dialogRef.current, { clearProps: 'opacity,transform' });
       clone?.remove();
       clone = null;
-      isAnimatingRef.current = false;
     };
 
-    void decodeImage(detail.look.image)
-      .then(() => {
-        if (cancelled) {
-          revealImmediately();
-          return;
-        }
+    // Start immediately from thumbnail position using pure transform (zero top/left/width/height tween).
+    gsap.set(mediaEl, { opacity: 0 });
+    if (detailsEl) gsap.set(detailsEl, { opacity: 0, y: 12 });
+    if (dialogRef.current) {
+      dialogTween = gsap.fromTo(
+        dialogRef.current,
+        { scale: 0.97, opacity: 0.92 },
+        { scale: 1, opacity: 1, duration: 0.42, ease: SILK_EASE, clearProps: 'opacity,transform' },
+      );
+    }
 
-        const freshRect = mediaEl.getBoundingClientRect();
-        if (freshRect.width <= 0 || freshRect.height <= 0) {
-          revealImmediately();
-          return;
-        }
+    clone = document.createElement('img');
+    clone.src = initialDetail.look.image;
+    clone.alt = '';
+    clone.setAttribute('aria-hidden', 'true');
+    Object.assign(clone.style, {
+      position: 'fixed',
+      top: `${targetRect.top}px`,
+      left: `${targetRect.left}px`,
+      width: `${targetRect.width}px`,
+      height: `${targetRect.height}px`,
+      objectFit: 'cover',
+      objectPosition: '50% 20%',
+      borderRadius: originRect.borderRadius || '16px',
+      zIndex: '60',
+      pointerEvents: 'none',
+      transformOrigin: 'top left',
+      willChange: 'transform',
+      boxShadow: '0 22px 56px -18px rgba(30,27,24,0.28)',
+    });
+    document.body.appendChild(clone);
 
-        clone = document.createElement('img');
-        clone.src = detail.look.image ?? '';
-        clone.alt = '';
-        clone.setAttribute('aria-hidden', 'true');
-        Object.assign(clone.style, {
-          position: 'fixed',
-          top: `${freshRect.top}px`,
-          left: `${freshRect.left}px`,
-          width: `${freshRect.width}px`,
-          height: `${freshRect.height}px`,
-          objectFit: 'cover',
-          objectPosition: '50% 20%',
-          borderRadius: '16px',
-          zIndex: '60',
-          pointerEvents: 'none',
-          boxShadow: '0 24px 60px -20px rgba(30,27,24,0.28)',
-        });
-        document.body.appendChild(clone);
+    const startX = originRect.left - targetRect.left;
+    const startY = originRect.top - targetRect.top;
+    const startScaleX = originRect.width / targetRect.width;
+    const startScaleY = originRect.height / targetRect.height;
 
-        const endState = Flip.getState(clone);
-        gsap.set(clone, {
-          top: originRect.top,
-          left: originRect.left,
-          width: originRect.width,
-          height: originRect.height,
-          borderRadius: originRect.borderRadius || '16px',
-        });
+    cloneTween = gsap.fromTo(
+      clone,
+      { x: startX, y: startY, scaleX: startScaleX, scaleY: startScaleY },
+      {
+        x: 0,
+        y: 0,
+        scaleX: 1,
+        scaleY: 1,
+        duration: 0.46,
+        ease: SILK_EASE,
+        onComplete: () => {
+          hasPlayedOpenRef.current = true;
+          markLookOriginAnimated(stored);
+          cleanupStyles();
+        },
+      },
+    );
 
-        // Morph clone from clicked card into magazine spread frame (0.8s, power3.inOut)
-        flipTween = Flip.to(endState, {
-          targets: clone,
-          duration: 0.8,
-          ease: 'power3.inOut',
-          onComplete: () => {
-            hasPlayedOpenRef.current = true;
-            markOpenAnimated(stored);
-            gsap.set(mediaEl, { clearProps: 'opacity,transform' });
-            clone?.remove();
-            clone = null;
-            isAnimatingRef.current = false;
-          },
-        });
-
-        // Details arrive two-thirds of the way through (0.53s)
-        if (detailsEl) {
-          detailsTween = gsap.to(detailsEl, {
-            opacity: 1,
-            y: 0,
-            duration: 0.45,
-            delay: 0.53,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-          });
-        }
-      })
-      .catch(() => {
-        revealImmediately();
+    if (detailsEl) {
+      detailsTween = gsap.to(detailsEl, {
+        opacity: 1,
+        y: 0,
+        duration: 0.36,
+        delay: 0.16,
+        ease: SILK_EASE,
+        clearProps: 'opacity,transform',
       });
+    }
 
     return () => {
-      cancelled = true;
-      flipTween?.kill();
+      cloneTween?.kill();
       detailsTween?.kill();
-      revealImmediately();
+      dialogTween?.kill();
+      cleanupStyles();
     };
-  }, [detail.look.image]);
+  }, [initialDetail.look.image]);
 
   const handleClose = useCallback(() => {
-    if (isAnimatingRef.current || closing) return;
+    if (isClosingRef.current) return;
+    isClosingRef.current = true;
+    setClosing(true);
 
-    const stored = readStoredOrigin();
+    const stored = readLookOrigin();
     const originSlug = stored.slug ?? originSlugRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mediaEl = contentRef.current?.querySelector<HTMLElement>('[data-lightbox-media="true"]');
@@ -267,22 +234,19 @@ export function LookLightbox({ detail }: LookLightboxProps) {
       window.setTimeout(() => {
         const card = document.querySelector<HTMLElement>(`[data-look-card="${originSlug}"]`);
         card?.focus();
-      }, 100);
+      }, 80);
     };
 
-    if (reduced || !mediaEl || !cardMedia || !detail.look.image) {
+    if (reduced || !mediaEl || !cardMedia || !activeDetail.look.image) {
       finishClose();
       return;
     }
-
-    isAnimatingRef.current = true;
-    setClosing(true);
 
     const startRect = mediaEl.getBoundingClientRect();
     const endRect = cardMedia.getBoundingClientRect();
 
     const clone = document.createElement('img');
-    clone.src = detail.look.image;
+    clone.src = activeDetail.look.image;
     clone.alt = '';
     clone.setAttribute('aria-hidden', 'true');
     Object.assign(clone.style, {
@@ -296,53 +260,63 @@ export function LookLightbox({ detail }: LookLightboxProps) {
       borderRadius: '16px',
       zIndex: '60',
       pointerEvents: 'none',
+      transformOrigin: 'top left',
+      willChange: 'transform',
     });
     document.body.appendChild(clone);
 
     gsap.set(mediaEl, { opacity: 0 });
     if (detailsEl) {
-      gsap.to(detailsEl, { opacity: 0, y: 12, duration: 0.18, ease: 'power2.in' });
+      gsap.to(detailsEl, { opacity: 0, y: 8, duration: 0.16, ease: 'power2.in' });
     }
     if (dialogRef.current) {
-      gsap.to(dialogRef.current, { opacity: 0, duration: 0.35, ease: 'power2.in' });
+      gsap.to(dialogRef.current, { opacity: 0, scale: 0.98, duration: 0.26, ease: 'power2.in' });
     }
 
-    // Pure transform-based shrink animation (no top/left/width/height tweening).
     const dx = endRect.left - startRect.left;
     const dy = endRect.top - startRect.top;
     const sx = startRect.width > 0 ? endRect.width / startRect.width : 1;
     const sy = startRect.height > 0 ? endRect.height / startRect.height : 1;
-
-    Object.assign(clone.style, {
-      transformOrigin: 'top left',
-      willChange: 'transform',
-    });
 
     gsap.to(clone, {
       x: dx,
       y: dy,
       scaleX: sx,
       scaleY: sy,
-      duration: 0.55,
-      ease: 'power3.inOut',
+      duration: 0.34,
+      ease: SILK_EASE,
       onComplete: () => {
         clone.remove();
-        isAnimatingRef.current = false;
         finishClose();
       },
     });
-  }, [closing, detail.look.image, router]);
+  }, [activeDetail.look.image, router]);
 
   const navigateToSlug = useCallback(
-    (slug: string | null) => {
-      if (!slug || isAnimatingRef.current || closing) return;
-      isAnimatingRef.current = true;
-      router.replace(`/portfolio/${slug}`, { scroll: false });
-      window.setTimeout(() => {
-        isAnimatingRef.current = false;
-      }, 320);
+    async (slug: string | null, dir: 1 | -1 = 1) => {
+      if (!slug || isClosingRef.current || slug === activeDetail.look.slug) return;
+      setDirection(dir);
+
+      const cached = detailCacheRef.current.get(slug);
+      if (cached) {
+        setActiveDetail(cached);
+        window.history.replaceState(null, '', `/portfolio/${slug}`);
+        return;
+      }
+
+      setSwitchingSlug(slug);
+      try {
+        const res = await fetch(`/api/looks/${encodeURIComponent(slug)}`);
+        if (!res.ok) return;
+        const json = (await res.json()) as LookDetailResponse;
+        detailCacheRef.current.set(slug, json);
+        setActiveDetail(json);
+        window.history.replaceState(null, '', `/portfolio/${slug}`);
+      } finally {
+        setSwitchingSlug(null);
+      }
     },
-    [closing, router],
+    [activeDetail.look.slug],
   );
 
   // Keyboard navigation & focus trap
@@ -360,14 +334,14 @@ export function LookLightbox({ detail }: LookLightboxProps) {
         target?.tagName === 'TEXTAREA' ||
         target?.tagName === 'SELECT';
 
-      if (!isControl && event.key === 'ArrowLeft' && detail.prevSlug) {
+      if (!isControl && event.key === 'ArrowLeft' && activeDetail.prevSlug) {
         event.preventDefault();
-        navigateToSlug(detail.prevSlug);
+        void navigateToSlug(activeDetail.prevSlug, -1);
         return;
       }
-      if (!isControl && event.key === 'ArrowRight' && detail.nextSlug) {
+      if (!isControl && event.key === 'ArrowRight' && activeDetail.nextSlug) {
         event.preventDefault();
-        navigateToSlug(detail.nextSlug);
+        void navigateToSlug(activeDetail.nextSlug, 1);
         return;
       }
 
@@ -394,7 +368,7 @@ export function LookLightbox({ detail }: LookLightboxProps) {
 
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [detail.nextSlug, detail.prevSlug, handleClose, navigateToSlug]);
+  }, [activeDetail.nextSlug, activeDetail.prevSlug, handleClose, navigateToSlug]);
 
   function handleTouchStart(event: React.TouchEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement | null;
@@ -416,10 +390,10 @@ export function LookLightbox({ detail }: LookLightboxProps) {
     touchStartRef.current = null;
 
     if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    if (dx > 0 && detail.prevSlug) {
-      navigateToSlug(detail.prevSlug);
-    } else if (dx < 0 && detail.nextSlug) {
-      navigateToSlug(detail.nextSlug);
+    if (dx > 0 && activeDetail.prevSlug) {
+      void navigateToSlug(activeDetail.prevSlug, -1);
+    } else if (dx < 0 && activeDetail.nextSlug) {
+      void navigateToSlug(activeDetail.nextSlug, 1);
     }
   }
 
@@ -429,19 +403,22 @@ export function LookLightbox({ detail }: LookLightboxProps) {
       role="presentation"
     >
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: closing ? 0 : 1 }}
-        transition={{ duration: closing ? 0.25 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, backdropFilter: 'blur(0px)' }}
+        animate={{
+          opacity: closing ? 0 : 1,
+          backdropFilter: closing ? 'blur(0px)' : 'blur(8px)',
+        }}
+        transition={{ duration: closing ? 0.28 : 0.36, ease: SILK_ARRAY }}
         onClick={handleClose}
         aria-hidden="true"
-        className="fixed inset-0 bg-scrim backdrop-blur-[2px]"
+        className="fixed inset-0 bg-scrim"
       />
 
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label={`Look detail: ${detail.look.title}`}
+        aria-label={`Look detail: ${activeDetail.look.title}`}
         tabIndex={-1}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
@@ -452,8 +429,8 @@ export function LookLightbox({ detail }: LookLightboxProps) {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => navigateToSlug(detail.prevSlug)}
-              disabled={!detail.prevSlug}
+              onClick={() => void navigateToSlug(activeDetail.prevSlug, -1)}
+              disabled={!activeDetail.prevSlug || Boolean(switchingSlug)}
               aria-label="Previous look"
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-field-border/60 bg-ivory text-espresso transition-colors hover:border-espresso hover:bg-sand focus-visible:outline-2 focus-visible:outline-espresso disabled:opacity-40"
             >
@@ -461,8 +438,8 @@ export function LookLightbox({ detail }: LookLightboxProps) {
             </button>
             <button
               type="button"
-              onClick={() => navigateToSlug(detail.nextSlug)}
-              disabled={!detail.nextSlug}
+              onClick={() => void navigateToSlug(activeDetail.nextSlug, 1)}
+              disabled={!activeDetail.nextSlug || Boolean(switchingSlug)}
               aria-label="Next look"
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-field-border/60 bg-ivory text-espresso transition-colors hover:border-espresso hover:bg-sand focus-visible:outline-2 focus-visible:outline-espresso disabled:opacity-40"
             >
@@ -484,24 +461,32 @@ export function LookLightbox({ detail }: LookLightboxProps) {
           </button>
         </div>
 
-        {/* Ivory magazine spread body with 0.3s crossfade between prev/next looks */}
+        {/* Ivory magazine spread body with directional slide + fade between looks */}
         <div
           ref={contentRef}
           data-lenis-prevent
-          className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10"
+          className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
-              key={detail.look.slug}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } }}
-              exit={{ opacity: 0, transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] } }}
+              key={activeDetail.look.slug}
+              initial={{ opacity: 0, x: direction * 24 }}
+              animate={{
+                opacity: 1,
+                x: 0,
+                transition: { duration: 0.3, ease: SILK_ARRAY },
+              }}
+              exit={{
+                opacity: 0,
+                x: direction * -20,
+                transition: { duration: 0.16, ease: SILK_ARRAY },
+              }}
             >
               <LookDetailView
-                look={detail.look}
-                related={detail.related}
+                look={activeDetail.look}
+                related={activeDetail.related}
                 mode="modal"
-                onNavigate={(slug) => navigateToSlug(slug)}
+                onNavigate={(slug) => void navigateToSlug(slug, 1)}
               />
             </motion.div>
           </AnimatePresence>

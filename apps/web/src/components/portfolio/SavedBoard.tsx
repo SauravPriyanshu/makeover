@@ -8,6 +8,7 @@ import { clearSavedLooks, removeSavedLook, useSavedLookIds } from '@/lib/saved';
 import { Button, Card, EmptyState, MediaFrame, Modal, Skeleton, useToast } from '@/components/ui';
 import { ShareButton } from './ShareButton';
 import { ViewCursorFrame } from './ViewCursorFrame';
+import { recordLookOrigin } from '@/lib/lookOrigin';
 
 const emptySubscribe = () => () => {};
 
@@ -131,9 +132,12 @@ export function SavedBoard({ allLooks }: SavedBoardProps) {
           >
             <Link
               href={`/portfolio/${look.slug}`}
+              scroll={false}
+              data-look-card={look.slug}
+              onClick={(e) => recordLookOrigin(look.slug, e.currentTarget, look.image)}
               className="block focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-espresso"
             >
-              <ViewCursorFrame>
+              <ViewCursorFrame data-card-media="true">
                 <MediaFrame
                   src={look.image}
                   alt={look.alt}

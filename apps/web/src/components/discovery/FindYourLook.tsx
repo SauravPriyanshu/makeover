@@ -8,6 +8,7 @@ import type { FindYourLookOptions } from '@/lib/data';
 import { Button, Card, Chip, MediaFrame } from '@/components/ui';
 import { SaveLookButton } from '@/components/portfolio';
 import { ViewCursorFrame } from '@/components/portfolio/ViewCursorFrame';
+import { recordLookOrigin } from '@/lib/lookOrigin';
 
 export interface FindYourLookProps {
   looks: LookItem[];
@@ -194,9 +195,12 @@ export function FindYourLook({ looks, options }: FindYourLookProps) {
                 <div className="relative">
                   <Link
                     href={`/portfolio/${look.slug}`}
+                    scroll={false}
+                    data-look-card={look.slug}
+                    onClick={(e) => recordLookOrigin(look.slug, e.currentTarget, look.image)}
                     className="block focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-espresso"
                   >
-                    <ViewCursorFrame>
+                    <ViewCursorFrame data-card-media="true">
                       <MediaFrame
                         src={look.image}
                         alt={look.alt}

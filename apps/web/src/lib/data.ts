@@ -49,7 +49,8 @@ function getApiBase(): string {
 
 async function fetchApiJson<T>(path: string): Promise<T> {
   const res = await fetch(`${getApiBase()}${path}`, {
-    cache: 'no-store',
+    // Cached briefly for instant page switches; admin edits purge immediately via /internal/revalidate.
+    next: { revalidate: 30 },
   });
   if (!res.ok) {
     throw new Error(`API request failed (${res.status}) for ${path}`);

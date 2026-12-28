@@ -1,7 +1,7 @@
 import React from 'react';
 import { getPrimaryNavLinks, getServiceNavItems, getStudioSettings } from '@/lib/data';
 import { AdminShortcut, Footer, SiteShell, WhatsAppButton } from '@/components/layout';
-import { SmoothScrollProvider } from '@/components/motion';
+import { ScrollProgress, SmoothScrollProvider } from '@/components/motion';
 
 export default async function SiteLayout({
   children,
@@ -17,6 +17,7 @@ export default async function SiteLayout({
   return (
     <SmoothScrollProvider>
       <div className="flex min-h-screen flex-col">
+        <ScrollProgress />
         <SiteShell settings={settings} serviceItems={serviceItems} navLinks={navLinks}>
           {children}
         </SiteShell>

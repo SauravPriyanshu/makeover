@@ -5,17 +5,11 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { LookItem } from '@makeover/shared';
 import { ImageFrame } from '@/components/motion/ImageFrame';
+import { recordLookOrigin, type LookOriginRect } from '@/lib/lookOrigin';
 import { SaveLookButton } from './SaveLookButton';
 import { ViewCursorFrame } from './ViewCursorFrame';
 
-export interface LookCardOriginRect {
-  top: number;
-  left: number;
-  width: number;
-  height: number;
-  borderRadius: string;
-  image: string | null;
-}
+export type LookCardOriginRect = LookOriginRect;
 
 export interface LookCardProps {
   look: LookItem;
@@ -35,16 +29,8 @@ export interface LookCardProps {
  */
 export function LookCard({ look, onOpen, priority = false, className }: LookCardProps) {
   function handleClick(event: React.MouseEvent<HTMLAnchorElement>) {
-    const media = event.currentTarget.querySelector<HTMLElement>('[data-card-media="true"]');
-    const r = (media ?? event.currentTarget).getBoundingClientRect();
-    onOpen?.(look.slug, {
-      top: r.top,
-      left: r.left,
-      width: r.width,
-      height: r.height,
-      borderRadius: getComputedStyle(event.currentTarget).borderRadius || '16px',
-      image: look.image,
-    });
+    const rect = recordLookOrigin(look.slug, event.currentTarget, look.image);
+    onOpen?.(look.slug, rect);
   }
 
   return (

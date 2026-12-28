@@ -14,5 +14,6 @@ export { Parallax } from './Parallax';
 export type { ParallaxProps } from './Parallax';
 export { Reveal } from './Reveal';
 export type { RevealProps } from './Reveal';
+export { ScrollProgress } from './ScrollProgress';
 export { SmoothScrollProvider, useLenisControl } from './SmoothScrollProvider';
 export type { SmoothScrollProviderProps } from './SmoothScrollProvider';
