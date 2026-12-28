@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { getEditorialPageData } from '@/lib/data';
-import { HorizontalGallery } from '@/components/motion/HorizontalGallery';
+import { HairlineRule, HeadingReveal, HorizontalGallery } from '@/components/motion';
 
 export const metadata: Metadata = {
   title: 'Editorial & fashion',
@@ -40,7 +40,8 @@ export default async function EditorialPage() {
             </div>
           </div>
 
-          <div className="grid gap-6 border-t border-bronze/30 pt-8 sm:grid-cols-2 lg:grid-cols-4">
+          <HairlineRule className="w-full bg-bronze/30" />
+          <div className="grid gap-6 pt-8 sm:grid-cols-2 lg:grid-cols-4">
             {data.pillars.map((pillar, idx) => (
               <div key={pillar.slug} className="space-y-2">
                 <p className="text-xs font-medium tracking-[0.08em] text-bronze tabular-nums">
@@ -64,9 +65,9 @@ export default async function EditorialPage() {
               <p className="text-xs font-medium tracking-[0.12em] uppercase text-bronze">
                 Selected frames
               </p>
-              <h2 id="editorial-gallery-heading" className="text-ivory">
+              <HeadingReveal id="editorial-gallery-heading" className="text-ivory">
                 Campaign &amp; stage gallery
-              </h2>
+              </HeadingReveal>
             </div>
             <Link
               href="/portfolio?category=editorial"
@@ -88,7 +89,7 @@ export default async function EditorialPage() {
             <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
               Collaborations
             </p>
-            <h2 id="editorial-credits-heading">Credits &amp; creative teams</h2>
+            <HeadingReveal id="editorial-credits-heading">Credits &amp; creative teams</HeadingReveal>
             <p className="max-w-[44ch] text-base text-espresso-muted">
               Sample credit slots shown below for layout preview. Real photographer, stylist, and
               brand credits are added alongside approved imagery.

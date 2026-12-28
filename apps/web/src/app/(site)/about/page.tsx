@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { getAboutPageData, getStudioSettings } from '@/lib/data';
-import { Card, MediaFrame } from '@/components/ui';
+import { Card } from '@/components/ui';
+import { HairlineRule, HeadingReveal, ImageFrame, Parallax, Reveal } from '@/components/motion';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -19,24 +20,25 @@ export default async function AboutPage() {
       <section className="section-studio">
         <div className="container-studio grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="mx-auto w-full max-w-[360px] lg:col-span-5 lg:mx-0">
-            <MediaFrame
-              src="/images/about-artist.png"
-              alt={`Artist portrait for ${settings.brand}`}
-              label="Artist portrait"
-              aspect="portrait"
-              arched
-              priority
-              sizes="(max-width: 1024px) 360px, 440px"
-              className="shadow-[var(--shadow-soft)]"
-            />
+            <Parallax className="frame-arch shadow-[var(--shadow-soft)]">
+              <ImageFrame
+                src="/images/about-artist.png"
+                alt={`Artist portrait for ${settings.brand}`}
+                label="Artist portrait"
+                aspect="portrait"
+                arched
+                priority
+                sizes="(max-width: 1024px) 360px, 440px"
+              />
+            </Parallax>
           </div>
 
           <div className="space-y-6 lg:col-span-7">
-            <p className="text-sm font-medium tracking-[0.12em] uppercase text-bronze-deep">
+            <p className="micro-label font-medium text-bronze-deep">
               About the studio
             </p>
             <h1>Unhurried, skin-first artistry rooted in listening</h1>
-            <div className="h-px w-16 bg-bronze" aria-hidden="true" />
+            <HairlineRule />
             <div className="space-y-4 text-base leading-relaxed text-espresso-muted sm:text-lg">
               {data.story.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
@@ -69,7 +71,7 @@ export default async function AboutPage() {
               <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
                 Training
               </p>
-              <h2>Crafted through discipline &amp; daylight</h2>
+              <HeadingReveal>Crafted through discipline &amp; daylight</HeadingReveal>
             </div>
 
             <ol className="divide-y divide-sand border-y border-sand">
@@ -90,7 +92,7 @@ export default async function AboutPage() {
               <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
                 Style philosophy
               </p>
-              <h2>Three quiet principles</h2>
+              <HeadingReveal>Three quiet principles</HeadingReveal>
             </div>
 
             <div className="space-y-4">
@@ -115,23 +117,45 @@ export default async function AboutPage() {
             <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
               Behind the chair
             </p>
-            <h2 id="behind-chair-heading">How every morning feels</h2>
+            <HeadingReveal id="behind-chair-heading">How every morning feels</HeadingReveal>
           </div>
 
-          <div className="grid gap-8 md:grid-cols-3 md:items-end">
-            {data.behindTheChair.map((frame) => (
-              <figure key={frame.id} className="space-y-3">
-                <MediaFrame
+          {/* Alternating wide/narrow unboxed composition with one overlapping 3:4 frame */}
+          <div className="grid gap-10 md:grid-cols-12 md:items-start md:gap-y-12">
+            {data.behindTheChair.map((frame, index) => {
+              const isMorning = frame.image?.includes('studio-morning');
+              const isDetail = frame.image?.includes('finishing-detail');
+              const layoutClass =
+                index === 0
+                  ? 'md:col-span-7'
+                  : index === 1
+                    ? 'md:col-span-6 md:col-start-2 lg:mt-4'
+                    : 'md:col-span-4 md:col-start-9 md:-mt-40 md:z-10';
+              const inner = (
+                <ImageFrame
                   src={frame.image}
                   alt={frame.label}
                   label={frame.label}
                   aspect={frame.aspect}
                   arched={frame.arched}
-                  sizes="(max-width: 768px) 100vw, 33vw"
+                  sizes={index === 2 ? '(max-width: 768px) 100vw, 340px' : '(max-width: 768px) 100vw, 640px'}
+                  className={index === 2 ? 'md:ring-8 md:ring-ivory shadow-[var(--shadow-soft)]' : undefined}
                 />
-                <figcaption className="text-sm text-espresso-muted">{frame.caption}</figcaption>
-              </figure>
-            ))}
+              );
+
+              return (
+                <figure key={frame.id} className={`space-y-3 ${layoutClass}`}>
+                  {isMorning || isDetail ? (
+                    <Parallax className={frame.arched ? 'frame-arch' : 'rounded-[var(--radius-card)]'}>
+                      {inner}
+                    </Parallax>
+                  ) : (
+                    <Reveal>{inner}</Reveal>
+                  )}
+                  <figcaption className="text-sm text-espresso-muted">{frame.caption}</figcaption>
+                </figure>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -143,7 +167,7 @@ export default async function AboutPage() {
             <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
               Client words (placeholder preview)
             </p>
-            <h2 id="about-testimonials-heading">Calm notes from the chair</h2>
+            <HeadingReveal id="about-testimonials-heading">Calm notes from the chair</HeadingReveal>
             <p className="text-sm text-espresso-muted">
               Sample quotes shown strictly for layout preview. Real reviews are published only
               after explicit client consent.

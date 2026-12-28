@@ -1,3 +1,7 @@
+export { HairlineRule } from './HairlineRule';
+export type { HairlineRuleProps } from './HairlineRule';
+export { HeadingReveal } from './HeadingReveal';
+export type { HeadingRevealProps } from './HeadingReveal';
 export { HorizontalGallery } from './HorizontalGallery';
 export type { HorizontalGalleryProps } from './HorizontalGallery';
 export { ImageFrame } from './ImageFrame';

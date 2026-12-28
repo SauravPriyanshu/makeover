@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { getPartyPageData } from '@/lib/data';
-import { Card, MediaFrame } from '@/components/ui';
+import { Card } from '@/components/ui';
+import { HeadingReveal } from '@/components/motion';
+import { ServiceExplorer } from '@/components/discovery/ServiceExplorer';
 import { LookCard } from '@/components/portfolio';
 
 export const metadata: Metadata = {
@@ -47,64 +49,10 @@ export default async function PartyPage() {
         </div>
       </section>
 
-      {/* Alternating editorial service strips */}
+      {/* Unboxed Service Explorer — desktop crossfading sticky frame, mobile inline */}
       <section className="section-studio">
-        <div className="container-studio space-y-16 md:space-y-24">
-          {data.offerings.map((offering, index) => {
-            const flip = index % 2 === 1;
-            return (
-              <div
-                key={offering.slug}
-                className="grid items-center gap-8 md:grid-cols-12 md:gap-12"
-              >
-                <div className={flip ? 'md:order-2 md:col-span-5' : 'md:col-span-5'}>
-                  <MediaFrame
-                    src={offering.image}
-                    alt={offering.title}
-                    label={offering.imageLabel}
-                    aspect={index === 0 ? 'portrait' : 'editorial'}
-                    arched={index === 0}
-                    sizes="(max-width: 768px) 100vw, 440px"
-                  />
-                </div>
-
-                <div
-                  className={
-                    flip ? 'space-y-5 md:order-1 md:col-span-7' : 'space-y-5 md:col-span-7'
-                  }
-                >
-                  <p className="text-xs font-semibold tracking-[0.1em] uppercase text-bronze-deep tabular-nums">
-                    0{index + 1} · Service
-                  </p>
-                  <h2 className="font-serif">{offering.title}</h2>
-                  <p className="max-w-[54ch] text-base text-espresso-muted sm:text-lg">
-                    {offering.summary}
-                  </p>
-                  <ul className="grid gap-2.5 sm:grid-cols-2">
-                    {offering.includes.map((item) => (
-                      <li key={item} className="flex items-center gap-2 text-sm text-espresso">
-                        <Check
-                          className="h-4 w-4 shrink-0 text-bronze"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pt-2">
-                    <Link
-                      href={`/contact?type=party&occasion=${encodeURIComponent(offering.occasionParam)}`}
-                      className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-espresso px-6 text-sm font-medium text-espresso transition-colors hover:bg-espresso hover:text-ivory focus-visible:outline-2 focus-visible:outline-espresso"
-                    >
-                      <span>Enquire for {offering.title.toLowerCase()}</span>
-                      <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+        <div className="container-studio">
+          <ServiceExplorer offerings={data.offerings} />
         </div>
       </section>
 
@@ -116,7 +64,7 @@ export default async function PartyPage() {
               <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
                 Inspiration
               </p>
-              <h2 id="party-looks-heading">Party &amp; evening looks</h2>
+              <HeadingReveal id="party-looks-heading">Party &amp; evening looks</HeadingReveal>
             </div>
             <Link
               href="/portfolio?category=party"

@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { getBridalPageData } from '@/lib/data';
-import { Accordion, Card, MediaFrame } from '@/components/ui';
+import { Accordion, Card } from '@/components/ui';
+import { HairlineRule, HeadingReveal, ImageFrame, Reveal } from '@/components/motion';
 import { BridalShowcase } from '@/components/discovery/BridalShowcase';
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ export default async function BridalPage() {
               Bridal artistry
             </p>
             <h1>Calm, enduring beauty for every wedding moment</h1>
-            <div className="h-px w-16 bg-bronze" aria-hidden="true" />
+            <HairlineRule />
             <p className="max-w-[52ch] text-base text-espresso-muted sm:text-lg">
               From dawn muhurtham silks to late-night receptions, each look is crafted around your
               features, climate, and comfort — luminous up close and effortless in photographs.
@@ -47,16 +48,18 @@ export default async function BridalPage() {
           </div>
 
           <div className="mx-auto w-full max-w-[360px] lg:col-span-5 lg:ml-auto lg:max-w-[400px]">
-            <MediaFrame
-              src="/images/after-bridal-1.png"
-              alt="Signature skin-first Indian bridal portrait"
-              label="Bridal hero portrait"
-              aspect="portrait"
-              arched
-              priority
-              sizes="(max-width: 1024px) 360px, 400px"
-              className="shadow-[var(--shadow-soft)]"
-            />
+            <Reveal>
+              <ImageFrame
+                src="/images/after-bridal-1.png"
+                alt="Signature skin-first Indian bridal portrait"
+                label="Bridal hero portrait"
+                aspect="portrait"
+                arched
+                priority
+                sizes="(max-width: 1024px) 360px, 400px"
+                className="shadow-[var(--shadow-soft)]"
+              />
+            </Reveal>
           </div>
         </div>
       </section>
@@ -79,7 +82,7 @@ export default async function BridalPage() {
             <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
               What to expect
             </p>
-            <h2 id="bridal-terms-heading">Trial, travel &amp; booking terms</h2>
+            <HeadingReveal id="bridal-terms-heading">Trial, travel &amp; booking terms</HeadingReveal>
             <p className="text-base text-espresso-muted">
               Clear, unhurried policies shared upfront so wedding planning stays calm.
             </p>

@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Calendar, Check, Users } from 'lucide-react';
 import { getAcademyPageData } from '@/lib/data';
-import { Card, Chip, MediaFrame } from '@/components/ui';
+import { Card, Chip } from '@/components/ui';
+import { HairlineRule, HeadingReveal, ImageFrame, Reveal } from '@/components/motion';
 import { SyllabusExplorer } from '@/components/discovery/SyllabusExplorer';
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ export default async function AcademyPage() {
               Studio academy
             </p>
             <h1>Learn skin-first artistry in small, hands-on batches</h1>
-            <div className="h-px w-16 bg-bronze" aria-hidden="true" />
+            <HairlineRule />
             <p className="max-w-[54ch] text-base text-espresso-muted sm:text-lg">
               Practical training built around Indian undertones, natural light judgement, hygiene,
               and calm client pacing — never rushed auditorium demos.
@@ -47,16 +48,18 @@ export default async function AcademyPage() {
           </div>
 
           <div className="lg:col-span-5">
-            <MediaFrame
-              src="/images/academy-class.png"
-              alt="Small-batch hands-on makeup academy class in the studio"
-              label="Academy classroom session"
-              aspect="portrait"
-              arched
-              priority
-              sizes="(max-width: 1024px) 100vw, 440px"
-              className="mx-auto max-w-[420px] shadow-[var(--shadow-soft)]"
-            />
+            <Reveal>
+              <ImageFrame
+                src="/images/academy-class.png"
+                alt="Small-batch hands-on makeup academy class in the studio"
+                label="Academy classroom session"
+                aspect="portrait"
+                arched
+                priority
+                sizes="(max-width: 1024px) 100vw, 440px"
+                className="mx-auto max-w-[420px] shadow-[var(--shadow-soft)]"
+              />
+            </Reveal>
           </div>
         </div>
       </section>
@@ -161,7 +164,7 @@ export default async function AcademyPage() {
             <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
               Syllabus explorer
             </p>
-            <h2 id="academy-syllabus-heading">Five modules from prep to complete look</h2>
+            <HeadingReveal id="academy-syllabus-heading">Five modules from prep to complete look</HeadingReveal>
           </div>
 
           <SyllabusExplorer modules={data.syllabus} />
@@ -176,7 +179,7 @@ export default async function AcademyPage() {
               <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
                 Student outcomes
               </p>
-              <h2 id="student-work-heading">Practice from recent batches</h2>
+              <HeadingReveal id="student-work-heading">Practice from recent batches</HeadingReveal>
             </div>
             <Link
               href="/contact?type=academy"
@@ -187,16 +190,21 @@ export default async function AcademyPage() {
             </Link>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-3">
-            {data.studentWork.map((item) => (
-              <figure key={item.id} className="space-y-3">
-                <MediaFrame
-                  src={item.image}
-                  alt={item.alt}
-                  label={item.imageLabel}
-                  aspect="portrait"
-                  sizes="(max-width: 640px) 100vw, 33vw"
-                />
+          <div className="grid gap-8 md:grid-cols-12 md:items-start">
+            {data.studentWork.map((item, idx) => (
+              <figure
+                key={item.id}
+                className={`space-y-3 ${idx === 1 ? 'md:col-span-4 md:mt-10' : 'md:col-span-4'}`}
+              >
+                <Reveal delay={idx * 0.08}>
+                  <ImageFrame
+                    src={item.image}
+                    alt={item.alt}
+                    label={item.imageLabel}
+                    aspect="portrait"
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                  />
+                </Reveal>
                 <figcaption className="space-y-1">
                   <p className="font-serif text-2xl text-espresso">{item.title}</p>
                   <p className="text-sm text-espresso-muted">{item.caption}</p>

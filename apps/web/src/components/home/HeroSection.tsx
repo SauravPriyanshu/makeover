@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { HomeContent } from '@makeover/shared';
-import { ImageFrame } from '@/components/motion/ImageFrame';
+import { HairlineRule, ImageFrame, Parallax } from '@/components/motion';
 
 export interface HeroSectionProps {
   hero: HomeContent['hero'];
@@ -38,7 +38,7 @@ export function HeroSection({ hero }: HeroSectionProps) {
           </div>
 
           <div className="hero-rise-paragraph space-y-4 sm:space-y-5">
-            <div className="h-px w-16 bg-bronze" aria-hidden="true" />
+            <HairlineRule />
             <p className="max-w-[44ch] text-base leading-relaxed text-espresso-muted sm:text-lg">
               {hero.lead}
             </p>
@@ -86,19 +86,22 @@ export function HeroSection({ hero }: HeroSectionProps) {
             className="pointer-events-none absolute -inset-3 hidden rounded-t-full rounded-b-[calc(var(--radius-card)+12px)] border border-bronze/55 sm:block"
           />
 
-          {/* Nesting: frame (clip) > scale > image */}
+          {/* Nesting: frame (clip) > parallax > scale > image */}
           <div className="hero-photo-clip frame-arch relative overflow-hidden shadow-[var(--shadow-soft)]">
-            <div className="hero-photo-scale">
-              <ImageFrame
-                src={hero.image}
-                alt={hero.imageAlt}
-                label={hero.imageLabel}
-                aspect="portrait"
-                arched
-                priority
-                sizes="(max-width: 640px) 300px, (max-width: 1024px) 360px, 500px"
-              />
-            </div>
+            <Parallax>
+              <div className="hero-photo-scale h-full w-full">
+                <ImageFrame
+                  src={hero.image}
+                  alt={hero.imageAlt}
+                  label={hero.imageLabel}
+                  aspect="portrait"
+                  arched
+                  priority
+                  className="h-full"
+                  sizes="(max-width: 640px) 300px, (max-width: 1024px) 360px, 500px"
+                />
+              </div>
+            </Parallax>
           </div>
         </div>
       </div>
