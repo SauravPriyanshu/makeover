@@ -30,10 +30,32 @@ import {
 /**
  * Single source of truth for studio brand & contact details, navigation, and page content.
  *
- * NOTE: Returns clearly marked typed dummy data until the Express API milestone.
- * Later, these async functions will call Express and no component should need to change.
- * Dummy reviews and placeholder details must NOT reach the live site.
+ * When NEXT_PUBLIC_DATA_SOURCE === 'api':
+ * - Server components fetch from process.env.API_URL (internal Express URL).
+ * - Browser code fetches via same-origin /api/* rewrites to Express.
+ * When NEXT_PUBLIC_DATA_SOURCE is unset or 'mock':
+ * - Returns clearly marked typed dummy data for offline previews/UI tests.
+ * Zero component files change between mock and live API modes.
  */
+
+function isApiMode(): boolean {
+  return process.env.NEXT_PUBLIC_DATA_SOURCE === 'api';
+}
+
+function getApiBase(): string {
+  if (typeof window !== 'undefined') return '';
+  return process.env.API_URL ?? 'http://127.0.0.1:4000';
+}
+
+async function fetchApiJson<T>(path: string): Promise<T> {
+  const res = await fetch(`${getApiBase()}${path}`, {
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    throw new Error(`API request failed (${res.status}) for ${path}`);
+  }
+  return (await res.json()) as T;
+}
 
 export const PLACEHOLDER_SETTINGS: StudioSettings = {
   brand: 'Aanya Rao Makeup Studio',
@@ -528,6 +550,9 @@ export const PLACEHOLDER_HOME_CONTENT: HomeContent = {
 };
 
 export async function getStudioSettings(): Promise<StudioSettings> {
+  if (isApiMode()) {
+    return fetchApiJson<StudioSettings>('/api/settings');
+  }
   return PLACEHOLDER_SETTINGS;
 }
 
@@ -906,6 +931,17 @@ function sortLooks(looks: LookItem[], sort: LookQueryParams['sort']): LookItem[]
 }
 
 export async function getLooks(params: LookQueryParams = {}): Promise<LookListResponse> {
+  if (isApiMode()) {
+    const qs = new URLSearchParams();
+    if (params.category && params.category !== 'all') qs.set('category', params.category);
+    if (params.search?.trim()) qs.set('q', params.search.trim());
+    if (params.sort) qs.set('sort', params.sort);
+    if (params.page) qs.set('page', String(params.page));
+    if (params.pageSize) qs.set('pageSize', String(params.pageSize));
+    const query = qs.toString();
+    return fetchApiJson<LookListResponse>(query ? `/api/looks?${query}` : '/api/looks');
+  }
+
   const category = params.category?.trim() || 'all';
   const search = params.search?.trim() || '';
   const sort = params.sort ?? 'featured';
@@ -941,6 +977,15 @@ export async function getLooks(params: LookQueryParams = {}): Promise<LookListRe
 }
 
 export async function getLookBySlug(slug: string): Promise<LookDetailResponse | null> {
+  if (isApiMode()) {
+    const res = await fetch(`${getApiBase()}/api/looks/${encodeURIComponent(slug)}`, {
+      cache: 'no-store',
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`API request failed (${res.status}) for look ${slug}`);
+    return (await res.json()) as LookDetailResponse;
+  }
+
   const published = sortLooks(
     DUMMY_LOOKS.filter((item) => item.published && item.consentConfirmed),
     'featured',
@@ -970,6 +1015,11 @@ export async function getLookBySlug(slug: string): Promise<LookDetailResponse | 
 }
 
 export async function getAllPublishedLooks(): Promise<LookItem[]> {
+  if (isApiMode()) {
+    const data = await fetchApiJson<LookListResponse>('/api/looks?page=1&pageSize=48');
+    return data.items;
+  }
+
   return sortLooks(
     DUMMY_LOOKS.filter((item) => item.published && item.consentConfirmed),
     'featured',
@@ -1120,6 +1170,31 @@ export async function submitEnquiry(
   input: EnquiryFormValues,
   options?: { simulateError?: boolean; delayMs?: number },
 ): Promise<EnquirySubmitResult> {
+  if (isApiMode() && !options?.simulateError) {
+    const res = await fetch(`${getApiBase()}/api/enquiries`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+
+    const body = (await res.json().catch(() => null)) as
+      | EnquirySubmitResult
+      | { error?: { code?: string; message?: string; fields?: Record<string, string> } }
+      | null;
+
+    if (!res.ok) {
+      const errObj = body && 'error' in body ? body.error : undefined;
+      throw new EnquirySubmitError(
+        errObj?.code ?? 'API_ERROR',
+        errObj?.message ??
+          'We could not save your enquiry right now. Everything you typed is safe below — retry or reach out on WhatsApp or phone.',
+        errObj?.fields,
+      );
+    }
+
+    return body as EnquirySubmitResult;
+  }
+
   const delayMs = options?.delayMs ?? 450;
   await new Promise((resolve) => setTimeout(resolve, delayMs));
 

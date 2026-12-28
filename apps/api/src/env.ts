@@ -8,6 +8,11 @@ const envSchema = z.object({
     .default('info'),
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   ALLOWED_ORIGINS: z.string().default('http://localhost:3000'),
+  MONGODB_URI: z.string().default('mongodb://127.0.0.1:27017/makeover'),
+  CLOUDINARY_CLOUD_NAME: z.string().optional(),
+  CLOUDINARY_API_KEY: z.string().optional(),
+  CLOUDINARY_API_SECRET: z.string().optional(),
+  CLOUDINARY_UPLOAD_FOLDER: z.string().default('aanya-rao-studio/enquiries'),
 });
 
 export type Env = z.infer<typeof envSchema>;

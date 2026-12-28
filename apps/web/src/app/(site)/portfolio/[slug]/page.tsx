@@ -4,8 +4,13 @@ import { getAllPublishedLooks, getLookBySlug } from '@/lib/data';
 import { LookDetailView } from '@/components/portfolio';
 
 export async function generateStaticParams() {
-  const looks = await getAllPublishedLooks();
-  return looks.map((look) => ({ slug: look.slug }));
+  try {
+    const looks = await getAllPublishedLooks();
+    return looks.map((look) => ({ slug: look.slug }));
+  } catch {
+    // Allow on-demand rendering when the API is unavailable during build time.
+    return [];
+  }
 }
 
 export async function generateMetadata({
