@@ -43,7 +43,7 @@ export function SyllabusExplorer({ modules }: SyllabusExplorerProps) {
               <span
                 className={cn(
                   'tabular-nums text-xs',
-                  selected ? 'text-gold' : 'text-rose-deep',
+                  selected ? 'text-bronze' : 'text-bronze-deep',
                 )}
               >
                 0{idx + 1}
@@ -63,7 +63,7 @@ export function SyllabusExplorer({ modules }: SyllabusExplorerProps) {
         className="grid gap-8 md:grid-cols-12"
       >
         <div className="space-y-3 md:col-span-5">
-          <p className="text-xs font-semibold tracking-[0.08em] uppercase text-rose-deep">
+          <p className="text-xs font-semibold tracking-[0.08em] uppercase text-bronze-deep">
             Module focus
           </p>
           <h3 className="font-serif text-[2rem] leading-tight text-espresso">{active.title}</h3>
@@ -74,9 +74,9 @@ export function SyllabusExplorer({ modules }: SyllabusExplorerProps) {
           {active.topics.map((topic) => (
             <li
               key={topic}
-              className="flex items-start gap-2.5 rounded-[var(--radius-control)] border border-nude bg-ivory/70 p-4 text-sm text-espresso"
+              className="flex items-start gap-2.5 rounded-[var(--radius-control)] border border-sand bg-ivory/70 p-4 text-sm text-espresso"
             >
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-rose-deep" strokeWidth={1.75} aria-hidden="true" />
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-bronze-deep" strokeWidth={1.75} aria-hidden="true" />
               <span>{topic}</span>
             </li>
           ))}

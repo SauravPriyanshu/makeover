@@ -41,7 +41,7 @@ export function LookDetailView({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/portfolio"
-            className="inline-flex min-h-11 items-center gap-2 rounded-sm font-sans text-sm font-medium text-espresso underline decoration-field-border underline-offset-4 transition-colors hover:text-rose-deep hover:decoration-rose-deep focus-visible:outline-2 focus-visible:outline-espresso"
+            className="inline-flex min-h-11 items-center gap-2 rounded-sm font-sans text-sm font-medium text-espresso underline decoration-field-border underline-offset-4 transition-colors hover:text-bronze-deep hover:decoration-bronze-deep focus-visible:outline-2 focus-visible:outline-espresso"
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             <span>Back to portfolio</span>
@@ -52,7 +52,7 @@ export function LookDetailView({
               <Link
                 href={`/portfolio/${prevSlug}`}
                 aria-label="Previous look"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-field-border/60 text-espresso transition-colors hover:border-espresso hover:bg-nude/60 focus-visible:outline-2 focus-visible:outline-espresso"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-field-border/60 text-espresso transition-colors hover:border-espresso hover:bg-sand/60 focus-visible:outline-2 focus-visible:outline-espresso"
               >
                 <ChevronLeft className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
               </Link>
@@ -61,7 +61,7 @@ export function LookDetailView({
               <Link
                 href={`/portfolio/${nextSlug}`}
                 aria-label="Next look"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-field-border/60 text-espresso transition-colors hover:border-espresso hover:bg-nude/60 focus-visible:outline-2 focus-visible:outline-espresso"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-field-border/60 text-espresso transition-colors hover:border-espresso hover:bg-sand/60 focus-visible:outline-2 focus-visible:outline-espresso"
               >
                 <ChevronRight className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
               </Link>
@@ -153,24 +153,24 @@ export function LookDetailView({
             </p>
           </div>
 
-          <div className="h-px w-14 bg-gold" aria-hidden="true" />
+          <div className="h-px w-14 bg-bronze" aria-hidden="true" />
 
           {/* Metadata grid */}
-          <dl className="grid grid-cols-2 gap-4 rounded-[var(--radius-card)] border border-nude bg-ivory/75 p-5 text-sm sm:grid-cols-3">
+          <dl className="grid grid-cols-2 gap-4 rounded-[var(--radius-card)] border border-sand bg-ivory/75 p-5 text-sm sm:grid-cols-3">
             <div className="space-y-1">
-              <dt className="text-xs font-medium tracking-[0.06em] uppercase text-rose-deep">
+              <dt className="text-xs font-medium tracking-[0.06em] uppercase text-bronze-deep">
                 Style
               </dt>
               <dd className="font-medium text-espresso">{look.style}</dd>
             </div>
             <div className="space-y-1">
-              <dt className="text-xs font-medium tracking-[0.06em] uppercase text-rose-deep">
+              <dt className="text-xs font-medium tracking-[0.06em] uppercase text-bronze-deep">
                 Finish
               </dt>
               <dd className="font-medium text-espresso">{look.finish}</dd>
             </div>
             <div className="space-y-1 col-span-2 sm:col-span-1">
-              <dt className="text-xs font-medium tracking-[0.06em] uppercase text-rose-deep">
+              <dt className="text-xs font-medium tracking-[0.06em] uppercase text-bronze-deep">
                 Hair
               </dt>
               <dd className="font-medium text-espresso">{look.hair}</dd>
@@ -208,7 +208,7 @@ export function LookDetailView({
 
       {/* Related looks */}
       {related.length > 0 && (
-        <section aria-labelledby="related-looks-heading" className="space-y-5 border-t border-nude pt-8">
+        <section aria-labelledby="related-looks-heading" className="space-y-5 border-t border-sand pt-8">
           <h2 id="related-looks-heading" className="font-serif text-[1.75rem] text-espresso">
             Related looks
           </h2>
@@ -242,7 +242,7 @@ export function LookDetailView({
                     sizes="(max-width: 640px) 100vw, 280px"
                   />
                   <div className="p-4">
-                    <p className="text-xs font-medium tracking-[0.06em] uppercase text-rose-deep">
+                    <p className="text-xs font-medium tracking-[0.06em] uppercase text-bronze-deep">
                       {item.occasions[0]}
                     </p>
                     <p className="mt-0.5 font-serif text-2xl leading-snug text-espresso">

@@ -29,13 +29,13 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
     interactive ? 'min-h-11 px-4' : 'min-h-8 px-3 py-1 text-xs',
     tone === 'onDark'
       ? selected
-        ? 'border-gold bg-gold text-espresso'
-        : 'border-gold/55 bg-transparent text-ivory hover:border-gold'
+        ? 'border-bronze bg-bronze text-espresso'
+        : 'border-bronze/55 bg-transparent text-ivory hover:border-bronze'
       : selected
         ? 'border-espresso bg-espresso text-ivory'
         : tone === 'subtle'
-          ? 'border-nude bg-nude text-espresso hover:border-field-border'
-          : 'border-field-border/65 bg-white text-espresso hover:border-espresso hover:bg-nude/50',
+          ? 'border-sand bg-sand text-espresso hover:border-field-border'
+          : 'border-field-border/65 bg-white text-espresso hover:border-espresso hover:bg-sand/50',
     disabled && 'cursor-not-allowed opacity-50 hover:border-field-border/65 hover:bg-white',
     className,
   );
@@ -50,7 +50,7 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
               ? 'text-espresso/85'
               : 'text-ivory/85'
             : tone === 'onDark'
-              ? 'text-gold'
+              ? 'text-bronze'
               : 'text-espresso-muted',
         )}
       >

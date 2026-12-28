@@ -14,7 +14,7 @@ export default async function SavedLooksPage() {
     <section className="section-studio">
       <div className="container-studio space-y-10 md:space-y-12">
         <header className="max-w-2xl space-y-3">
-          <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">
+          <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
             Inspiration board
           </p>
           <h1>Saved looks</h1>

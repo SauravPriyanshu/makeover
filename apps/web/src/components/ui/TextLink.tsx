@@ -15,10 +15,10 @@ export interface TextLinkProps
 }
 
 const variantClasses: Record<TextLinkVariant, string> = {
-  default: 'text-espresso hover:text-rose-deep decoration-field-border hover:decoration-rose-deep',
-  rose: 'text-rose-deep hover:text-espresso decoration-rose-deep/55 hover:decoration-espresso',
+  default: 'text-espresso hover:text-bronze-deep decoration-field-border hover:decoration-bronze-deep',
+  rose: 'text-bronze-deep hover:text-espresso decoration-bronze-deep/55 hover:decoration-espresso',
   muted: 'text-espresso-muted hover:text-espresso decoration-field-border/70 hover:decoration-espresso',
-  onDark: 'text-gold hover:text-ivory decoration-gold/60 hover:decoration-ivory',
+  onDark: 'text-bronze hover:text-ivory decoration-bronze/60 hover:decoration-ivory',
 };
 
 export function TextLink({

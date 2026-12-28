@@ -80,7 +80,7 @@ export function LookHotspots({
                   className={cn(
                     'inline-flex h-7 w-7 items-center justify-center rounded-full border text-xs font-semibold tabular-nums shadow-[var(--shadow-popover)] transition-[background-color,color,transform,border-color] duration-[var(--duration-hover)] ease-[var(--ease-studio)]',
                     isActive
-                      ? 'scale-110 border-gold bg-espresso text-ivory'
+                      ? 'scale-110 border-bronze bg-espresso text-ivory'
                       : 'border-espresso/20 bg-white/95 text-espresso group-hover:scale-105 group-hover:bg-espresso group-hover:text-ivory',
                   )}
                 >
@@ -95,7 +95,7 @@ export function LookHotspots({
             type="button"
             data-swipe-ignore="true"
             onClick={() => setShowPins((prev) => !prev)}
-            className="absolute right-3 bottom-3 z-10 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-nude bg-white/92 px-3.5 text-xs font-medium text-espresso shadow-[var(--shadow-soft)] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-espresso"
+            className="absolute right-3 bottom-3 z-10 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-sand bg-white/92 px-3.5 text-xs font-medium text-espresso shadow-[var(--shadow-soft)] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-espresso"
           >
             {showPins ? (
               <>
@@ -118,11 +118,11 @@ export function LookHotspots({
           role="region"
           aria-live="polite"
           aria-label={activeHotspot.label}
-          className="flex items-start justify-between gap-3 rounded-[var(--radius-card)] border border-nude bg-ivory px-4 py-3.5"
+          className="flex items-start justify-between gap-3 rounded-[var(--radius-card)] border border-sand bg-ivory px-4 py-3.5"
         >
           <div className="space-y-0.5">
             <p className="text-sm font-semibold text-espresso">
-              <span className="mr-1.5 text-rose-deep tabular-nums">
+              <span className="mr-1.5 text-bronze-deep tabular-nums">
                 {hotspots.findIndex((h) => h.id === activeHotspot.id) + 1}.
               </span>
               {activeHotspot.label}
@@ -133,7 +133,7 @@ export function LookHotspots({
             type="button"
             aria-label="Close detail note"
             onClick={() => setActiveId(null)}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-espresso-muted hover:bg-nude hover:text-espresso focus-visible:outline-2 focus-visible:outline-espresso"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-espresso-muted hover:bg-sand hover:text-espresso focus-visible:outline-2 focus-visible:outline-espresso"
           >
             <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>

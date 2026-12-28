@@ -16,6 +16,8 @@ export type {
 } from './FormField';
 export { MediaFrame } from './MediaFrame';
 export type { MediaAspect, MediaFrameProps } from './MediaFrame';
+export { ImageFrame } from '@/components/motion/ImageFrame';
+export type { ImageFrameAspect, ImageFrameProps } from '@/components/motion/ImageFrame';
 export { Accordion } from './Accordion';
 export type { AccordionItem, AccordionProps } from './Accordion';
 export { Modal } from './Modal';

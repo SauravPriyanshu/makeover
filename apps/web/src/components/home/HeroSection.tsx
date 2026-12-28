@@ -22,14 +22,14 @@ export function HeroSection({ hero }: HeroSectionProps) {
       {/* Subtle architectural nude sweep in the right backdrop — purely decorative */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 right-0 hidden h-full w-[40%] bg-nude/45 lg:block"
+        className="pointer-events-none absolute top-0 right-0 hidden h-full w-[40%] bg-sand/45 lg:block"
       />
 
       <div className="container-studio relative z-10 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left: Editorial headline & actions */}
         <div className="space-y-6 lg:col-span-6 lg:pr-6 xl:col-span-7">
           <div className="space-y-4">
-            <p className="font-sans text-xs font-medium tracking-[0.14em] uppercase text-rose-deep sm:text-sm">
+            <p className="font-sans text-xs font-medium tracking-[0.14em] uppercase text-bronze-deep sm:text-sm">
               {hero.eyebrow}
             </p>
             <h1
@@ -40,7 +40,7 @@ export function HeroSection({ hero }: HeroSectionProps) {
             </h1>
           </div>
 
-          <div className="h-px w-16 bg-gold" aria-hidden="true" />
+          <div className="h-px w-16 bg-bronze" aria-hidden="true" />
 
           <p className="max-w-[44ch] text-base leading-relaxed text-espresso-muted sm:text-lg">
             {hero.lead}
@@ -66,11 +66,11 @@ export function HeroSection({ hero }: HeroSectionProps) {
           {/* Quiet studio pillars — hairline separated, zero loud badges */}
           <ul
             aria-label="Studio focus"
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-nude pt-5 text-sm text-espresso-muted"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-sand pt-5 text-sm text-espresso-muted"
           >
             {hero.pillars.map((pillar) => (
               <li key={pillar} className="inline-flex items-center gap-2">
-                <span className="h-1 w-1 rounded-full bg-gold" aria-hidden="true" />
+                <span className="h-1 w-1 rounded-full bg-bronze" aria-hidden="true" />
                 <span>{pillar}</span>
               </li>
             ))}
@@ -82,7 +82,7 @@ export function HeroSection({ hero }: HeroSectionProps) {
           {/* Offset thin gold arch frame for quiet editorial depth */}
           <div
             aria-hidden="true"
-            className="frame-arch pointer-events-none absolute -inset-x-3 -top-3 bottom-3 hidden border border-gold/65 sm:block lg:-left-4 lg:right-4"
+            className="frame-arch pointer-events-none absolute -inset-x-3 -top-3 bottom-3 hidden border border-bronze/65 sm:block lg:-left-4 lg:right-4"
           />
 
           <div className="relative">

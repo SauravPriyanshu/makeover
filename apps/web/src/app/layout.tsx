@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Manrope } from 'next/font/google';
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
 import { MotionConfig } from 'motion/react';
 import { getStudioSettings } from '@/lib/data';
 import { ToastProvider } from '@/components/ui';
@@ -14,10 +14,10 @@ const cormorantGaramond = Cormorant_Garamond({
   display: 'swap',
 });
 
-const manrope = Manrope({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin', 'latin-ext'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-manrope',
+  variable: '--font-plus-jakarta',
   display: 'swap',
 });
 
@@ -69,7 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     : null;
 
   return (
-    <html lang="en" className={`${cormorantGaramond.variable} ${manrope.variable}`}>
+    <html lang="en" className={`${cormorantGaramond.variable} ${plusJakartaSans.variable}`}>
       <body className="min-h-screen bg-ivory font-sans text-espresso antialiased">
         <a href="#main-content" className="skip-link">
           Skip to content

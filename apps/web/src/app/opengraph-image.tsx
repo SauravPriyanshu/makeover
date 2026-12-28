@@ -15,10 +15,10 @@ export default function OpenGraphImage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          backgroundColor: '#F8F1EA',
-          color: '#49372F',
+          backgroundColor: '#FAF8F5',
+          color: '#1E1B18',
           padding: '72px 84px',
-          border: '16px solid #E9DDD3',
+          border: '16px solid #F2EDE6',
         }}
       >
         <div
@@ -27,7 +27,7 @@ export default function OpenGraphImage() {
             fontSize: 22,
             letterSpacing: 4,
             textTransform: 'uppercase',
-            color: '#85524C',
+            color: '#7A6249',
           }}
         >
           Bridal · Party · Editorial · Academy
@@ -44,7 +44,7 @@ export default function OpenGraphImage() {
           >
             Beauty that feels like you.
           </div>
-          <div style={{ width: 96, height: 2, backgroundColor: '#C6A477' }} />
+          <div style={{ width: 96, height: 2, backgroundColor: '#9E8264' }} />
         </div>
 
         <div
@@ -54,11 +54,11 @@ export default function OpenGraphImage() {
             alignItems: 'center',
             fontSize: 28,
             fontFamily: 'Georgia, serif',
-            color: '#49372F',
+            color: '#1E1B18',
           }}
         >
           <span>Amrita Gupta Makeover Studio</span>
-          <span style={{ fontSize: 22, fontFamily: 'sans-serif', color: '#85524C' }}>
+          <span style={{ fontSize: 22, fontFamily: 'sans-serif', color: '#7A6249' }}>
             Skin-first artistry
           </span>
         </div>

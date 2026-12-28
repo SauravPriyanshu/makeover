@@ -9,6 +9,7 @@ import { Bookmark, ChevronDown, Phone, X } from 'lucide-react';
 import type { StudioSettings } from '@makeover/shared';
 import type { NavLinkItem, NavServiceItem } from '@/lib/data';
 import { cn } from '@/lib/cn';
+import { useLenisControl } from '@/components/motion/SmoothScrollProvider';
 
 export interface PhoneMenuProps {
   open: boolean;
@@ -39,6 +40,7 @@ export function PhoneMenu({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const servicesListId = useId();
   const headingId = useId();
+  const { pause, resume } = useLenisControl();
 
   useEffect(() => {
     if (!open) return;
@@ -46,6 +48,7 @@ export function PhoneMenu({
     const prevOverflow = document.body.style.overflow;
     const prevFocus = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
+    pause();
 
     const rafId = window.requestAnimationFrame(() => {
       closeButtonRef.current?.focus();
@@ -80,9 +83,10 @@ export function PhoneMenu({
       window.cancelAnimationFrame(rafId);
       document.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = prevOverflow;
+      resume();
       prevFocus?.focus();
     };
-  }, [open, onClose]);
+  }, [open, onClose, pause, resume]);
 
   if (!mounted) return null;
 
@@ -95,13 +99,13 @@ export function PhoneMenu({
           aria-modal="true"
           aria-labelledby={headingId}
           initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          animate={{ opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
+          exit={{ opacity: 0, y: -10, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
+          data-lenis-prevent
           className="fixed inset-0 z-50 flex flex-col bg-ivory text-espresso lg:hidden"
         >
           {/* Header */}
-          <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-nude px-4 sm:px-6">
+          <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-sand px-4 sm:px-6">
             <Link
               id={headingId}
               href="/"
@@ -115,15 +119,19 @@ export function PhoneMenu({
               type="button"
               onClick={onClose}
               aria-label="Close menu"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] text-espresso transition-colors hover:bg-nude focus-visible:outline-2 focus-visible:outline-espresso"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] text-espresso transition-colors hover:bg-sand focus-visible:outline-2 focus-visible:outline-espresso"
             >
               <X className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
             </button>
           </div>
 
           {/* Navigation links */}
-          <nav aria-label="Mobile navigation" className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
-            <div className="border-b border-nude pb-4">
+          <nav
+            aria-label="Mobile navigation"
+            data-lenis-prevent
+            className="flex-1 overflow-y-auto px-4 py-6 sm:px-6"
+          >
+            <div className="border-b border-sand pb-4">
               <button
                 type="button"
                 aria-expanded={servicesOpen}
@@ -153,8 +161,8 @@ export function PhoneMenu({
                           onClick={onClose}
                           aria-current={active ? 'page' : undefined}
                           className={cn(
-                            'flex min-h-11 flex-col justify-center rounded-[var(--radius-control)] px-3 py-2 transition-colors hover:bg-nude',
-                            active && 'bg-nude text-rose-deep',
+                            'flex min-h-11 flex-col justify-center rounded-[var(--radius-control)] px-3 py-2 transition-colors hover:bg-sand',
+                            active && 'bg-sand text-bronze-deep',
                           )}
                         >
                           <span className="font-sans text-base font-medium">{item.label}</span>
@@ -167,7 +175,7 @@ export function PhoneMenu({
               )}
             </div>
 
-            <ul className="divide-y divide-nude py-2">
+            <ul className="divide-y divide-sand py-2">
               {navLinks.map((link) => {
                 const active = pathname === link.href;
                 return (
@@ -177,8 +185,8 @@ export function PhoneMenu({
                       onClick={onClose}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'flex min-h-14 items-center font-serif text-2xl transition-colors hover:text-rose-deep',
-                        active ? 'text-rose-deep' : 'text-espresso',
+                        'flex min-h-14 items-center font-serif text-2xl transition-colors hover:text-bronze-deep',
+                        active ? 'text-bronze-deep' : 'text-espresso',
                       )}
                     >
                       {link.label}
@@ -192,15 +200,15 @@ export function PhoneMenu({
                   onClick={onClose}
                   aria-current={pathname === '/saved' ? 'page' : undefined}
                   className={cn(
-                    'flex min-h-14 items-center justify-between font-serif text-2xl transition-colors hover:text-rose-deep',
-                    pathname === '/saved' ? 'text-rose-deep' : 'text-espresso',
+                    'flex min-h-14 items-center justify-between font-serif text-2xl transition-colors hover:text-bronze-deep',
+                    pathname === '/saved' ? 'text-bronze-deep' : 'text-espresso',
                   )}
                 >
                   <span className="inline-flex items-center gap-2.5">
                     <Bookmark className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
                     Saved looks
                   </span>
-                  <span className="rounded-full bg-nude px-3 py-1 font-sans text-sm font-medium tabular-nums text-espresso">
+                  <span className="rounded-full bg-sand px-3 py-1 font-sans text-sm font-medium tabular-nums text-espresso">
                     {savedCount}
                   </span>
                 </Link>
@@ -209,7 +217,7 @@ export function PhoneMenu({
           </nav>
 
           {/* Bottom actions */}
-          <div className="shrink-0 space-y-4 border-t border-nude bg-white px-4 py-5 sm:px-6">
+          <div className="shrink-0 space-y-4 border-t border-sand bg-white px-4 py-5 sm:px-6">
             <Link
               href="/contact"
               onClick={onClose}
@@ -222,7 +230,7 @@ export function PhoneMenu({
                 href={`tel:${settings.phone.replace(/\s+/g, '')}`}
                 className="inline-flex min-h-11 items-center gap-2 hover:text-espresso"
               >
-                <Phone className="h-4 w-4 text-dusty-rose" strokeWidth={1.5} aria-hidden="true" />
+                <Phone className="h-4 w-4 text-bronze" strokeWidth={1.5} aria-hidden="true" />
                 {settings.phone}
               </a>
               <a
@@ -238,7 +246,7 @@ export function PhoneMenu({
                   strokeWidth={1.5}
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="h-4 w-4 text-dusty-rose"
+                  className="h-4 w-4 text-bronze"
                   aria-hidden="true"
                 >
                   <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />

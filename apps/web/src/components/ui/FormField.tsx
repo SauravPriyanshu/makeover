@@ -51,7 +51,7 @@ function getControlClasses(hasError: boolean, hasSuccess: boolean, disabled?: bo
       : hasSuccess
         ? 'border-success bg-success-bg/45 focus-visible:outline-success'
         : 'border-field-border hover:border-espresso',
-    disabled && 'cursor-not-allowed bg-nude/55 text-espresso/55 border-field-border/45',
+    disabled && 'cursor-not-allowed bg-sand/55 text-espresso/55 border-field-border/45',
   );
 }
 
@@ -81,7 +81,7 @@ export function FormField(props: FormFieldProps) {
       >
         {props.label}
         {props.required && (
-          <span className="ml-1 text-rose-deep" aria-hidden="true">
+          <span className="ml-1 text-bronze-deep" aria-hidden="true">
             *
           </span>
         )}

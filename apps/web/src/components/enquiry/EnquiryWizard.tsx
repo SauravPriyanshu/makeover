@@ -292,26 +292,26 @@ export function EnquiryWizard({
         </div>
 
         {result.duplicate && (
-          <p className="rounded-[var(--radius-control)] border border-nude bg-ivory px-4 py-3 text-sm text-espresso-muted">
+          <p className="rounded-[var(--radius-control)] border border-sand bg-ivory px-4 py-3 text-sm text-espresso-muted">
             Your enquiry was already received earlier using the same request key — no duplicate was
             created.
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-3 border-t border-nude pt-5">
+        <div className="flex flex-wrap items-center gap-3 border-t border-sand pt-5">
           <a
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-espresso px-6 font-sans text-sm font-medium text-ivory transition-colors hover:bg-espresso-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso"
           >
-            <MessageCircle className="h-4 w-4 text-gold" strokeWidth={1.6} aria-hidden="true" />
+            <MessageCircle className="h-4 w-4 text-bronze" strokeWidth={1.6} aria-hidden="true" />
             <span>Continue on WhatsApp</span>
           </a>
 
           <Link
             href="/portfolio"
-            className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-espresso px-6 font-sans text-sm font-medium text-espresso transition-colors hover:bg-nude/50 focus-visible:outline-2 focus-visible:outline-espresso"
+            className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-espresso px-6 font-sans text-sm font-medium text-espresso transition-colors hover:bg-sand/50 focus-visible:outline-2 focus-visible:outline-espresso"
           >
             Browse portfolio
           </Link>
@@ -352,14 +352,14 @@ export function EnquiryWizard({
                   aria-hidden="true"
                   className={cn(
                     'block h-1.5 w-full rounded-full transition-colors duration-[var(--duration-hover)]',
-                    done || current ? 'bg-espresso' : 'bg-nude',
+                    done || current ? 'bg-espresso' : 'bg-sand',
                   )}
                 />
                 <span
                   aria-current={current ? 'step' : undefined}
                   className={cn(
                     'block text-xs font-medium',
-                    current ? 'text-espresso' : done ? 'text-rose-deep' : 'text-espresso-muted',
+                    current ? 'text-espresso' : done ? 'text-bronze-deep' : 'text-espresso-muted',
                   )}
                 >
                   {label}
@@ -372,7 +372,7 @@ export function EnquiryWizard({
 
       {/* Prefill banner */}
       {(selectedLooks.length > 0 || prefill.packageName || prefill.style || prefill.finish) && (
-        <div className="rounded-[var(--radius-control)] border border-nude bg-ivory px-4 py-3 text-sm text-espresso-muted">
+        <div className="rounded-[var(--radius-control)] border border-sand bg-ivory px-4 py-3 text-sm text-espresso-muted">
           <span className="font-semibold text-espresso">Prefilled from your selection:</span>{' '}
           {[
             prefill.packageName ? `${prefill.packageName} package` : null,
@@ -418,14 +418,14 @@ export function EnquiryWizard({
               rel="noopener noreferrer"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-espresso bg-white px-5 text-sm font-medium text-espresso hover:bg-ivory"
             >
-              <MessageCircle className="h-4 w-4 text-rose-deep" strokeWidth={1.5} aria-hidden="true" />
+              <MessageCircle className="h-4 w-4 text-bronze-deep" strokeWidth={1.5} aria-hidden="true" />
               <span>Message on WhatsApp</span>
             </a>
             <a
               href={`tel:${settings.phone.replace(/\s+/g, '')}`}
               className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-field-border bg-white px-5 text-sm font-medium text-espresso hover:border-espresso"
             >
-              <Phone className="h-4 w-4 text-rose-deep" strokeWidth={1.5} aria-hidden="true" />
+              <Phone className="h-4 w-4 text-bronze-deep" strokeWidth={1.5} aria-hidden="true" />
               <span>Call {settings.phone}</span>
             </a>
           </div>
@@ -577,7 +577,7 @@ export function EnquiryWizard({
                           className={cn(
                             'rounded-[var(--radius-control)] border p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-espresso',
                             active
-                              ? 'border-espresso bg-nude text-espresso'
+                              ? 'border-espresso bg-sand text-espresso'
                               : 'border-field-border/55 bg-white text-espresso hover:border-espresso',
                           )}
                         >
@@ -699,7 +699,7 @@ export function EnquiryWizard({
               />
             </div>
 
-            <div className="space-y-2 rounded-[var(--radius-control)] border border-nude bg-ivory/65 p-4">
+            <div className="space-y-2 rounded-[var(--radius-control)] border border-sand bg-ivory/65 p-4">
               <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
@@ -711,7 +711,7 @@ export function EnquiryWizard({
                   Read our{' '}
                   <Link
                     href="/privacy"
-                    className="font-medium text-rose-deep underline underline-offset-4 hover:text-espresso"
+                    className="font-medium text-bronze-deep underline underline-offset-4 hover:text-espresso"
                   >
                     privacy policy
                   </Link>
@@ -730,13 +730,13 @@ export function EnquiryWizard({
         {/* STEP 3: Summary */}
         {step === 3 && (
           <div className="space-y-6">
-            <div className="space-y-4 rounded-[var(--radius-card)] border border-nude bg-ivory/75 p-5 sm:p-6">
-              <div className="flex items-center justify-between border-b border-nude pb-3">
+            <div className="space-y-4 rounded-[var(--radius-card)] border border-sand bg-ivory/75 p-5 sm:p-6">
+              <div className="flex items-center justify-between border-b border-sand pb-3">
                 <h2 className="font-serif text-2xl text-espresso">Enquiry summary</h2>
                 <button
                   type="button"
                   onClick={() => setStep(0)}
-                  className="text-sm font-medium text-rose-deep underline underline-offset-4 hover:text-espresso"
+                  className="text-sm font-medium text-bronze-deep underline underline-offset-4 hover:text-espresso"
                 >
                   Edit details
                 </button>
@@ -786,7 +786,7 @@ export function EnquiryWizard({
         )}
 
         {/* Navigation footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-nude pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sand pt-6">
           <Button
             type="button"
             variant="ghost"
@@ -827,7 +827,7 @@ export function EnquiryWizard({
 function SummaryItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="space-y-0.5">
-      <dt className="text-xs font-medium tracking-[0.06em] uppercase text-rose-deep">{label}</dt>
+      <dt className="text-xs font-medium tracking-[0.06em] uppercase text-bronze-deep">{label}</dt>
       <dd className="text-espresso break-words">{value}</dd>
     </div>
   );

@@ -1,0 +1,10 @@
+export { HorizontalGallery } from './HorizontalGallery';
+export type { HorizontalGalleryProps } from './HorizontalGallery';
+export { ImageFrame } from './ImageFrame';
+export type { ImageFrameAspect, ImageFrameProps } from './ImageFrame';
+export { Parallax } from './Parallax';
+export type { ParallaxProps } from './Parallax';
+export { Reveal } from './Reveal';
+export type { RevealProps } from './Reveal';
+export { SmoothScrollProvider, useLenisControl } from './SmoothScrollProvider';
+export type { SmoothScrollProviderProps } from './SmoothScrollProvider';

@@ -17,63 +17,49 @@ const COLOUR_TOKENS = [
   {
     name: 'Ivory',
     token: '--color-ivory',
-    hex: '#F8F1EA',
-    swatchClass: 'bg-ivory border border-nude',
+    hex: '#FAF8F5',
+    swatchClass: 'bg-ivory border border-sand',
     use: 'Page background',
   },
   {
     name: 'White',
     token: '--color-white',
     hex: '#FFFFFF',
-    swatchClass: 'bg-white border border-nude',
+    swatchClass: 'bg-white border border-sand',
     use: 'Cards, navbar',
   },
   {
-    name: 'Nude',
-    token: '--color-nude',
-    hex: '#E9DDD3',
-    swatchClass: 'bg-nude border border-field-border/20',
-    use: 'Section fills, dividers',
-  },
-  {
-    name: 'Champagne',
-    token: '--color-champagne',
-    hex: '#DDBBB3',
-    swatchClass: 'bg-champagne border border-field-border/20',
-    use: 'Soft fills, empty image frames',
-  },
-  {
-    name: 'Dusty rose',
-    token: '--color-dusty-rose',
-    hex: '#A66E68',
-    swatchClass: 'bg-dusty-rose',
-    use: 'Icons, decoration, text 24px+ only (3.7:1 on ivory)',
-  },
-  {
-    name: 'Rose deep',
-    token: '--color-rose-deep',
-    hex: '#85524C',
-    swatchClass: 'bg-rose-deep',
-    use: 'Small rose text, secondary buttons with white text',
+    name: 'Sand',
+    token: '--color-sand',
+    hex: '#F2EDE6',
+    swatchClass: 'bg-sand border border-field-border/20',
+    use: 'Secondary surface, section fills, dividers, empty image frames',
   },
   {
     name: 'Espresso',
     token: '--color-espresso',
-    hex: '#49372F',
+    hex: '#1E1B18',
     swatchClass: 'bg-espresso',
     use: 'Text, primary buttons, footer',
   },
   {
-    name: 'Gold',
-    token: '--color-gold',
-    hex: '#C6A477',
-    swatchClass: 'bg-gold',
-    use: 'Thin lines & icons; text only on espresso (2.1:1 on ivory)',
+    name: 'Bronze',
+    token: '--color-bronze',
+    hex: '#9E8264',
+    swatchClass: 'bg-bronze',
+    use: 'Hairlines, icons, text 24px+ only (text on espresso safe)',
+  },
+  {
+    name: 'Bronze deep',
+    token: '--color-bronze-deep',
+    hex: '#7A6249',
+    swatchClass: 'bg-bronze-deep',
+    use: 'Small text and labels on ivory or sand',
   },
   {
     name: 'Field border',
     token: '--color-field-border',
-    hex: '#8C7568',
+    hex: '#8A7B6B',
     swatchClass: 'bg-field-border',
     use: 'Input borders',
   },
@@ -103,8 +89,8 @@ export default async function StyleguidePage() {
     <div className="section-studio">
       <div className="container-studio space-y-16 md:space-y-24">
         {/* Intro */}
-        <header className="space-y-4 border-b border-nude pb-10">
-          <p className="text-sm font-medium tracking-[0.08em] uppercase text-rose-deep">
+        <header className="space-y-4 border-b border-sand pb-10">
+          <p className="text-sm font-medium tracking-[0.08em] uppercase text-bronze-deep">
             Internal QA · noindex
           </p>
           <h1>Studio styleguide</h1>
@@ -138,7 +124,7 @@ export default async function StyleguidePage() {
                     </span>
                     <code className="font-mono text-xs text-espresso-muted">{item.hex}</code>
                   </div>
-                  <p className="text-xs text-rose-deep">{item.token}</p>
+                  <p className="text-xs text-bronze-deep">{item.token}</p>
                   <p className="text-xs leading-relaxed text-espresso-muted">{item.use}</p>
                 </div>
               </Card>
@@ -151,36 +137,36 @@ export default async function StyleguidePage() {
           <div className="space-y-2">
             <h2 id="sg-type">Typography &amp; rupee check</h2>
             <p className="text-base text-espresso-muted">
-              Cormorant Garamond is reserved for headings 24px and larger. Manrope handles body,
-              buttons, forms, and navigation. Both load with latin and latin-ext subsets.
+              Cormorant Garamond is reserved for headings 24px and larger. Plus Jakarta Sans handles
+              body, buttons, forms, and navigation. Both load with latin and latin-ext subsets.
             </p>
           </div>
 
           <Card tone="white" padding="lg" className="space-y-6">
-            <div className="space-y-1 border-b border-nude pb-5">
+            <div className="space-y-1 border-b border-sand pb-5">
               <p className="text-xs font-medium tracking-[0.06em] uppercase text-espresso-muted">
-                H1 · Cormorant Garamond · clamp(2.75rem, 6vw, 5rem)
+                H1 · Cormorant Garamond · clamp(2.75rem, 1.5rem + 5.5vw, 6.5rem)
               </p>
               <h1 className="m-0">Beauty that feels like you.</h1>
             </div>
 
-            <div className="space-y-1 border-b border-nude pb-5">
+            <div className="space-y-1 border-b border-sand pb-5">
               <p className="text-xs font-medium tracking-[0.06em] uppercase text-espresso-muted">
-                H2 · Cormorant Garamond · clamp(2rem, 4vw, 3.25rem)
+                H2 · Cormorant Garamond · clamp(2rem, 1.2rem + 3vw, 4rem)
               </p>
               <h2>Calm artistry for your day · ₹ 45,000</h2>
             </div>
 
-            <div className="space-y-1 border-b border-nude pb-5">
+            <div className="space-y-1 border-b border-sand pb-5">
               <p className="text-xs font-medium tracking-[0.06em] uppercase text-espresso-muted">
                 H3 · Cormorant Garamond · 1.5rem (24px floor)
               </p>
               <h3>Signature bridal look · ₹ 25,000</h3>
             </div>
 
-            <div className="space-y-1 border-b border-nude pb-5">
+            <div className="space-y-1 border-b border-sand pb-5">
               <p className="text-xs font-medium tracking-[0.06em] uppercase text-espresso-muted">
-                Body · Manrope · 1rem–1.125rem (max 68ch line width)
+                Body · Plus Jakarta Sans · clamp(1rem, 0.95rem + 0.25vw, 1.125rem)
               </p>
               <p className="text-lg text-espresso">
                 From soft morning haldi skin to luminous reception looks, every appointment starts
@@ -190,7 +176,7 @@ export default async function StyleguidePage() {
 
             <div className="space-y-1">
               <p className="text-xs font-medium tracking-[0.06em] uppercase text-espresso-muted">
-                Small · Manrope · 0.875rem
+                Small · Plus Jakarta Sans · 0.875rem
               </p>
               <p className="text-sm text-espresso-muted">
                 Dummy values only. Real prices and client stories are published only after consent

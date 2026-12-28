@@ -28,7 +28,7 @@ export function EmptyState({
       {icon && (
         <span
           aria-hidden="true"
-          className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-full border border-nude bg-ivory text-dusty-rose"
+          className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-full border border-sand bg-ivory text-bronze"
         >
           {icon}
         </span>

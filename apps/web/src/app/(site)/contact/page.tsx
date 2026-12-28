@@ -69,7 +69,7 @@ export default async function ContactPage({
     <section className="section-studio">
       <div className="container-studio space-y-14">
         <header className="max-w-2xl space-y-3">
-          <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">
+          <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
             Contact &amp; enquiries
           </p>
           <h1>Check availability for your date</h1>
@@ -99,29 +99,29 @@ export default async function ContactPage({
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 font-medium hover:text-rose-deep"
+                    className="flex items-center gap-3 font-medium hover:text-bronze-deep"
                   >
-                    <MessageCircle className="h-4 w-4 shrink-0 text-dusty-rose" strokeWidth={1.5} aria-hidden="true" />
+                    <MessageCircle className="h-4 w-4 shrink-0 text-bronze" strokeWidth={1.5} aria-hidden="true" />
                     <span>WhatsApp studio</span>
                   </a>
                 </li>
                 <li>
                   <a
                     href={`tel:${settings.phone.replace(/\s+/g, '')}`}
-                    className="flex items-center gap-3 font-medium hover:text-rose-deep"
+                    className="flex items-center gap-3 font-medium hover:text-bronze-deep"
                   >
-                    <Phone className="h-4 w-4 shrink-0 text-dusty-rose" strokeWidth={1.5} aria-hidden="true" />
+                    <Phone className="h-4 w-4 shrink-0 text-bronze" strokeWidth={1.5} aria-hidden="true" />
                     <span>{settings.phone}</span>
                   </a>
                 </li>
                 <li className="flex items-start gap-3 text-espresso-muted">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-dusty-rose" strokeWidth={1.5} aria-hidden="true" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-bronze" strokeWidth={1.5} aria-hidden="true" />
                   <span>
                     {settings.city} — {settings.areas.join(', ')}
                   </span>
                 </li>
                 <li className="flex items-start gap-3 text-espresso-muted">
-                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-dusty-rose" strokeWidth={1.5} aria-hidden="true" />
+                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-bronze" strokeWidth={1.5} aria-hidden="true" />
                   <span>{settings.hours}</span>
                 </li>
               </ul>

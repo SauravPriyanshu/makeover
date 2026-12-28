@@ -76,7 +76,7 @@ export function AdminLoginForm({ nextParam }: AdminLoginFormProps) {
     <div className="container-studio flex min-h-screen items-center justify-center py-12">
       <Card tone="white" padding="lg" elevated className="w-full max-w-md space-y-6">
         <div className="space-y-2">
-          <p className="text-xs font-semibold tracking-[0.12em] uppercase text-rose-deep">
+          <p className="text-xs font-semibold tracking-[0.12em] uppercase text-bronze-deep">
             Studio admin
           </p>
           <h1 className="font-serif text-[2.25rem] leading-tight text-espresso">Sign in</h1>
@@ -107,7 +107,7 @@ export function AdminLoginForm({ nextParam }: AdminLoginFormProps) {
 
           <div className="space-y-2">
             <label htmlFor="admin-login-password" className="block font-sans text-sm font-medium text-espresso">
-              Password <span className="ml-0.5 text-rose-deep" aria-hidden="true">*</span>
+              Password <span className="ml-0.5 text-bronze-deep" aria-hidden="true">*</span>
             </label>
             <div className="relative">
               <input
@@ -125,7 +125,7 @@ export function AdminLoginForm({ nextParam }: AdminLoginFormProps) {
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 aria-pressed={showPassword}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] text-espresso-muted transition-colors hover:bg-nude hover:text-espresso focus-visible:outline-2 focus-visible:outline-espresso absolute top-1/2 right-0.5 -translate-y-1/2"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] text-espresso-muted transition-colors hover:bg-sand hover:text-espresso focus-visible:outline-2 focus-visible:outline-espresso absolute top-1/2 right-0.5 -translate-y-1/2"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />

@@ -20,11 +20,11 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary:
     'bg-espresso text-ivory hover:bg-espresso-hover active:scale-[0.98] disabled:bg-espresso/45 disabled:text-ivory/90',
   secondary:
-    'bg-rose-deep text-white hover:bg-rose-deep-hover active:scale-[0.98] disabled:bg-rose-deep/45 disabled:text-white/90',
+    'bg-bronze-deep text-white hover:bg-bronze-deep-hover active:scale-[0.98] disabled:bg-bronze-deep/45 disabled:text-white/90',
   outline:
     'border border-espresso bg-transparent text-espresso hover:bg-espresso hover:text-ivory active:scale-[0.98] disabled:border-field-border/45 disabled:text-espresso/45 disabled:hover:bg-transparent',
   ghost:
-    'bg-transparent text-espresso hover:bg-nude/80 active:scale-[0.98] disabled:text-espresso/45 disabled:hover:bg-transparent',
+    'bg-transparent text-espresso hover:bg-sand/80 active:scale-[0.98] disabled:text-espresso/45 disabled:hover:bg-transparent',
   destructive:
     'bg-error text-white hover:brightness-90 active:scale-[0.98] disabled:bg-error/45 disabled:text-white/90',
 };

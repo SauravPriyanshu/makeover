@@ -196,7 +196,7 @@ export function AdminDashboard() {
   return (
     <div className="pb-16">
       {/* Compact phone-friendly top header */}
-      <header className="sticky top-0 z-30 border-b border-nude bg-ivory/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-sand bg-ivory/95 backdrop-blur-md">
         <div className="container-studio flex flex-wrap items-center justify-between gap-3 py-3">
           <div className="min-w-0">
             <p className="font-serif text-2xl leading-none text-espresso">Studio Admin</p>
@@ -216,7 +216,7 @@ export function AdminDashboard() {
               type="button"
               aria-label="Sign out"
               onClick={handleLogout}
-              className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-3 text-xs font-medium text-espresso hover:bg-nude"
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-3 text-xs font-medium text-espresso hover:bg-sand"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               <span className="hidden sm:inline">Sign out</span>
@@ -250,7 +250,7 @@ export function AdminDashboard() {
                   <span
                     className={cn(
                       'rounded-full px-2 py-0.5 text-xs tabular-nums',
-                      active ? 'bg-gold text-espresso' : 'bg-rose-deep text-white',
+                      active ? 'bg-bronze text-espresso' : 'bg-bronze-deep text-white',
                     )}
                   >
                     {newEnquiryCount}
@@ -337,7 +337,7 @@ export function AdminDashboard() {
                 type="button"
                 onClick={() => setReauthShowPwd((prev) => !prev)}
                 aria-label={reauthShowPwd ? 'Hide password' : 'Show password'}
-                className="absolute top-1/2 right-0.5 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-control)] text-espresso-muted hover:bg-nude hover:text-espresso"
+                className="absolute top-1/2 right-0.5 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-control)] text-espresso-muted hover:bg-sand hover:text-espresso"
               >
                 {reauthShowPwd ? (
                   <EyeOff className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -496,7 +496,7 @@ function EnquiriesTab({
                           'inline-flex min-h-10 items-center rounded-full border px-3.5 text-xs font-medium capitalize transition-colors',
                           enq.status === s
                             ? s === 'new'
-                              ? 'border-rose-deep bg-rose-deep text-white'
+                              ? 'border-bronze-deep bg-bronze-deep text-white'
                               : s === 'contacted'
                                 ? 'border-espresso bg-espresso text-ivory'
                                 : 'border-success bg-success text-white'
@@ -515,12 +515,12 @@ function EnquiriesTab({
                   </p>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-nude pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sand pt-3">
                   <div className="flex flex-wrap gap-2">
                     {phone && (
                       <a
                         href={`tel:${phone.replace(/\s+/g, '')}`}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-control)] border border-espresso px-3.5 text-xs font-medium text-espresso hover:bg-nude/50"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-control)] border border-espresso px-3.5 text-xs font-medium text-espresso hover:bg-sand/50"
                       >
                         <Phone className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                         <span>{phone}</span>
@@ -532,7 +532,7 @@ function EnquiriesTab({
                       rel="noopener noreferrer"
                       className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-control)] bg-espresso px-3.5 text-xs font-medium text-ivory hover:bg-espresso-hover"
                     >
-                      <MessageCircle className="h-3.5 w-3.5 text-gold" strokeWidth={1.5} aria-hidden="true" />
+                      <MessageCircle className="h-3.5 w-3.5 text-bronze" strokeWidth={1.5} aria-hidden="true" />
                       <span>Reply on WhatsApp</span>
                     </a>
                   </div>
@@ -830,7 +830,7 @@ function PhotosTab({
             />
 
             {/* Mandatory consent checkbox */}
-            <div className="space-y-3 rounded-[var(--radius-control)] border border-nude bg-ivory/75 p-4 md:col-span-2">
+            <div className="space-y-3 rounded-[var(--radius-control)] border border-sand bg-ivory/75 p-4 md:col-span-2">
               <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
@@ -898,18 +898,18 @@ function PhotosTab({
                 <span
                   className={cn(
                     'rounded-full px-2.5 py-0.5 text-xs font-medium',
-                    look.published ? 'bg-success-bg text-success' : 'bg-nude text-espresso',
+                    look.published ? 'bg-success-bg text-success' : 'bg-sand text-espresso',
                   )}
                 >
                   {look.published ? 'Live' : 'Draft'}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between gap-2 border-t border-nude pt-3">
+              <div className="flex items-center justify-between gap-2 border-t border-sand pt-3">
                 <button
                   type="button"
                   onClick={() => void togglePublish(look)}
-                  className="inline-flex h-10 items-center rounded-[var(--radius-control)] border border-espresso px-3.5 text-xs font-medium text-espresso hover:bg-nude/50"
+                  className="inline-flex h-10 items-center rounded-[var(--radius-control)] border border-espresso px-3.5 text-xs font-medium text-espresso hover:bg-sand/50"
                 >
                   {look.published ? 'Hide' : 'Publish'}
                 </button>
@@ -1036,7 +1036,7 @@ function PricesTab({
 
       <div className="space-y-4">
         <h2 className="font-serif text-[2rem] text-espresso">Services</h2>
-        <div className="divide-y divide-nude rounded-[var(--radius-card)] border border-nude bg-white">
+        <div className="divide-y divide-sand rounded-[var(--radius-card)] border border-sand bg-white">
           {services.map((srv) => (
             <div key={srv._id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="min-w-0">
@@ -1050,7 +1050,7 @@ function PricesTab({
                   'inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-xs font-medium',
                   srv.published
                     ? 'border-success bg-success-bg text-success'
-                    : 'border-field-border/45 bg-nude text-espresso',
+                    : 'border-field-border/45 bg-sand text-espresso',
                 )}
               >
                 {srv.published && <Check className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />}
@@ -1174,7 +1174,7 @@ function ClassesTab({
               </div>
             </div>
 
-            <div className="space-y-3 border-t border-nude pt-4">
+            <div className="space-y-3 border-t border-sand pt-4">
               <p className="text-xs font-semibold tracking-[0.08em] uppercase text-espresso">
                 Upcoming batches
               </p>
@@ -1354,7 +1354,7 @@ function ReviewsTab({
         {testimonials.map((t) => (
           <Card key={t._id} tone="white" padding="md" className="space-y-3">
             <p className="text-sm text-espresso-muted">“{t.quote}”</p>
-            <div className="flex items-center justify-between gap-2 border-t border-nude pt-3 text-sm">
+            <div className="flex items-center justify-between gap-2 border-t border-sand pt-3 text-sm">
               <div>
                 <p className="font-semibold text-espresso">{t.name}</p>
                 <p className="text-xs text-espresso-muted">
@@ -1557,7 +1557,7 @@ function ChangePasswordCard() {
   return (
     <Card tone="white" padding="lg" className="space-y-5">
       <div className="flex items-start gap-3">
-        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ivory text-rose-deep">
+        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ivory text-bronze-deep">
           <KeyRound className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
         </span>
         <div className="space-y-1">
@@ -1596,7 +1596,7 @@ function ChangePasswordCard() {
               type="button"
               onClick={() => setShowCurrent((p) => !p)}
               aria-label={showCurrent ? 'Hide current password' : 'Show current password'}
-              className="absolute top-1/2 right-0.5 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-control)] text-espresso-muted hover:bg-nude"
+              className="absolute top-1/2 right-0.5 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-control)] text-espresso-muted hover:bg-sand"
             >
               {showCurrent ? <EyeOff className="h-4 w-4" strokeWidth={1.5} /> : <Eye className="h-4 w-4" strokeWidth={1.5} />}
             </button>
@@ -1622,7 +1622,7 @@ function ChangePasswordCard() {
               type="button"
               onClick={() => setShowNew((p) => !p)}
               aria-label={showNew ? 'Hide new password' : 'Show new password'}
-              className="absolute top-1/2 right-0.5 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-control)] text-espresso-muted hover:bg-nude"
+              className="absolute top-1/2 right-0.5 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-control)] text-espresso-muted hover:bg-sand"
             >
               {showNew ? <EyeOff className="h-4 w-4" strokeWidth={1.5} /> : <Eye className="h-4 w-4" strokeWidth={1.5} />}
             </button>

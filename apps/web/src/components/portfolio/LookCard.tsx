@@ -75,7 +75,7 @@ export function LookCard({ look, onOpen, priority = false }: LookCardProps) {
 
           <div className="space-y-1 px-4 py-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium tracking-[0.06em] uppercase text-rose-deep">
+              <p className="text-xs font-medium tracking-[0.06em] uppercase text-bronze-deep">
                 {look.occasions[0]}
               </p>
               <span className="text-xs text-espresso-muted">{look.finish}</span>

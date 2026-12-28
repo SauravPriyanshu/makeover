@@ -17,7 +17,7 @@ export function Skeleton({ variant = 'line', className, ...rest }: SkeletonProps
   return (
     <div
       aria-hidden="true"
-      className={cn('animate-studio-pulse bg-nude', variantClasses[variant], className)}
+      className={cn('animate-studio-pulse bg-sand', variantClasses[variant], className)}
       {...rest}
     />
   );

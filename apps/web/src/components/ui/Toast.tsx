@@ -112,7 +112,7 @@ export function ToastView({
           ? 'border-error/45 bg-error-bg text-espresso'
           : toast.tone === 'success'
             ? 'border-success/45 bg-success-bg text-espresso'
-            : 'border-nude bg-white text-espresso',
+            : 'border-sand bg-white text-espresso',
       )}
     >
       <Icon
@@ -122,7 +122,7 @@ export function ToastView({
             ? 'text-error'
             : toast.tone === 'success'
               ? 'text-success'
-              : 'text-rose-deep',
+              : 'text-bronze-deep',
         )}
         strokeWidth={1.75}
         aria-hidden="true"
@@ -136,7 +136,7 @@ export function ToastView({
           type="button"
           onClick={() => onDismiss(toast.id)}
           aria-label="Dismiss notification"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-espresso-muted transition-colors hover:bg-nude hover:text-espresso focus-visible:outline-2 focus-visible:outline-espresso"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-espresso-muted transition-colors hover:bg-sand hover:text-espresso focus-visible:outline-2 focus-visible:outline-espresso"
         >
           <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
         </button>

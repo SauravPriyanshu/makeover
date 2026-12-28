@@ -17,14 +17,14 @@ export default async function BridalPage() {
   return (
     <div>
       {/* Ceremonial warm hero */}
-      <section className="section-studio bg-nude/55">
+      <section className="section-studio bg-sand/55">
         <div className="container-studio grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="space-y-6 lg:col-span-7">
-            <p className="text-sm font-medium tracking-[0.12em] uppercase text-rose-deep">
+            <p className="text-sm font-medium tracking-[0.12em] uppercase text-bronze-deep">
               Bridal artistry
             </p>
             <h1>Calm, enduring beauty for every wedding moment</h1>
-            <div className="h-px w-16 bg-gold" aria-hidden="true" />
+            <div className="h-px w-16 bg-bronze" aria-hidden="true" />
             <p className="max-w-[52ch] text-base text-espresso-muted sm:text-lg">
               From dawn muhurtham silks to late-night receptions, each look is crafted around your
               features, climate, and comfort — luminous up close and effortless in photographs.
@@ -77,7 +77,7 @@ export default async function BridalPage() {
       <section aria-labelledby="bridal-terms-heading" className="section-studio bg-white">
         <div className="container-studio grid gap-10 lg:grid-cols-12">
           <div className="space-y-3 lg:col-span-4">
-            <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">
+            <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
               What to expect
             </p>
             <h2 id="bridal-terms-heading">Trial, travel &amp; booking terms</h2>

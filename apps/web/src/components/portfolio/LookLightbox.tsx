@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { LookDetailResponse } from '@makeover/shared';
 import { LookDetailView } from './LookDetailView';
+import { useLenisControl } from '@/components/motion/SmoothScrollProvider';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -26,6 +27,7 @@ export function LookLightbox({ detail }: LookLightboxProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const originSlugRef = useRef<string>(detail.look.slug);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const { pause, resume } = useLenisControl();
 
   const handleClose = useCallback(() => {
     let originSlug = originSlugRef.current;
@@ -54,18 +56,20 @@ export function LookLightbox({ detail }: LookLightboxProps) {
     [router],
   );
 
-  // Body scroll lock + initial focus
+  // Body scroll lock + Lenis pause + initial focus
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    pause();
     const rafId = window.requestAnimationFrame(() => {
       closeButtonRef.current?.focus();
     });
     return () => {
       window.cancelAnimationFrame(rafId);
       document.body.style.overflow = prevOverflow;
+      resume();
     };
-  }, []);
+  }, [pause, resume]);
 
   // Keyboard navigation & focus trap
   useEffect(() => {
@@ -172,17 +176,17 @@ export function LookLightbox({ detail }: LookLightboxProps) {
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative z-10 flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-[var(--radius-card)] border border-nude bg-white shadow-[var(--shadow-popover)]"
+        className="relative z-10 flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-[var(--radius-card)] border border-sand bg-white shadow-[var(--shadow-popover)]"
       >
         {/* Top bar */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-nude bg-ivory/80 px-4 py-3 sm:px-6">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-sand bg-ivory/80 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => navigateToSlug(detail.prevSlug)}
               disabled={!detail.prevSlug}
               aria-label="Previous look"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-field-border/60 bg-white text-espresso transition-colors hover:border-espresso hover:bg-nude/50 focus-visible:outline-2 focus-visible:outline-espresso disabled:opacity-40"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-field-border/60 bg-white text-espresso transition-colors hover:border-espresso hover:bg-sand/50 focus-visible:outline-2 focus-visible:outline-espresso disabled:opacity-40"
             >
               <ChevronLeft className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </button>
@@ -191,7 +195,7 @@ export function LookLightbox({ detail }: LookLightboxProps) {
               onClick={() => navigateToSlug(detail.nextSlug)}
               disabled={!detail.nextSlug}
               aria-label="Next look"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-field-border/60 bg-white text-espresso transition-colors hover:border-espresso hover:bg-nude/50 focus-visible:outline-2 focus-visible:outline-espresso disabled:opacity-40"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-field-border/60 bg-white text-espresso transition-colors hover:border-espresso hover:bg-sand/50 focus-visible:outline-2 focus-visible:outline-espresso disabled:opacity-40"
             >
               <ChevronRight className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </button>
@@ -205,14 +209,14 @@ export function LookLightbox({ detail }: LookLightboxProps) {
             type="button"
             onClick={handleClose}
             aria-label="Close look lightbox"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-espresso transition-colors hover:bg-nude focus-visible:outline-2 focus-visible:outline-espresso"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-espresso transition-colors hover:bg-sand focus-visible:outline-2 focus-visible:outline-espresso"
           >
             <X className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
           </button>
         </div>
 
         {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
+        <div data-lenis-prevent className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
           <LookDetailView
             look={detail.look}
             related={detail.related}

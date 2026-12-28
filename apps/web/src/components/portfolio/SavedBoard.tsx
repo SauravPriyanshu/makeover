@@ -92,7 +92,7 @@ export function SavedBoard({ allLooks }: SavedBoardProps) {
   return (
     <div className="space-y-8">
       {/* Action toolbar */}
-      <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-nude bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-sand bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-espresso-muted">
           <span className="font-semibold text-espresso tabular-nums">{savedLooks.length}</span>{' '}
           {savedLooks.length === 1 ? 'look' : 'looks'} saved on this device
@@ -145,24 +145,24 @@ export function SavedBoard({ allLooks }: SavedBoardProps) {
             <div className="flex flex-1 flex-col justify-between gap-4 p-5">
               <div className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium tracking-[0.06em] uppercase text-rose-deep">
+                  <p className="text-xs font-medium tracking-[0.06em] uppercase text-bronze-deep">
                     {look.occasions[0]}
                   </p>
                   <span className="text-xs text-espresso-muted">{look.finish}</span>
                 </div>
                 <Link
                   href={`/portfolio/${look.slug}`}
-                  className="font-serif text-2xl leading-snug text-espresso hover:text-rose-deep"
+                  className="font-serif text-2xl leading-snug text-espresso hover:text-bronze-deep"
                 >
                   {look.title}
                 </Link>
                 <p className="text-sm text-espresso-muted">{look.hair}</p>
               </div>
 
-              <div className="flex items-center justify-between gap-2 border-t border-nude pt-3">
+              <div className="flex items-center justify-between gap-2 border-t border-sand pt-3">
                 <Link
                   href={`/contact?looks=${encodeURIComponent(look.id)}`}
-                  className="inline-flex min-h-10 items-center text-sm font-medium text-espresso underline decoration-field-border underline-offset-4 hover:text-rose-deep hover:decoration-rose-deep"
+                  className="inline-flex min-h-10 items-center text-sm font-medium text-espresso underline decoration-field-border underline-offset-4 hover:text-bronze-deep hover:decoration-bronze-deep"
                 >
                   Enquire
                 </Link>

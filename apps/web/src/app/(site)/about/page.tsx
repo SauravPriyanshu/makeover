@@ -33,11 +33,11 @@ export default async function AboutPage() {
           </div>
 
           <div className="space-y-6 lg:col-span-7">
-            <p className="text-sm font-medium tracking-[0.12em] uppercase text-rose-deep">
+            <p className="text-sm font-medium tracking-[0.12em] uppercase text-bronze-deep">
               About the studio
             </p>
             <h1>Unhurried, skin-first artistry rooted in listening</h1>
-            <div className="h-px w-16 bg-gold" aria-hidden="true" />
+            <div className="h-px w-16 bg-bronze" aria-hidden="true" />
             <div className="space-y-4 text-base leading-relaxed text-espresso-muted sm:text-lg">
               {data.story.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
@@ -53,7 +53,7 @@ export default async function AboutPage() {
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-espresso px-6 text-sm font-medium text-espresso transition-colors hover:bg-nude/50"
+                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-espresso px-6 text-sm font-medium text-espresso transition-colors hover:bg-sand/50"
               >
                 Book your date
               </Link>
@@ -67,16 +67,16 @@ export default async function AboutPage() {
         <div className="container-studio grid gap-12 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-6">
             <div className="space-y-2">
-              <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">
+              <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
                 Training
               </p>
               <h2>Crafted through discipline &amp; daylight</h2>
             </div>
 
-            <ol className="divide-y divide-nude border-y border-nude">
+            <ol className="divide-y divide-sand border-y border-sand">
               {data.training.map((step) => (
                 <li key={step.title} className="space-y-1 py-5">
-                  <p className="text-xs font-semibold tracking-[0.08em] uppercase text-rose-deep">
+                  <p className="text-xs font-semibold tracking-[0.08em] uppercase text-bronze-deep">
                     {step.period}
                   </p>
                   <p className="font-serif text-2xl text-espresso">{step.title}</p>
@@ -88,7 +88,7 @@ export default async function AboutPage() {
 
           <div className="space-y-6 lg:col-span-6">
             <div className="space-y-2">
-              <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">
+              <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
                 Style philosophy
               </p>
               <h2>Three quiet principles</h2>
@@ -97,7 +97,7 @@ export default async function AboutPage() {
             <div className="space-y-4">
               {data.principles.map((p, idx) => (
                 <Card key={p.title} tone="ivory" padding="md" className="space-y-1.5">
-                  <p className="text-xs font-medium tracking-[0.08em] uppercase text-rose-deep tabular-nums">
+                  <p className="text-xs font-medium tracking-[0.08em] uppercase text-bronze-deep tabular-nums">
                     0{idx + 1}
                   </p>
                   <h3 className="font-serif text-2xl text-espresso">{p.title}</h3>
@@ -113,7 +113,7 @@ export default async function AboutPage() {
       <section aria-labelledby="behind-chair-heading" className="section-studio bg-ivory">
         <div className="container-studio space-y-10">
           <div className="max-w-2xl space-y-2">
-            <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">
+            <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
               Behind the chair
             </p>
             <h2 id="behind-chair-heading">How every morning feels</h2>
@@ -138,10 +138,10 @@ export default async function AboutPage() {
       </section>
 
       {/* Placeholder testimonials */}
-      <section aria-labelledby="about-testimonials-heading" className="section-studio bg-nude/50">
+      <section aria-labelledby="about-testimonials-heading" className="section-studio bg-sand/50">
         <div className="container-studio space-y-8">
           <div className="space-y-2">
-            <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">
+            <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
               Client words (placeholder preview)
             </p>
             <h2 id="about-testimonials-heading">Calm notes from the chair</h2>
@@ -157,7 +157,7 @@ export default async function AboutPage() {
                 <blockquote className="font-serif text-2xl leading-snug text-espresso">
                   “{t.quote}”
                 </blockquote>
-                <div className="border-t border-nude pt-3 text-sm">
+                <div className="border-t border-sand pt-3 text-sm">
                   <p className="font-semibold text-espresso">{t.name}</p>
                   <p className="text-espresso-muted">{t.occasion}</p>
                 </div>

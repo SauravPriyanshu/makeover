@@ -14,7 +14,7 @@ export default async function PrivacyPage() {
     <section className="section-studio">
       <div className="container-studio max-w-3xl space-y-8">
         <header className="space-y-3">
-          <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">Privacy</p>
+          <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">Privacy</p>
           <h1>Privacy policy</h1>
           <p className="text-base text-espresso-muted">
             How {settings.brand} collects, uses, and deletes your enquiry information.

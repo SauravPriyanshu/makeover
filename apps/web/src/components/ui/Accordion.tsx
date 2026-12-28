@@ -38,7 +38,7 @@ export function Accordion({
   }
 
   return (
-    <div className={cn('divide-y divide-nude border-y border-nude', className)}>
+    <div className={cn('divide-y divide-sand border-y border-sand', className)}>
       {items.map((item) => {
         const isOpen = openIds.includes(item.id);
         const buttonId = `${baseId}-trigger-${item.id}`;
@@ -52,7 +52,7 @@ export function Accordion({
               aria-expanded={isOpen}
               aria-controls={panelId}
               onClick={() => toggleItem(item.id)}
-              className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left font-sans text-base font-medium text-espresso transition-colors duration-[var(--duration-hover)] ease-[var(--ease-studio)] hover:text-rose-deep focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-espresso"
+              className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left font-sans text-base font-medium text-espresso transition-colors duration-[var(--duration-hover)] ease-[var(--ease-studio)] hover:text-bronze-deep focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-espresso"
             >
               <span>{item.title}</span>
               <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-field-border/45 text-espresso">

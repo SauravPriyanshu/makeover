@@ -46,12 +46,12 @@ export function BeforeAfterSlider({
     <div className={cn('space-y-3', className)}>
       <div
         className={cn(
-          'relative w-full overflow-hidden rounded-[var(--radius-card)] border border-nude select-none',
+          'relative w-full overflow-hidden rounded-[var(--radius-card)] border border-sand select-none',
           aspectClasses[aspect],
         )}
       >
         {/* Base layer: AFTER */}
-        <div className="absolute inset-0 bg-champagne">
+        <div className="absolute inset-0 bg-sand">
           {afterImage ? (
             <Image
               src={afterImage}
@@ -78,7 +78,7 @@ export function BeforeAfterSlider({
 
         {/* Clipped overlay layer: BEFORE */}
         <div
-          className="absolute inset-0 bg-nude"
+          className="absolute inset-0 bg-sand"
           style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
         >
           {beforeImage ? (
@@ -125,7 +125,7 @@ export function BeforeAfterSlider({
           className="pointer-events-none absolute inset-y-0 w-px bg-ivory shadow-[var(--shadow-soft)]"
           style={{ left: `${position}%` }}
         >
-          <span className="absolute top-1/2 left-1/2 inline-flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-nude bg-white text-espresso shadow-[var(--shadow-popover)]">
+          <span className="absolute top-1/2 left-1/2 inline-flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-sand bg-white text-espresso shadow-[var(--shadow-popover)]">
             <MoveHorizontal className="h-4 w-4" strokeWidth={1.6} />
           </span>
         </div>

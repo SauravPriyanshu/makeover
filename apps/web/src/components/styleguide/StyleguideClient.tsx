@@ -104,7 +104,7 @@ export function StyleguideClient({
             </div>
           </div>
 
-          <div className="space-y-3 border-t border-nude pt-6">
+          <div className="space-y-3 border-t border-sand pt-6">
             <p className="text-sm font-semibold text-espresso">Sizes, icons, loading &amp; disabled</p>
             <div className="flex flex-wrap items-center gap-3">
               <Button
@@ -201,7 +201,7 @@ export function StyleguideClient({
             </Chip>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 border-t border-nude pt-5">
+          <div className="flex flex-wrap items-center gap-2.5 border-t border-sand pt-5">
             <Chip interactive={false} tone="subtle">
               HD finish
             </Chip>
@@ -619,10 +619,10 @@ export function StyleguideClient({
           <div
             className={
               navbarMode === 'hero-light'
-                ? 'overflow-hidden rounded-[var(--radius-card)] border border-nude bg-espresso pb-16'
+                ? 'overflow-hidden rounded-[var(--radius-card)] border border-sand bg-espresso pb-16'
                 : navbarMode === 'hero-espresso'
-                  ? 'overflow-hidden rounded-[var(--radius-card)] border border-nude bg-champagne pb-16'
-                  : 'overflow-hidden rounded-[var(--radius-card)] border border-nude bg-ivory pb-8'
+                  ? 'overflow-hidden rounded-[var(--radius-card)] border border-sand bg-sand pb-16'
+                  : 'overflow-hidden rounded-[var(--radius-card)] border border-sand bg-ivory pb-8'
             }
           >
             <Navbar
@@ -639,7 +639,7 @@ export function StyleguideClient({
 
         <Card tone="white" padding="lg" className="space-y-4">
           <div className="flex items-center gap-2">
-            <Mail className="h-4 w-4 text-dusty-rose" strokeWidth={1.5} aria-hidden="true" />
+            <Mail className="h-4 w-4 text-bronze" strokeWidth={1.5} aria-hidden="true" />
             <p className="text-sm font-semibold text-espresso">
               Page-aware WhatsApp button labels (inline preview)
             </p>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { getPrimaryNavLinks, getServiceNavItems, getStudioSettings } from '@/lib/data';
 import { AdminShortcut, Footer, SiteShell, WhatsAppButton } from '@/components/layout';
+import { SmoothScrollProvider } from '@/components/motion';
 
 export default async function SiteLayout({
   children,
@@ -14,18 +15,20 @@ export default async function SiteLayout({
   const navLinks = getPrimaryNavLinks();
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <SiteShell settings={settings} serviceItems={serviceItems} navLinks={navLinks}>
-        {children}
-      </SiteShell>
-      {modal}
-      <Footer settings={settings} serviceItems={serviceItems} navLinks={navLinks} />
-      <WhatsAppButton
-        whatsapp={settings.whatsapp}
-        label="Chat on WhatsApp"
-        message={`Hello ${settings.brand}, I would like to ask about availability.`}
-      />
-      <AdminShortcut />
-    </div>
+    <SmoothScrollProvider>
+      <div className="flex min-h-screen flex-col">
+        <SiteShell settings={settings} serviceItems={serviceItems} navLinks={navLinks}>
+          {children}
+        </SiteShell>
+        {modal}
+        <Footer settings={settings} serviceItems={serviceItems} navLinks={navLinks} />
+        <WhatsAppButton
+          whatsapp={settings.whatsapp}
+          label="Chat on WhatsApp"
+          message={`Hello ${settings.brand}, I would like to ask about availability.`}
+        />
+        <AdminShortcut />
+      </div>
+    </SmoothScrollProvider>
   );
 }

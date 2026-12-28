@@ -121,7 +121,7 @@ export function Navbar({
           preview ? 'relative w-full' : 'fixed inset-x-0 top-0 z-40',
           'transition-[background-color,border-color,color,box-shadow] duration-[var(--duration-hover)] ease-[var(--ease-studio)]',
           isSolid
-            ? 'border-b border-nude bg-ivory/95 text-espresso backdrop-blur-md'
+            ? 'border-b border-sand bg-ivory/95 text-espresso backdrop-blur-md'
             : onLightHeroInk
               ? 'border-b border-transparent bg-gradient-to-b from-espresso/45 to-transparent text-ivory'
               : 'border-b border-transparent bg-transparent text-espresso',
@@ -134,8 +134,8 @@ export function Navbar({
             className={cn(
               'inline-flex min-h-11 shrink-0 items-center font-serif text-2xl font-medium tracking-tight transition-colors duration-[var(--duration-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 rounded-sm',
               onLightHeroInk
-                ? 'text-ivory hover:text-gold focus-visible:outline-ivory'
-                : 'text-espresso hover:text-rose-deep focus-visible:outline-espresso',
+                ? 'text-ivory hover:text-bronze focus-visible:outline-ivory'
+                : 'text-espresso hover:text-bronze-deep focus-visible:outline-espresso',
             )}
           >
             {settings.brand}
@@ -154,12 +154,12 @@ export function Navbar({
                 className={cn(
                   'inline-flex min-h-11 items-center gap-1 rounded-sm font-sans text-sm font-medium transition-colors duration-[var(--duration-hover)] focus-visible:outline-2 focus-visible:outline-offset-3',
                   onLightHeroInk
-                    ? 'hover:text-gold focus-visible:outline-ivory'
-                    : 'hover:text-rose-deep focus-visible:outline-espresso',
+                    ? 'hover:text-bronze focus-visible:outline-ivory'
+                    : 'hover:text-bronze-deep focus-visible:outline-espresso',
                   isServiceActive &&
                     (onLightHeroInk
-                      ? 'text-gold underline decoration-1 underline-offset-8'
-                      : 'text-rose-deep underline decoration-1 underline-offset-8'),
+                      ? 'text-bronze underline decoration-1 underline-offset-8'
+                      : 'text-bronze-deep underline decoration-1 underline-offset-8'),
                 )}
               >
                 <span>Services</span>
@@ -176,7 +176,7 @@ export function Navbar({
               {servicesOpen && (
                 <div
                   id={menuId}
-                  className="absolute left-0 top-full z-50 mt-2 w-80 rounded-[var(--radius-card)] border border-nude bg-white p-2 text-espresso shadow-[var(--shadow-popover)]"
+                  className="absolute left-0 top-full z-50 mt-2 w-80 rounded-[var(--radius-card)] border border-sand bg-white p-2 text-espresso shadow-[var(--shadow-popover)]"
                 >
                   {serviceItems.map((item) => {
                     const active = pathname === item.href;
@@ -194,7 +194,7 @@ export function Navbar({
                         <div
                           className={cn(
                             'font-sans text-sm font-semibold',
-                            active ? 'text-rose-deep' : 'text-espresso',
+                            active ? 'text-bronze-deep' : 'text-espresso',
                           )}
                         >
                           {item.label}
@@ -219,12 +219,12 @@ export function Navbar({
                   className={cn(
                     'inline-flex min-h-11 items-center rounded-sm font-sans text-sm font-medium transition-colors duration-[var(--duration-hover)] focus-visible:outline-2 focus-visible:outline-offset-3',
                     onLightHeroInk
-                      ? 'hover:text-gold focus-visible:outline-ivory'
-                      : 'hover:text-rose-deep focus-visible:outline-espresso',
+                      ? 'hover:text-bronze focus-visible:outline-ivory'
+                      : 'hover:text-bronze-deep focus-visible:outline-espresso',
                     active &&
                       (onLightHeroInk
-                        ? 'text-gold underline decoration-1 underline-offset-8'
-                        : 'text-rose-deep underline decoration-1 underline-offset-8'),
+                        ? 'text-bronze underline decoration-1 underline-offset-8'
+                        : 'text-bronze-deep underline decoration-1 underline-offset-8'),
                   )}
                 >
                   {link.label}
@@ -242,8 +242,8 @@ export function Navbar({
                 'inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-3 font-sans text-sm font-medium transition-colors duration-[var(--duration-hover)] focus-visible:outline-2 focus-visible:outline-offset-3',
                 onLightHeroInk
                   ? 'hover:bg-ivory/15 focus-visible:outline-ivory'
-                  : 'hover:bg-nude focus-visible:outline-espresso',
-                pathname === '/saved' && (onLightHeroInk ? 'text-gold' : 'text-rose-deep'),
+                  : 'hover:bg-sand focus-visible:outline-espresso',
+                pathname === '/saved' && (onLightHeroInk ? 'text-bronze' : 'text-bronze-deep'),
               )}
             >
               <Bookmark className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -256,7 +256,7 @@ export function Navbar({
               className={cn(
                 'inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] px-5 font-sans text-sm font-medium transition-[background-color,color,transform] duration-[var(--duration-hover)] ease-[var(--ease-studio)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3',
                 onLightHeroInk
-                  ? 'bg-ivory text-espresso hover:bg-nude focus-visible:outline-ivory'
+                  ? 'bg-ivory text-espresso hover:bg-sand focus-visible:outline-ivory'
                   : 'bg-espresso text-ivory hover:bg-espresso-hover focus-visible:outline-espresso',
               )}
             >
@@ -270,7 +270,7 @@ export function Navbar({
               href="/saved"
               className={cn(
                 'inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-[var(--radius-control)] px-2 text-sm font-medium transition-colors',
-                onLightHeroInk ? 'hover:bg-ivory/15' : 'hover:bg-nude',
+                onLightHeroInk ? 'hover:bg-ivory/15' : 'hover:bg-sand',
               )}
             >
               <Bookmark className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
@@ -287,7 +287,7 @@ export function Navbar({
                 'inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
                 onLightHeroInk
                   ? 'hover:bg-ivory/15 focus-visible:outline-ivory'
-                  : 'hover:bg-nude focus-visible:outline-espresso',
+                  : 'hover:bg-sand focus-visible:outline-espresso',
               )}
             >
               <Menu className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />

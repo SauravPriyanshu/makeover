@@ -114,7 +114,7 @@ export function FindYourLook({ looks, options }: FindYourLookProps) {
           />
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-nude pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 border-t border-sand pt-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-espresso-muted" aria-live="polite">
               {showingClosest ? (
@@ -155,7 +155,7 @@ export function FindYourLook({ looks, options }: FindYourLookProps) {
       {/* Results */}
       <div className="space-y-5">
         <div className="flex flex-wrap items-center gap-2">
-          <Sparkles className="h-4 w-4 text-dusty-rose" strokeWidth={1.5} aria-hidden="true" />
+          <Sparkles className="h-4 w-4 text-bronze" strokeWidth={1.5} aria-hidden="true" />
           <h2 className="font-serif text-[2rem] text-espresso">
             {showingClosest ? 'Closest matches' : 'Matching looks'}
           </h2>
@@ -214,7 +214,7 @@ export function FindYourLook({ looks, options }: FindYourLookProps) {
 
                 <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                   <div className="space-y-1.5">
-                    <p className="text-xs font-medium tracking-[0.06em] uppercase text-rose-deep">
+                    <p className="text-xs font-medium tracking-[0.06em] uppercase text-bronze-deep">
                       {look.occasions.join(' · ')}
                     </p>
                     <h3 className="font-serif text-2xl leading-snug text-espresso">{look.title}</h3>
@@ -223,7 +223,7 @@ export function FindYourLook({ looks, options }: FindYourLookProps) {
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 border-t border-nude pt-3">
+                  <div className="flex items-center justify-between gap-3 border-t border-sand pt-3">
                     <Link
                       href={`/portfolio/${look.slug}`}
                       className="text-sm font-medium text-espresso-muted underline decoration-field-border/70 underline-offset-4 hover:text-espresso"

@@ -115,7 +115,7 @@ export function PortfolioBrowser({
   return (
     <div className="space-y-8" aria-busy={isPending || undefined}>
       {/* Controls bar */}
-      <div className="space-y-5 rounded-[var(--radius-card)] border border-nude bg-white p-4 sm:p-6">
+      <div className="space-y-5 rounded-[var(--radius-card)] border border-sand bg-white p-4 sm:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           {/* Search */}
           <div className="relative flex-1 md:max-w-md">
@@ -140,7 +140,7 @@ export function PortfolioBrowser({
                 type="button"
                 aria-label="Clear search"
                 onClick={() => handleSearchChange('')}
-                className="absolute top-1/2 right-1.5 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-espresso-muted hover:bg-nude hover:text-espresso focus-visible:outline-2 focus-visible:outline-espresso"
+                className="absolute top-1/2 right-1.5 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-espresso-muted hover:bg-sand hover:text-espresso focus-visible:outline-2 focus-visible:outline-espresso"
               >
                 <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               </button>
@@ -169,7 +169,7 @@ export function PortfolioBrowser({
         <div
           role="group"
           aria-label="Filter looks by category"
-          className="flex flex-wrap gap-2 border-t border-nude pt-4"
+          className="flex flex-wrap gap-2 border-t border-sand pt-4"
         >
           {PORTFOLIO_CATEGORIES.map((cat) => {
             const count = data.counts[cat.slug] ?? 0;
@@ -204,7 +204,7 @@ export function PortfolioBrowser({
             <button
               type="button"
               onClick={handleClearAll}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-sm font-medium text-rose-deep underline decoration-1 underline-offset-4 hover:text-espresso focus-visible:outline-2 focus-visible:outline-espresso"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-sm font-medium text-bronze-deep underline decoration-1 underline-offset-4 hover:text-espresso focus-visible:outline-2 focus-visible:outline-espresso"
             >
               Clear filters
             </button>

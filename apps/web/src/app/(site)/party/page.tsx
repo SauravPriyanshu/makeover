@@ -20,7 +20,7 @@ export default async function PartyPage() {
       <section className="section-studio bg-white">
         <div className="container-studio grid items-end gap-8 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-7">
-            <p className="text-sm font-medium tracking-[0.12em] uppercase text-rose-deep">
+            <p className="text-sm font-medium tracking-[0.12em] uppercase text-bronze-deep">
               Party &amp; makeover
             </p>
             <h1>Polished, effortless looks for every celebration</h1>
@@ -39,7 +39,7 @@ export default async function PartyPage() {
             </Link>
             <Link
               href="/find-your-look"
-              className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-espresso px-6 text-sm font-medium text-espresso transition-colors hover:bg-nude/50 focus-visible:outline-2 focus-visible:outline-espresso"
+              className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-espresso px-6 text-sm font-medium text-espresso transition-colors hover:bg-sand/50 focus-visible:outline-2 focus-visible:outline-espresso"
             >
               Find your look
             </Link>
@@ -74,7 +74,7 @@ export default async function PartyPage() {
                     flip ? 'space-y-5 md:order-1 md:col-span-7' : 'space-y-5 md:col-span-7'
                   }
                 >
-                  <p className="text-xs font-semibold tracking-[0.1em] uppercase text-rose-deep tabular-nums">
+                  <p className="text-xs font-semibold tracking-[0.1em] uppercase text-bronze-deep tabular-nums">
                     0{index + 1} · Service
                   </p>
                   <h2 className="font-serif">{offering.title}</h2>
@@ -85,7 +85,7 @@ export default async function PartyPage() {
                     {offering.includes.map((item) => (
                       <li key={item} className="flex items-center gap-2 text-sm text-espresso">
                         <Check
-                          className="h-4 w-4 shrink-0 text-dusty-rose"
+                          className="h-4 w-4 shrink-0 text-bronze"
                           strokeWidth={1.75}
                           aria-hidden="true"
                         />
@@ -110,18 +110,18 @@ export default async function PartyPage() {
       </section>
 
       {/* Party looks */}
-      <section aria-labelledby="party-looks-heading" className="section-studio bg-nude/50">
+      <section aria-labelledby="party-looks-heading" className="section-studio bg-sand/50">
         <div className="container-studio space-y-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-2">
-              <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">
+              <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
                 Inspiration
               </p>
               <h2 id="party-looks-heading">Party &amp; evening looks</h2>
             </div>
             <Link
               href="/portfolio?category=party"
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-espresso underline decoration-field-border underline-offset-4 hover:text-rose-deep"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-espresso underline decoration-field-border underline-offset-4 hover:text-bronze-deep"
             >
               <span>View all party looks</span>
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />

@@ -77,7 +77,7 @@ export function SaveLookButton({
         'inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] border px-5 font-sans text-sm font-medium transition-[background-color,color,border-color,transform] duration-[var(--duration-hover)] ease-[var(--ease-studio)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso',
         isSaved
           ? 'border-espresso bg-espresso text-ivory hover:bg-espresso-hover'
-          : 'border-espresso bg-transparent text-espresso hover:bg-nude/60',
+          : 'border-espresso bg-transparent text-espresso hover:bg-sand/60',
         className,
       )}
     >

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { useLenisControl } from '@/components/motion/SmoothScrollProvider';
 
 export interface ModalProps {
   open: boolean;
@@ -41,6 +42,7 @@ export function Modal({
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
+  const { pause, resume } = useLenisControl();
 
   useEffect(() => {
     if (!open) return;
@@ -48,6 +50,7 @@ export function Modal({
     lastFocusedRef.current = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    pause();
 
     // Focus the dialog or its first interactive control on open.
     const rafId = window.requestAnimationFrame(() => {
@@ -96,9 +99,10 @@ export function Modal({
       window.cancelAnimationFrame(rafId);
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
+      resume();
       lastFocusedRef.current?.focus();
     };
-  }, [open, onClose]);
+  }, [open, onClose, pause, resume]);
 
   if (!mounted) return null;
 
@@ -111,9 +115,8 @@ export function Modal({
         >
           <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            animate={{ opacity: 1, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } }}
+            exit={{ opacity: 0, transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] } }}
             onClick={onClose}
             aria-hidden="true"
             className="fixed inset-0 bg-scrim backdrop-blur-[2px]"
@@ -127,15 +130,14 @@ export function Modal({
             aria-describedby={description ? descriptionId : undefined}
             tabIndex={-1}
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } }}
+            exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
             className={cn(
-              'relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-nude bg-white shadow-[var(--shadow-popover)] focus-visible:outline-2 focus-visible:outline-espresso',
+              'relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-sand bg-white shadow-[var(--shadow-popover)] focus-visible:outline-2 focus-visible:outline-espresso',
               sizeClasses[size],
             )}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-nude px-6 py-5">
+            <div className="flex items-start justify-between gap-4 border-b border-sand px-6 py-5">
               <div className="space-y-1">
                 <h2 id={titleId} className="font-serif text-[1.75rem] leading-tight text-espresso">
                   {title}
@@ -150,16 +152,18 @@ export function Modal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-espresso transition-colors duration-[var(--duration-hover)] hover:bg-nude focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-espresso"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-espresso transition-colors duration-[var(--duration-hover)] hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-espresso"
               >
                 <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
 
-            <div className="overflow-y-auto px-6 py-5 text-base text-espresso">{children}</div>
+            <div data-lenis-prevent className="overflow-y-auto px-6 py-5 text-base text-espresso">
+              {children}
+            </div>
 
             {footer && (
-              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-nude bg-ivory/65 px-6 py-4">
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-sand bg-ivory/65 px-6 py-4">
                 {footer}
               </div>
             )}

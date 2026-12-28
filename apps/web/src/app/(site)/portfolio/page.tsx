@@ -40,7 +40,7 @@ export default async function PortfolioPage({
     <section className="section-studio">
       <div className="container-studio space-y-10 md:space-y-12">
         <header className="max-w-2xl space-y-3">
-          <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">
+          <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
             Portfolio
           </p>
           <h1>Explore the looks</h1>

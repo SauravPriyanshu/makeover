@@ -15,7 +15,7 @@ export default function PortfolioLoading() {
             <Skeleton variant="line" className="h-12 md:w-96" />
             <Skeleton variant="line" className="h-12 w-44" />
           </div>
-          <div className="flex flex-wrap gap-2 border-t border-nude pt-4">
+          <div className="flex flex-wrap gap-2 border-t border-sand pt-4">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <Skeleton key={i} variant="pill" />
             ))}

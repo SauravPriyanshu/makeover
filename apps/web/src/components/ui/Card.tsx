@@ -13,9 +13,9 @@ export interface CardProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 const toneClasses: Record<CardTone, string> = {
-  white: 'bg-white border border-nude/90',
-  ivory: 'bg-ivory border border-nude',
-  nude: 'bg-nude border border-transparent',
+  white: 'bg-white border border-sand/90',
+  ivory: 'bg-ivory border border-sand',
+  nude: 'bg-sand border border-transparent',
   outlined: 'bg-transparent border border-field-border/45',
 };
 

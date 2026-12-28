@@ -70,8 +70,12 @@ Keep `error` (`#9B2C2C`) and `success` (`#3F6B4F`) unchanged. Never use `bronze`
 - Thin line icons only.
 
 ### Motion
-- Durations: 150ms press, 250ms hover and tabs, 500ms filters and dialogs, 900ms hero. Easing cubic-bezier(0.22, 1, 0.36, 1).
-- Animate transform, opacity and clip-path. Honour prefers-reduced-motion in CSS, Motion and GSAP.
+- Easing: `ease-silk` (`cubic-bezier(0.22, 1, 0.36, 1)`).
+- Durations: hover `0.25s`, image zoom `0.7s`, reveal `1.1s`, hero `1.4s`. Exits are faster than entrances.
+- One element, one animation owner. Nest as `frame (clip) > parallax > scale > image (hover)`, so CSS, Motion, and GSAP never write `transform` on the same node.
+- Use `useGSAP` so animations clean up on navigation.
+- Animate `transform`, `opacity`, and `clip-path`. Honour `prefers-reduced-motion` in CSS, Motion, Lenis, and GSAP.
+- Content stays visible if JavaScript fails (never leave elements permanently hidden waiting for hydration or scroll listeners).
 - The hero photo is the LCP element: show it on first paint. Never start it at opacity 0 or fully clipped.
 - For scroll reveals, observe an unclipped wrapper and animate its child.
 - Pinned scroll story on desktop only; phones scroll normally.

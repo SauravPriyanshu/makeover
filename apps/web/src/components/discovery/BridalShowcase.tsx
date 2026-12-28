@@ -25,7 +25,7 @@ function FeatureStatus({ value }: { value: PackageFeatureValue }) {
   }
   if (value === 'optional') {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm text-rose-deep">
+      <span className="inline-flex items-center gap-1.5 text-sm text-bronze-deep">
         <CircleDashed className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span>Optional</span>
       </span>
@@ -57,14 +57,14 @@ export function BridalShowcase({ occasions, packages, looks }: BridalShowcasePro
       <section id="occasions" aria-labelledby="bridal-looks-heading" className="space-y-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="space-y-2">
-            <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">
+            <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
               Every ceremony
             </p>
             <h2 id="bridal-looks-heading">Bridal looks by occasion</h2>
           </div>
           <Link
             href="/portfolio?category=bridal"
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-espresso underline decoration-field-border underline-offset-4 hover:text-rose-deep"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-espresso underline decoration-field-border underline-offset-4 hover:text-bronze-deep"
           >
             <span>Open full portfolio</span>
             <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -116,7 +116,7 @@ export function BridalShowcase({ occasions, packages, looks }: BridalShowcasePro
       {/* Package comparison (Classic, Signature, Premium) */}
       <section id="packages" aria-labelledby="bridal-packages-heading" className="space-y-8">
         <div className="max-w-2xl space-y-2">
-          <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">
+          <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
             Packages
           </p>
           <h2 id="bridal-packages-heading">Compare bridal packages</h2>
@@ -146,7 +146,7 @@ export function BridalShowcase({ occasions, packages, looks }: BridalShowcasePro
                       {pkg.name}
                     </h3>
                     {pkg.featured && (
-                      <p className="text-xs font-semibold tracking-[0.08em] uppercase text-rose-deep">
+                      <p className="text-xs font-semibold tracking-[0.08em] uppercase text-bronze-deep">
                         Most requested
                       </p>
                     )}
@@ -163,7 +163,7 @@ export function BridalShowcase({ occasions, packages, looks }: BridalShowcasePro
 
                 <p className="text-sm text-espresso-muted">{pkg.tagline}</p>
 
-                <ul className="space-y-2.5 border-t border-nude pt-4 text-sm">
+                <ul className="space-y-2.5 border-t border-sand pt-4 text-sm">
                   {pkg.features.map((feat) => (
                     <li key={feat.label} className="flex items-center justify-between gap-3">
                       <span
@@ -196,10 +196,10 @@ export function BridalShowcase({ occasions, packages, looks }: BridalShowcasePro
         </div>
 
         {/* Side-by-side matrix table on wide screens */}
-        <div className="hidden overflow-x-auto rounded-[var(--radius-card)] border border-nude bg-white xl:block">
+        <div className="hidden overflow-x-auto rounded-[var(--radius-card)] border border-sand bg-white xl:block">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-nude bg-ivory/65">
+              <tr className="border-b border-sand bg-ivory/65">
                 <th scope="col" className="px-6 py-4 font-semibold text-espresso">
                   What is included
                 </th>
@@ -210,7 +210,7 @@ export function BridalShowcase({ occasions, packages, looks }: BridalShowcasePro
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-nude">
+            <tbody className="divide-y divide-sand">
               {featureLabels.map((label, rowIndex) => (
                 <tr key={label} className="hover:bg-ivory/40">
                   <th scope="row" className="px-6 py-3.5 font-normal text-espresso">

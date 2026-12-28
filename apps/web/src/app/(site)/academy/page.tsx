@@ -20,11 +20,11 @@ export default async function AcademyPage() {
       <section className="section-studio bg-white">
         <div className="container-studio grid items-center gap-10 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-7">
-            <p className="text-sm font-medium tracking-[0.12em] uppercase text-rose-deep">
+            <p className="text-sm font-medium tracking-[0.12em] uppercase text-bronze-deep">
               Studio academy
             </p>
             <h1>Learn skin-first artistry in small, hands-on batches</h1>
-            <div className="h-px w-16 bg-gold" aria-hidden="true" />
+            <div className="h-px w-16 bg-bronze" aria-hidden="true" />
             <p className="max-w-[54ch] text-base text-espresso-muted sm:text-lg">
               Practical training built around Indian undertones, natural light judgement, hygiene,
               and calm client pacing — never rushed auditorium demos.
@@ -39,7 +39,7 @@ export default async function AcademyPage() {
               </Link>
               <a
                 href="#syllabus"
-                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-espresso px-6 text-sm font-medium text-espresso transition-colors hover:bg-nude/50"
+                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-espresso px-6 text-sm font-medium text-espresso transition-colors hover:bg-sand/50"
               >
                 Explore syllabus
               </a>
@@ -65,7 +65,7 @@ export default async function AcademyPage() {
       <section aria-labelledby="academy-courses-heading" className="section-studio">
         <div className="container-studio space-y-10">
           <div className="max-w-2xl space-y-2">
-            <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">Courses</p>
+            <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">Courses</p>
             <h2 id="academy-courses-heading">Choose your learning path</h2>
             <p className="text-base text-espresso-muted">
               Sample fees shown below are placeholders for preview and are not live pricing.
@@ -93,7 +93,7 @@ export default async function AcademyPage() {
                     <h3 className="font-serif text-[1.85rem] leading-tight text-espresso">
                       {course.title}
                     </h3>
-                    <p className="font-serif text-2xl text-rose-deep tabular-nums">
+                    <p className="font-serif text-2xl text-bronze-deep tabular-nums">
                       ₹ {course.fee.toLocaleString('en-IN')}{' '}
                       <span className="font-sans text-xs font-normal text-espresso-muted">
                         (sample fee)
@@ -103,11 +103,11 @@ export default async function AcademyPage() {
 
                   <p className="text-sm text-espresso-muted">{course.summary}</p>
 
-                  <ul className="space-y-2 border-t border-nude pt-4 text-sm text-espresso">
+                  <ul className="space-y-2 border-t border-sand pt-4 text-sm text-espresso">
                     {course.highlights.map((h) => (
                       <li key={h} className="flex items-start gap-2">
                         <Check
-                          className="mt-0.5 h-4 w-4 shrink-0 text-dusty-rose"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-bronze"
                           strokeWidth={1.75}
                           aria-hidden="true"
                         />
@@ -117,7 +117,7 @@ export default async function AcademyPage() {
                   </ul>
 
                   {/* Upcoming batches */}
-                  <div className="space-y-2 border-t border-nude pt-4">
+                  <div className="space-y-2 border-t border-sand pt-4">
                     <p className="text-xs font-semibold tracking-[0.08em] uppercase text-espresso">
                       Upcoming batches
                     </p>
@@ -128,7 +128,7 @@ export default async function AcademyPage() {
                           className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] bg-ivory px-3 py-2"
                         >
                           <span className="inline-flex items-center gap-1.5 font-medium text-espresso">
-                            <Calendar className="h-3.5 w-3.5 text-dusty-rose" strokeWidth={1.5} aria-hidden="true" />
+                            <Calendar className="h-3.5 w-3.5 text-bronze" strokeWidth={1.5} aria-hidden="true" />
                             {batch.startDate}
                           </span>
                           <span className="inline-flex items-center gap-1 tabular-nums">
@@ -155,10 +155,10 @@ export default async function AcademyPage() {
       </section>
 
       {/* Syllabus explorer */}
-      <section id="syllabus" aria-labelledby="academy-syllabus-heading" className="section-studio bg-nude/50">
+      <section id="syllabus" aria-labelledby="academy-syllabus-heading" className="section-studio bg-sand/50">
         <div className="container-studio space-y-8">
           <div className="max-w-2xl space-y-2">
-            <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">
+            <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
               Syllabus explorer
             </p>
             <h2 id="academy-syllabus-heading">Five modules from prep to complete look</h2>
@@ -173,7 +173,7 @@ export default async function AcademyPage() {
         <div className="container-studio space-y-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-2">
-              <p className="text-sm font-medium tracking-[0.1em] uppercase text-rose-deep">
+              <p className="text-sm font-medium tracking-[0.1em] uppercase text-bronze-deep">
                 Student outcomes
               </p>
               <h2 id="student-work-heading">Practice from recent batches</h2>
