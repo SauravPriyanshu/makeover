@@ -107,25 +107,29 @@ const packagePatchSchema = z.strictObject({
     .optional(),
 });
 
-const coursePatchSchema = z.strictObject({
-  title: z.string().trim().min(2).max(100).optional(),
-  level: z.string().trim().min(1).max(80).optional(),
-  duration: z.string().trim().min(1).max(80).optional(),
-  fee: z.number().int().min(0).optional(),
-  isDummyPrice: z.boolean().optional(),
-  summary: z.string().trim().min(2).max(400).optional(),
-  published: z.boolean().optional(),
-  batches: z
-    .array(
-      z.strictObject({
-        id: z.string().trim().min(1),
-        startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD date format.'),
-        seats: z.number().int().min(0).max(200),
-        schedule: z.string().trim().min(1).max(100),
-      }),
-    )
-    .optional(),
+const courseBatchSchema = z.strictObject({
+  id: z.string().trim().min(1),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD date format.'),
+  seats: z.number().int().min(0).max(200),
+  schedule: z.string().trim().min(1).max(100),
 });
+
+const courseWriteSchema = z.strictObject({
+  slug: z.string().trim().min(2).max(100).optional(),
+  title: z.string().trim().min(2, 'Add a course title.').max(100),
+  level: z.string().trim().min(1, 'Add a level (e.g. Beginner).').max(80),
+  duration: z.string().trim().min(1, 'Add a duration.').max(80),
+  fee: z.number().int().min(0),
+  isDummyPrice: z.boolean().default(false),
+  summary: z.string().trim().min(2, 'Add a short summary.').max(400),
+  highlights: z.array(z.string().trim().min(1).max(160)).max(20).default([]),
+  syllabus: z.array(z.string().trim().min(1).max(160)).max(30).default([]),
+  order: z.number().int().min(0).max(999).optional(),
+  published: z.boolean().default(true),
+  batches: z.array(courseBatchSchema).default([]),
+});
+
+const coursePatchSchema = courseWriteSchema.partial();
 
 const testimonialWriteSchema = z.strictObject({
   name: z.string().trim().min(2, 'Add the client name.').max(80),
@@ -325,8 +329,29 @@ export function createAdminController(env: Env) {
 
     // --- Courses & Batches ---
     async listCourses(_req: Request, res: Response) {
-      const items = await CourseModel.find({}).sort({ order: 1 }).lean();
+      const items = await CourseModel.find({}).sort({ order: 1, createdAt: 1 }).lean();
       res.status(200).json({ items });
+    },
+
+    async createCourse(req: Request, res: Response) {
+      const parsed = courseWriteSchema.parse(req.body);
+      const baseSlug = slugify(parsed.slug || parsed.title) || `course-${Date.now()}`;
+      const existing = await CourseModel.findOne({ slug: baseSlug }).lean();
+      const slug = existing ? `${baseSlug}-${Date.now().toString(36)}` : baseSlug;
+
+      let order = parsed.order;
+      if (typeof order !== 'number') {
+        const last = await CourseModel.findOne({}).sort({ order: -1 }).select('order').lean();
+        order = (last?.order ?? -1) + 1;
+      }
+
+      const created = await CourseModel.create({
+        ...parsed,
+        slug,
+        order,
+      });
+      await revalidateSitePaths(env, ['/academy', '/contact']);
+      res.status(201).json({ item: created });
     },
 
     async updateCourse(req: Request, res: Response) {
@@ -340,6 +365,14 @@ export function createAdminController(env: Env) {
       if (!updated) throw new AppError(404, 'COURSE_NOT_FOUND', 'Course not found.');
       await revalidateSitePaths(env, ['/academy', '/contact']);
       res.status(200).json({ item: updated });
+    },
+
+    async deleteCourse(req: Request, res: Response) {
+      const id = String(req.params.id ?? '');
+      const deleted = await CourseModel.findByIdAndDelete(id).lean();
+      if (!deleted) throw new AppError(404, 'COURSE_NOT_FOUND', 'Course not found.');
+      await revalidateSitePaths(env, ['/academy', '/contact']);
+      res.status(200).json({ ok: true });
     },
 
     // --- Testimonials ---

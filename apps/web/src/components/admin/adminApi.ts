@@ -122,6 +122,10 @@ export interface AdminCourse {
   fee: number;
   isDummyPrice?: boolean;
   summary: string;
+  highlights?: string[];
+  syllabus?: string[];
+  published?: boolean;
+  order?: number;
   batches: Array<{ id: string; startDate: string; seats: number; schedule: string }>;
 }
 

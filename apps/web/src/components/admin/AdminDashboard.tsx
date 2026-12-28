@@ -1068,6 +1068,35 @@ function PricesTab({
  * 4. Classes & Batches tab
  * ========================================================================== */
 
+interface CourseFormState {
+  title: string;
+  level: string;
+  duration: string;
+  fee: string;
+  summary: string;
+  highlightsText: string;
+  syllabusText: string;
+  published: boolean;
+}
+
+const EMPTY_COURSE_FORM: CourseFormState = {
+  title: '',
+  level: '',
+  duration: '',
+  fee: '',
+  summary: '',
+  highlightsText: '',
+  syllabusText: '',
+  published: true,
+};
+
+function parseLines(value: string): string[] {
+  return value
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
 function ClassesTab({
   courses,
   onRefresh,
@@ -1076,19 +1105,119 @@ function ClassesTab({
   onRefresh: () => Promise<void>;
 }) {
   const { showToast } = useToast();
-  const [fees, setFees] = useState<Record<string, string>>(() =>
-    Object.fromEntries(courses.map((c) => [c._id, String(c.fee)])),
-  );
+  const [fees, setFees] = useState<Record<string, string>>({});
   const [newBatchDate, setNewBatchDate] = useState<Record<string, string>>({});
   const [newBatchSeats, setNewBatchSeats] = useState<Record<string, string>>({});
 
+  // Course add / edit modal
+  const [courseModalOpen, setCourseModalOpen] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<AdminCourse | null>(null);
+  const [form, setForm] = useState<CourseFormState>(EMPTY_COURSE_FORM);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [savingCourse, setSavingCourse] = useState(false);
+
+  // Course delete confirmation modal
+  const [deleteTarget, setDeleteTarget] = useState<AdminCourse | null>(null);
+  const [deletingCourse, setDeletingCourse] = useState(false);
+
+  function openAddCourse() {
+    setEditingCourse(null);
+    setForm(EMPTY_COURSE_FORM);
+    setFormError(null);
+    setCourseModalOpen(true);
+  }
+
+  function openEditCourse(course: AdminCourse) {
+    setEditingCourse(course);
+    setForm({
+      title: course.title,
+      level: course.level,
+      duration: course.duration,
+      fee: String(course.fee),
+      summary: course.summary,
+      highlightsText: (course.highlights ?? []).join('\n'),
+      syllabusText: (course.syllabus ?? []).join('\n'),
+      published: course.published ?? true,
+    });
+    setFormError(null);
+    setCourseModalOpen(true);
+  }
+
+  async function submitCourse(e: React.FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+
+    const parsedFee = Math.round(Number(form.fee));
+    if (!Number.isFinite(parsedFee) || parsedFee < 0) {
+      setFormError('Enter a valid non-negative course fee in rupees.');
+      return;
+    }
+
+    const payload = {
+      title: form.title.trim(),
+      level: form.level.trim(),
+      duration: form.duration.trim(),
+      fee: parsedFee,
+      isDummyPrice: false,
+      summary: form.summary.trim(),
+      highlights: parseLines(form.highlightsText),
+      syllabus: parseLines(form.syllabusText),
+      published: form.published,
+    };
+
+    setSavingCourse(true);
+    try {
+      if (editingCourse) {
+        await adminFetch(`/api/admin/courses/${editingCourse._id}`, {
+          method: 'PATCH',
+          body: JSON.stringify(payload),
+        });
+        setFees((prev) => ({ ...prev, [editingCourse._id]: String(parsedFee) }));
+        showToast({ title: `${payload.title} updated`, tone: 'success' });
+      } else {
+        await adminFetch('/api/admin/courses', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        showToast({ title: `${payload.title} added`, tone: 'success' });
+      }
+      setCourseModalOpen(false);
+      await onRefresh();
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Could not save course.');
+    } finally {
+      setSavingCourse(false);
+    }
+  }
+
+  async function confirmDeleteCourse() {
+    if (!deleteTarget) return;
+    setDeletingCourse(true);
+    try {
+      await adminFetch(`/api/admin/courses/${deleteTarget._id}`, { method: 'DELETE' });
+      showToast({ title: `${deleteTarget.title} deleted`, tone: 'info' });
+      setDeleteTarget(null);
+      await onRefresh();
+    } catch (err) {
+      showToast({
+        title: 'Could not delete course',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        tone: 'error',
+      });
+    } finally {
+      setDeletingCourse(false);
+    }
+  }
+
   async function saveFee(course: AdminCourse) {
     try {
-      const fee = Math.max(0, Math.round(Number(fees[course._id] || course.fee)));
+      const raw = fees[course._id] ?? String(course.fee);
+      const fee = Math.max(0, Math.round(Number(raw || course.fee)));
       await adminFetch(`/api/admin/courses/${course._id}`, {
         method: 'PATCH',
         body: JSON.stringify({ fee, isDummyPrice: false }),
       });
+      setFees((prev) => ({ ...prev, [course._id]: String(fee) }));
       showToast({ title: `${course.title} fee updated`, tone: 'success' });
       await onRefresh();
     } catch (err) {
@@ -1149,80 +1278,264 @@ function ClassesTab({
 
   return (
     <div className="space-y-6">
-      <h2 className="font-serif text-[2rem] text-espresso">Academy courses &amp; batches</h2>
-      <div className="space-y-6">
-        {courses.map((course) => (
-          <Card key={course._id} tone="white" padding="lg" className="space-y-5">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <h3 className="font-serif text-2xl text-espresso">{course.title}</h3>
-                <p className="text-sm text-espresso-muted">
-                  {course.level} · {course.duration}
-                </p>
-              </div>
-              <div className="flex items-end gap-2">
-                <FormField
-                  label="Fee (₹)"
-                  type="number"
-                  value={fees[course._id] ?? ''}
-                  onChange={(e) => setFees((prev) => ({ ...prev, [course._id]: e.target.value }))}
-                  containerClassName="w-36"
-                />
-                <Button variant="primary" onClick={() => void saveFee(course)}>
-                  Save
-                </Button>
-              </div>
-            </div>
-
-            <div className="space-y-3 border-t border-sand pt-4">
-              <p className="text-xs font-semibold tracking-[0.08em] uppercase text-espresso">
-                Upcoming batches
-              </p>
-              <div className="space-y-2">
-                {course.batches.map((b) => (
-                  <div
-                    key={b.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] bg-ivory px-3.5 py-2.5 text-sm"
-                  >
-                    <span>
-                      <strong>{b.startDate}</strong> · {b.seats} seats
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => void removeBatch(course, b.id)}
-                      className="text-xs font-medium text-error hover:underline"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ))}
-              </div>
-              <div className="flex flex-wrap items-end gap-2 pt-2">
-                <FormField
-                  label="New start date"
-                  type="date"
-                  value={newBatchDate[course._id] ?? ''}
-                  onChange={(e) =>
-                    setNewBatchDate((prev) => ({ ...prev, [course._id]: e.target.value }))
-                  }
-                />
-                <FormField
-                  label="Seats"
-                  type="number"
-                  value={newBatchSeats[course._id] ?? '6'}
-                  onChange={(e) =>
-                    setNewBatchSeats((prev) => ({ ...prev, [course._id]: e.target.value }))
-                  }
-                  containerClassName="w-24"
-                />
-                <Button variant="outline" onClick={() => void addBatch(course)}>
-                  Add batch
-                </Button>
-              </div>
-            </div>
-          </Card>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="font-serif text-[2rem] text-espresso">Academy courses &amp; batches</h2>
+        <Button
+          variant="primary"
+          leftIcon={<Plus className="h-4 w-4" strokeWidth={1.75} />}
+          onClick={openAddCourse}
+        >
+          Add course
+        </Button>
       </div>
+
+      {courses.length === 0 ? (
+        <EmptyState
+          icon={<GraduationCap className="h-6 w-6" strokeWidth={1.5} />}
+          title="No courses added yet"
+          description="Add your first workshop or pro course so students can browse it on the academy page."
+          action={
+            <Button variant="primary" onClick={openAddCourse}>
+              Add course
+            </Button>
+          }
+        />
+      ) : (
+        <div className="space-y-6">
+          {courses.map((course) => {
+            const isHidden = course.published === false;
+            return (
+              <Card key={course._id} tone="white" padding="lg" className="space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-serif text-2xl text-espresso">{course.title}</h3>
+                      {isHidden && (
+                        <span className="rounded-full bg-sand px-2.5 py-0.5 text-xs font-medium text-espresso-muted">
+                          Hidden
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-espresso-muted">
+                      {course.level} · {course.duration}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-end gap-2">
+                    <FormField
+                      label="Fee (₹)"
+                      type="number"
+                      value={fees[course._id] ?? String(course.fee)}
+                      onChange={(e) =>
+                        setFees((prev) => ({ ...prev, [course._id]: e.target.value }))
+                      }
+                      containerClassName="w-32 sm:w-36"
+                    />
+                    <Button variant="primary" onClick={() => void saveFee(course)}>
+                      Save
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button variant="outline" onClick={() => openEditCourse(course)}>
+                    Edit details
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    leftIcon={<Trash2 className="h-4 w-4 text-error" strokeWidth={1.6} />}
+                    className="text-error hover:text-error"
+                    onClick={() => setDeleteTarget(course)}
+                  >
+                    Delete course
+                  </Button>
+                </div>
+
+                <div className="space-y-3 border-t border-sand pt-4">
+                  <p className="text-xs font-semibold tracking-[0.08em] uppercase text-espresso">
+                    Upcoming batches
+                  </p>
+                  {course.batches.length === 0 ? (
+                    <p className="text-sm text-espresso-muted">No upcoming batches scheduled.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {course.batches.map((b) => (
+                        <div
+                          key={b.id}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] bg-ivory px-3.5 py-1.5 text-sm"
+                        >
+                          <span>
+                            <strong>{b.startDate}</strong> · {b.seats} seats
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void removeBatch(course, b.id)}
+                            className="inline-flex min-h-11 items-center rounded-sm px-2 text-xs font-medium text-error hover:underline focus-visible:outline-2 focus-visible:outline-espresso"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-end gap-2 pt-2">
+                    <FormField
+                      label="New start date"
+                      type="date"
+                      value={newBatchDate[course._id] ?? ''}
+                      onChange={(e) =>
+                        setNewBatchDate((prev) => ({ ...prev, [course._id]: e.target.value }))
+                      }
+                    />
+                    <FormField
+                      label="Seats"
+                      type="number"
+                      value={newBatchSeats[course._id] ?? '6'}
+                      onChange={(e) =>
+                        setNewBatchSeats((prev) => ({ ...prev, [course._id]: e.target.value }))
+                      }
+                      containerClassName="w-24"
+                    />
+                    <Button variant="outline" onClick={() => void addBatch(course)}>
+                      Add batch
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Add / Edit course modal */}
+      <Modal
+        open={courseModalOpen}
+        onClose={() => !savingCourse && setCourseModalOpen(false)}
+        title={editingCourse ? 'Edit course' : 'Add course'}
+        description={
+          editingCourse
+            ? 'Changes appear on the public Academy page right after saving.'
+            : 'Create a new course card for the Academy page. You can add batch dates right after.'
+        }
+        size="lg"
+      >
+        <form onSubmit={submitCourse} className="space-y-4">
+          {formError && (
+            <p role="alert" className="text-sm font-medium text-error">
+              {formError}
+            </p>
+          )}
+          <div className="grid gap-3 sm:grid-cols-3">
+            <FormField
+              label="Course title"
+              required
+              placeholder="e.g. Bridal hairstyling mastery"
+              value={form.title}
+              onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
+              containerClassName="sm:col-span-3"
+            />
+            <FormField
+              label="Level"
+              required
+              placeholder="e.g. Beginner"
+              value={form.level}
+              onChange={(e) => setForm((prev) => ({ ...prev, level: e.target.value }))}
+            />
+            <FormField
+              label="Duration"
+              required
+              placeholder="e.g. 5 days · 4 hrs/day"
+              value={form.duration}
+              onChange={(e) => setForm((prev) => ({ ...prev, duration: e.target.value }))}
+            />
+            <FormField
+              label="Fee (₹)"
+              type="number"
+              required
+              min={0}
+              value={form.fee}
+              onChange={(e) => setForm((prev) => ({ ...prev, fee: e.target.value }))}
+            />
+            <FormField
+              as="textarea"
+              rows={2}
+              label="Summary"
+              required
+              placeholder="Short description shown on the course card."
+              value={form.summary}
+              onChange={(e) => setForm((prev) => ({ ...prev, summary: e.target.value }))}
+              containerClassName="sm:col-span-3"
+            />
+            <FormField
+              as="textarea"
+              rows={2}
+              label="Highlights (one per line)"
+              placeholder={'Hands-on practice on real skin\nSmall batch of 6 students'}
+              value={form.highlightsText}
+              onChange={(e) => setForm((prev) => ({ ...prev, highlightsText: e.target.value }))}
+              containerClassName="sm:col-span-3"
+            />
+            <FormField
+              as="textarea"
+              rows={2}
+              label="Syllabus notes (one per line, optional)"
+              placeholder={'Skin prep & undertone matching\nClassic bridal draping'}
+              value={form.syllabusText}
+              onChange={(e) => setForm((prev) => ({ ...prev, syllabusText: e.target.value }))}
+              containerClassName="sm:col-span-3"
+            />
+          </div>
+
+          <label className="flex min-h-11 items-center gap-2.5 text-sm text-espresso">
+            <input
+              type="checkbox"
+              checked={form.published}
+              onChange={(e) => setForm((prev) => ({ ...prev, published: e.target.checked }))}
+              className="h-5 w-5 accent-espresso"
+            />
+            <span>Show this course on the public Academy page</span>
+          </label>
+
+          <div className="flex flex-wrap justify-end gap-3 border-t border-sand pt-4">
+            <Button
+              variant="ghost"
+              disabled={savingCourse}
+              onClick={() => setCourseModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" loading={savingCourse}>
+              {editingCourse ? 'Save changes' : 'Create course'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Delete confirmation modal */}
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => !deletingCourse && setDeleteTarget(null)}
+        title="Delete this course?"
+        description={
+          deleteTarget
+            ? `“${deleteTarget.title}” and its upcoming batches will be removed from the Academy page. Existing enquiries remain saved in Enquiries.`
+            : undefined
+        }
+        size="sm"
+      >
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button variant="ghost" disabled={deletingCourse} onClick={() => setDeleteTarget(null)}>
+            Cancel
+          </Button>
+          <Button
+            variant="destructive"
+            loading={deletingCourse}
+            onClick={() => void confirmDeleteCourse()}
+          >
+            Delete course
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }

@@ -41,7 +41,9 @@ export function createAdminRouter(env: Env): Router {
 
   // Courses & batches
   router.get('/courses', controller.listCourses);
+  router.post('/courses', controller.createCourse);
   router.patch('/courses/:id', controller.updateCourse);
+  router.delete('/courses/:id', controller.deleteCourse);
 
   // Testimonials
   router.get('/testimonials', controller.listTestimonials);

@@ -32,7 +32,9 @@ const PROTECTED_ADMIN_ENDPOINTS: Array<{ method: 'get' | 'post' | 'patch' | 'put
   { method: 'get', path: '/api/admin/packages' },
   { method: 'patch', path: '/api/admin/packages/000000000000000000000001' },
   { method: 'get', path: '/api/admin/courses' },
+  { method: 'post', path: '/api/admin/courses' },
   { method: 'patch', path: '/api/admin/courses/000000000000000000000001' },
+  { method: 'delete', path: '/api/admin/courses/000000000000000000000001' },
   { method: 'get', path: '/api/admin/testimonials' },
   { method: 'post', path: '/api/admin/testimonials' },
   { method: 'patch', path: '/api/admin/testimonials/000000000000000000000001' },
@@ -229,6 +231,38 @@ describe('Admin API auth, DB sessions, rate limits, CSRF, consent & CRUD', () =>
     });
     expect(badTesti.status).toBe(400);
     await TestimonialModel.deleteMany({ name: 'Client A' });
+
+    // Course create -> edit -> hide -> delete
+    const createdCourse = await request(app).post('/api/admin/courses').set('Cookie', cookie).send({
+      title: 'Bridal Hair Lab',
+      level: 'Intermediate',
+      duration: '3 days',
+      fee: 15000,
+      summary: 'Hands-on classic and modern bridal hairstyling.',
+      highlights: ['Small batch', 'Live model'],
+      syllabus: ['Prep', 'Pinning'],
+      published: true,
+    });
+    expect(createdCourse.status).toBe(201);
+    const courseId = createdCourse.body.item._id as string;
+    const courseSlug = createdCourse.body.item.slug as string;
+
+    const pubVisible = await request(app).get('/api/courses');
+    expect(pubVisible.status).toBe(200);
+    expect(pubVisible.body.items.some((c: { slug: string }) => c.slug === courseSlug)).toBe(true);
+
+    const patchedCourse = await request(app)
+      .patch(`/api/admin/courses/${courseId}`)
+      .set('Cookie', cookie)
+      .send({ title: 'Bridal Hair Lab Pro', fee: 18000, published: false });
+    expect(patchedCourse.status).toBe(200);
+    expect(patchedCourse.body.item.title).toBe('Bridal Hair Lab Pro');
+
+    const pubHidden = await request(app).get('/api/courses');
+    expect(pubHidden.body.items.some((c: { slug: string }) => c.slug === courseSlug)).toBe(false);
+
+    expect((await request(app).delete(`/api/admin/courses/${courseId}`).set('Cookie', cookie)).status).toBe(200);
+    expect((await request(app).delete(`/api/admin/courses/${courseId}`).set('Cookie', cookie)).status).toBe(404);
   });
 
   it('limits failed logins to 5 per 15 minutes with the same general error message', async () => {
