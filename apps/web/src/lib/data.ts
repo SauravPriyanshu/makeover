@@ -1,10 +1,24 @@
-import type { StudioSettings } from '@makeover/shared';
+import type {
+  BeforeAfterLook,
+  BehindBeautyItem,
+  HomeContent,
+  JourneyStep,
+  LookDetailResponse,
+  LookItem,
+  LookListResponse,
+  LookQueryParams,
+  ServiceItem,
+  StudioSettings,
+  TestimonialItem,
+} from '@makeover/shared';
+import { PORTFOLIO_CATEGORIES } from '@makeover/shared';
 
 /**
- * Single source of truth for studio brand & contact details, plus navigation items.
+ * Single source of truth for studio brand & contact details, navigation, and page content.
  *
- * NOTE: Milestone 1 returns clearly marked typed placeholder data.
- * In the API milestone, these functions will fetch from Express without changing any component.
+ * NOTE: Returns clearly marked typed dummy data until the Express API milestone.
+ * Later, these async functions will call Express and no component should need to change.
+ * Dummy reviews and placeholder details must NOT reach the live site.
  */
 
 export const PLACEHOLDER_SETTINGS: StudioSettings = {
@@ -62,8 +76,449 @@ export const PRIMARY_NAV_LINKS: readonly NavLinkItem[] = [
   { label: 'Contact', href: '/contact' },
 ] as const;
 
+/**
+ * DUMMY DATA — covers all 19 studio services from the product brief.
+ * Replace via Express API before production launch.
+ */
+const DUMMY_SERVICES: ServiceItem[] = [
+  {
+    slug: 'bridal',
+    category: 'bridal',
+    name: 'Bridal makeup',
+    summary: 'Balanced, long-wear bridal looks tailored to your outfit, jewellery, and lighting.',
+    includes: ['Skin prep & priming', 'HD or airbrush base', 'Hairstyling', 'Saree or dupatta draping', 'Lashes'],
+    image: null,
+    imageLabel: 'Bridal portrait',
+    href: '/bridal',
+    order: 1,
+    published: true,
+  },
+  {
+    slug: 'engagement',
+    category: 'bridal',
+    name: 'Engagement',
+    summary: 'Soft romantic radiance designed to photograph cleanly in daylight and evening warmth.',
+    includes: ['Skin prep', 'Soft glam or luminous finish', 'Hairstyling', 'Draping'],
+    image: null,
+    imageLabel: 'Engagement look',
+    href: '/bridal#occasions',
+    order: 2,
+    published: true,
+  },
+  {
+    slug: 'reception',
+    category: 'bridal',
+    name: 'Reception',
+    summary: 'Elevated evening definition with sculpted warmth and flash-ready complexion work.',
+    includes: ['Skin prep', 'Long-wear evening base', 'Defined eyes', 'Hairstyling & draping'],
+    image: null,
+    imageLabel: 'Reception evening look',
+    href: '/bridal#occasions',
+    order: 3,
+    published: true,
+  },
+  {
+    slug: 'haldi',
+    category: 'bridal',
+    name: 'Haldi',
+    summary: 'Fresh, breathable skin with sheer coverage built to stay composed outdoors.',
+    includes: ['Hydrating prep', 'Water-resistant sheer base', 'Fresh minimal hair'],
+    image: null,
+    imageLabel: 'Haldi morning look',
+    href: '/bridal#occasions',
+    order: 4,
+    published: true,
+  },
+  {
+    slug: 'mehendi',
+    category: 'bridal',
+    name: 'Mehendi',
+    summary: 'Playful daytime polish that stays light on the skin through hours of celebration.',
+    includes: ['Skin prep', 'Soft sunlit base', 'Breezy braided or open styling'],
+    image: null,
+    imageLabel: 'Mehendi look',
+    href: '/bridal#occasions',
+    order: 5,
+    published: true,
+  },
+  {
+    slug: 'sangeet',
+    category: 'bridal',
+    name: 'Sangeet',
+    summary: 'Dance-proof glamour with expressive eyes, balanced shimmer, and secure hair.',
+    includes: ['Long-wear setting', 'Dimensional eye look', 'Sweat-resistant finish', 'Hairstyling'],
+    image: null,
+    imageLabel: 'Sangeet look',
+    href: '/bridal#occasions',
+    order: 6,
+    published: true,
+  },
+  {
+    slug: 'pre-wedding',
+    category: 'bridal',
+    name: 'Pre-wedding',
+    summary: 'Camera-friendly looks calibrated for outdoor shoots, movement, and outfit changes.',
+    includes: ['Two-look guidance', 'Natural light finish', 'Touch-up tips'],
+    image: null,
+    imageLabel: 'Pre-wedding shoot',
+    href: '/bridal#occasions',
+    order: 7,
+    published: true,
+  },
+  {
+    slug: 'hd',
+    category: 'bridal',
+    name: 'HD makeup',
+    summary: 'Micro-refined brush and sponge work that stays undetectable in close-up photography.',
+    includes: ['Targeted concealing', 'Seamless satin-skin finish', 'Flashback-free setting'],
+    image: null,
+    imageLabel: 'HD finish portrait',
+    href: '/bridal',
+    order: 8,
+    published: true,
+  },
+  {
+    slug: 'airbrush',
+    category: 'bridal',
+    name: 'Airbrush makeup',
+    summary: 'Ultra-fine misted application for weightless, humidity-resistant bridal coverage.',
+    includes: ['Silicone-based fine mist', 'Even tone veil', 'All-day wear prep'],
+    image: null,
+    imageLabel: 'Airbrush finish',
+    href: '/bridal',
+    order: 9,
+    published: true,
+  },
+  {
+    slug: 'party',
+    category: 'party',
+    name: 'Party makeup',
+    summary: 'Polished, effortless looks for wedding guests, cocktail evenings, and family events.',
+    includes: ['Skin prep', 'Custom finish', 'Hairstyling add-on', 'Group bookings welcome'],
+    image: null,
+    imageLabel: 'Party glam portrait',
+    href: '/party',
+    order: 10,
+    published: true,
+  },
+  {
+    slug: 'personal-makeover',
+    category: 'party',
+    name: 'Personal makeover',
+    summary: 'Confidence-first transformations for portraits, milestones, and festive gatherings.',
+    includes: ['Shade matching', 'Natural enhancement', 'Quick everyday wear notes'],
+    image: null,
+    imageLabel: 'Personal makeover',
+    href: '/party',
+    order: 11,
+    published: true,
+  },
+  {
+    slug: 'editorial',
+    category: 'editorial',
+    name: 'Editorial',
+    summary: 'Clean, expressive artistry built for magazines, lookbooks, and creative direction.',
+    includes: ['Moodboard alignment', 'On-set touch-ups', 'Lighting-aware textures'],
+    image: null,
+    imageLabel: 'Editorial frame',
+    href: '/editorial',
+    order: 12,
+    published: true,
+  },
+  {
+    slug: 'fashion',
+    category: 'editorial',
+    name: 'Fashion',
+    summary: 'Runway and campaign beauty supporting silhouettes, fabrics, and brand storytelling.',
+    includes: ['Designer brief review', 'Fast changeovers', 'Full-day call sheet'],
+    image: null,
+    imageLabel: 'Fashion campaign',
+    href: '/editorial',
+    order: 13,
+    published: true,
+  },
+  {
+    slug: 'celebrity',
+    category: 'editorial',
+    name: 'Celebrity',
+    summary: 'Discreet, red-carpet-ready glam with calm turnaround and camera-proof finishes.',
+    includes: ['Private prep setup', 'Press & flash testing', 'Touch-up kit'],
+    image: null,
+    imageLabel: 'Red carpet look',
+    href: '/editorial',
+    order: 14,
+    published: true,
+  },
+  {
+    slug: 'stage',
+    category: 'editorial',
+    name: 'Stage',
+    summary: 'High-impact definition calibrated for distance, spotlights, and live performance.',
+    includes: ['Strong contrast mapping', 'Long-hold setting', 'Performance durability'],
+    image: null,
+    imageLabel: 'Stage makeup',
+    href: '/editorial',
+    order: 15,
+    published: true,
+  },
+  {
+    slug: 'hairstyling',
+    category: 'hair-draping',
+    name: 'Hairstyling',
+    summary: 'Classic buns, textured braids, soft waves, and floral placements built to hold.',
+    includes: ['Face-framing balance', 'Hair prep & extensions pinning', 'Fresh flower placement'],
+    image: null,
+    imageLabel: 'Bridal hairstyling',
+    href: '/party',
+    order: 16,
+    published: true,
+  },
+  {
+    slug: 'saree-draping',
+    category: 'hair-draping',
+    name: 'Saree draping',
+    summary: 'Crisp Kanjeevaram, organza, and bridal veil pleats pinned cleanly for easy movement.',
+    includes: ['Pre-pleating option', 'Secure invisible pinning', 'Jewellery alignment'],
+    image: null,
+    imageLabel: 'Saree draping detail',
+    href: '/party',
+    order: 17,
+    published: true,
+  },
+  {
+    slug: 'skin-prep',
+    category: 'hair-draping',
+    name: 'Skin prep',
+    summary: 'Thoughtful hydration, soothing care, and texture balancing before every application.',
+    includes: ['Skin-type assessment', 'Barrier-calm hydration', 'Targeted primers'],
+    image: null,
+    imageLabel: 'Skin prep ritual',
+    href: '/about',
+    order: 18,
+    published: true,
+  },
+  {
+    slug: 'classes',
+    category: 'academy',
+    name: 'Makeup classes',
+    summary: 'Small-batch, hands-on workshops covering self-grooming and pro bridal foundations.',
+    includes: ['Skin prep & undertones', 'Base, eyes & lips', 'Live practice & feedback'],
+    image: null,
+    imageLabel: 'Academy workshop',
+    href: '/academy',
+    order: 19,
+    published: true,
+  },
+];
+
+const DUMMY_BEFORE_AFTER: BeforeAfterLook[] = [
+  {
+    id: 'ba-bridal-rose',
+    slug: 'soft-rose-kanjeevaram-bride',
+    title: 'Soft rose Kanjeevaram',
+    occasion: 'Bridal',
+    finish: 'Luminous HD',
+    hair: 'Classic low bun',
+    note: 'Kept freckles softly visible while lifting warmth around the eyes and cheeks to pair with temple gold.',
+    beforeImage: null,
+    afterImage: null,
+    beforeLabel: 'Before · Bare prepped skin',
+    afterLabel: 'After · Soft rose bridal finish',
+    beforeAlt: 'Before placeholder for soft rose Kanjeevaram bridal transformation',
+    afterAlt: 'After placeholder for soft rose Kanjeevaram bridal transformation',
+  },
+  {
+    id: 'ba-reception-velvet',
+    slug: 'espresso-velvet-reception',
+    title: 'Espresso velvet reception',
+    occasion: 'Reception',
+    finish: 'Satin airbrush',
+    hair: 'Sculpted waves',
+    note: 'Smoked cocoa liner and neutral rose lips engineered for warm evening lighting and camera flash.',
+    beforeImage: null,
+    afterImage: null,
+    beforeLabel: 'Before · Prepped canvas',
+    afterLabel: 'After · Satin reception finish',
+    beforeAlt: 'Before placeholder for espresso velvet reception look',
+    afterAlt: 'After placeholder for espresso velvet reception look',
+  },
+  {
+    id: 'ba-haldi-sunlit',
+    slug: 'sunlit-dewy-haldi',
+    title: 'Sunlit dewy haldi',
+    occasion: 'Haldi',
+    finish: 'Sheer breathable',
+    hair: 'Half-up jasmine',
+    note: 'Weightless skin tint with apricot cream blush so outdoor daylight reads fresh, never heavy.',
+    beforeImage: null,
+    afterImage: null,
+    beforeLabel: 'Before · Hydrated morning skin',
+    afterLabel: 'After · Sheer dewy haldi finish',
+    beforeAlt: 'Before placeholder for sunlit dewy haldi look',
+    afterAlt: 'After placeholder for sunlit dewy haldi look',
+  },
+];
+
+const DUMMY_JOURNEY_STEPS: JourneyStep[] = [
+  {
+    id: 'beginning',
+    stepNumber: '01',
+    title: 'Beginning',
+    subtitle: 'Understanding you first',
+    description:
+      'Every look begins with a calm conversation about your outfit, lighting, comfort level, and the features you love most.',
+    image: null,
+    imageLabel: 'Consultation & mood notes',
+    alt: 'Placeholder frame for consultation and look planning',
+  },
+  {
+    id: 'artistry',
+    stepNumber: '02',
+    title: 'Artistry',
+    subtitle: 'Skin prep & quiet precision',
+    description:
+      'Thoughtful hydration, undertone-true layers, and breathable textures applied unhurriedly so your makeup moves like skin.',
+    image: null,
+    imageLabel: 'Brushwork & skin prep',
+    alt: 'Placeholder frame for skin preparation and artistry process',
+  },
+  {
+    id: 'transformation',
+    stepNumber: '03',
+    title: 'Transformation',
+    subtitle: 'Hair, drape & harmony',
+    description:
+      'Hairstyling, flowers, saree pleats, and jewellery are balanced together in the mirror until nothing feels overdone.',
+    image: null,
+    imageLabel: 'Hair & drape balance',
+    alt: 'Placeholder frame for hairstyling and saree draping finish',
+  },
+  {
+    id: 'your-day',
+    stepNumber: '04',
+    title: 'Your day',
+    subtitle: 'Stepping out feeling like you',
+    description:
+      'Built for real emotion, bright sunlight, late-night dancing, and photographs you will still love decades from now.',
+    image: null,
+    imageLabel: 'Finished bridal portrait',
+    alt: 'Placeholder frame for finished celebration portrait',
+  },
+];
+
+const DUMMY_BEHIND_BEAUTY: BehindBeautyItem[] = [
+  {
+    id: 'bb-kit',
+    title: 'Thoughtful skin-first kit',
+    caption: 'Calm hydration and shade-flexible formulas chosen for Indian undertones and humidity.',
+    image: null,
+    imageLabel: 'Curated studio kit',
+    alt: 'Placeholder frame for studio makeup kit flatlay',
+    aspect: 'landscape',
+    arched: false,
+  },
+  {
+    id: 'bb-chair',
+    title: 'Unhurried bridal mornings',
+    caption: 'Quiet energy behind the chair so getting ready feels restorative instead of rushed.',
+    image: null,
+    imageLabel: 'Studio morning light',
+    alt: 'Placeholder frame for calm studio morning scene',
+    aspect: 'portrait',
+    arched: true,
+  },
+  {
+    id: 'bb-detail',
+    title: 'Texture & close-up restraint',
+    caption: 'Every blend checked in natural window light so portraits feel luminous up close.',
+    image: null,
+    imageLabel: 'Finishing detail',
+    alt: 'Placeholder frame for close-up brushwork detail',
+    aspect: 'square',
+    arched: false,
+  },
+];
+
+/**
+ * DUMMY TESTIMONIALS — clearly flagged `isDummy: true`.
+ * Never publish dummy reviews to the live site.
+ */
+const DUMMY_TESTIMONIALS: TestimonialItem[] = [
+  {
+    id: 't-placeholder-1',
+    name: 'Placeholder bride story',
+    occasion: 'Bridal · Sample copy',
+    quote:
+      'I wanted to look unmistakably like myself in my wedding photos. The prep felt calm from the first minute, and the finish held effortlessly past midnight.',
+    image: null,
+    imageLabel: 'Bride portrait (consent pending)',
+    consentConfirmed: false,
+    published: false,
+    isDummy: true,
+  },
+  {
+    id: 't-placeholder-2',
+    name: 'Placeholder reception note',
+    occasion: 'Reception · Sample copy',
+    quote:
+      'Every step from skin hydration to saree draping was so considered. Guests kept telling me my skin looked glowing rather than heavily made up.',
+    image: null,
+    imageLabel: 'Reception portrait (consent pending)',
+    consentConfirmed: false,
+    published: false,
+    isDummy: true,
+  },
+  {
+    id: 't-placeholder-3',
+    name: 'Placeholder student note',
+    occasion: 'Academy · Sample copy',
+    quote:
+      'The small batch meant I got direct feedback on undertones and blending every single day. I left feeling genuinely confident working on real clients.',
+    image: null,
+    imageLabel: 'Student work (consent pending)',
+    consentConfirmed: false,
+    published: false,
+    isDummy: true,
+  },
+];
+
+export const PLACEHOLDER_HOME_CONTENT: HomeContent = {
+  hero: {
+    eyebrow: 'Bengaluru · Bridal, editorial & academy',
+    headline: 'Beauty that feels like you.',
+    lead: 'Calm, skin-first artistry for weddings, celebrations, editorial shoots, and hands-on classes.',
+    primaryCta: { label: 'Book your date', href: '/contact' },
+    secondaryCta: { label: 'Explore the looks', href: '/portfolio' },
+    image: null,
+    imageLabel: 'Signature bridal portrait',
+    imageAlt: 'Signature arched portrait frame for Aanya Rao Makeup Studio',
+    captionTitle: 'Skin-first finish',
+    captionBody: 'Breathable HD & airbrush artistry crafted for Indian undertones and long days.',
+    pillars: ['Bridal & pre-wedding', 'Party, hair & draping', 'Editorial & academy'],
+  },
+  services: DUMMY_SERVICES,
+  beforeAfterLooks: DUMMY_BEFORE_AFTER,
+  journeySteps: DUMMY_JOURNEY_STEPS,
+  behindBeauty: DUMMY_BEHIND_BEAUTY,
+  testimonials: DUMMY_TESTIMONIALS,
+  bookingBand: {
+    eyebrow: 'Enquire for your date',
+    headline: 'Let us plan a look that feels effortlessly yours.',
+    body: 'Share your event date, venue, and preferred finish to check availability. Enquiries are personally reviewed—dates are confirmed only after a direct conversation.',
+    primaryCta: { label: 'Book your date', href: '/contact' },
+    whatsappLabel: 'Ask on WhatsApp',
+    whatsappMessage:
+      'Hello Aanya Rao Makeup Studio, I would like to check availability for an upcoming date.',
+    note: 'Response typically within 24 hours · Tue–Sun, IST',
+  },
+};
+
 export async function getStudioSettings(): Promise<StudioSettings> {
   return PLACEHOLDER_SETTINGS;
+}
+
+export async function getHomeContent(): Promise<HomeContent> {
+  return PLACEHOLDER_HOME_CONTENT;
 }
 
 export function getServiceNavItems(): readonly NavServiceItem[] {
@@ -72,4 +527,442 @@ export function getServiceNavItems(): readonly NavServiceItem[] {
 
 export function getPrimaryNavLinks(): readonly NavLinkItem[] {
   return PRIMARY_NAV_LINKS;
+}
+
+/**
+ * DUMMY PORTFOLIO LOOKS — clearly marked placeholder records.
+ * Replace via Express API (`GET /api/looks`, `GET /api/looks/:slug`) in the API milestone.
+ * No remote stock photos are used; MediaFrame displays champagne placeholder frames until real photos arrive.
+ */
+const DUMMY_LOOKS: LookItem[] = [
+  {
+    id: 'look-01',
+    slug: 'soft-rose-kanjeevaram-bride',
+    title: 'Soft rose Kanjeevaram',
+    image: null,
+    beforeImage: null,
+    imageLabel: 'Bridal · Soft rose Kanjeevaram',
+    beforeLabel: 'Before · Bare prepped skin',
+    alt: 'Placeholder frame for soft rose Kanjeevaram bridal look',
+    beforeAlt: 'Before placeholder for soft rose Kanjeevaram bridal look',
+    aspect: 'portrait',
+    categories: ['bridal'],
+    occasions: ['Bridal', 'Muhurtham'],
+    style: 'Timeless classic',
+    finish: 'Luminous HD',
+    hair: 'Classic low bun',
+    note: 'Kept natural skin texture softly visible while warming the cheeks and eyes in dusty rose and bronze to balance temple gold jewellery.',
+    hotspots: [
+      { id: 'h1', x: 52, y: 34, label: 'Soft kohl & bronze lid', text: 'Diffused espresso liner tightly smudged along the lash line for quiet definition.' },
+      { id: 'h2', x: 40, y: 49, label: 'Skin-first HD base', text: 'Sheer layers built only where redness appears so daylight portraits stay breathable.' },
+      { id: 'h3', x: 54, y: 62, label: 'Muted rose lip', text: 'Warm rose-brown satin finish designed to fade evenly over long ceremonies.' },
+    ],
+    featured: true,
+    published: true,
+    consentConfirmed: true,
+    createdAt: '2026-11-18',
+    isDummy: true,
+  },
+  {
+    id: 'look-02',
+    slug: 'espresso-velvet-reception',
+    title: 'Espresso velvet reception',
+    image: null,
+    beforeImage: null,
+    imageLabel: 'Reception · Espresso velvet',
+    beforeLabel: 'Before · Prepped evening canvas',
+    alt: 'Placeholder frame for espresso velvet reception look',
+    beforeAlt: 'Before placeholder for espresso velvet reception look',
+    aspect: 'editorial',
+    categories: ['reception', 'bridal'],
+    occasions: ['Reception'],
+    style: 'Soft glam',
+    finish: 'Satin airbrush',
+    hair: 'Sculpted waves',
+    note: 'Smoked cocoa eyes paired with champagne inner-corner light and neutral rose lips engineered for evening lamps and flash photography.',
+    hotspots: [
+      { id: 'h1', x: 48, y: 33, label: 'Velvet cocoa eye', text: 'Matte espresso blended outward with a sheer champagne sheen at the centre.' },
+      { id: 'h2', x: 61, y: 47, label: 'Airbrush satin veil', text: 'Humidity-resistant micro-mist finish that prevents shine under stage lights.' },
+      { id: 'h3', x: 49, y: 60, label: 'Neutral plum-rose lip', text: 'Long-wear lip stain softened with a subtle hydrating balm at the centre.' },
+    ],
+    featured: true,
+    published: true,
+    consentConfirmed: true,
+    createdAt: '2026-11-12',
+    isDummy: true,
+  },
+  {
+    id: 'look-03',
+    slug: 'sunlit-dewy-haldi',
+    title: 'Sunlit dewy haldi',
+    image: null,
+    beforeImage: null,
+    imageLabel: 'Haldi · Sunlit dewy',
+    beforeLabel: 'Before · Hydrated morning skin',
+    alt: 'Placeholder frame for sunlit dewy haldi look',
+    beforeAlt: 'Before placeholder for sunlit dewy haldi look',
+    aspect: 'square',
+    categories: ['haldi'],
+    occasions: ['Haldi'],
+    style: 'Fresh & minimal',
+    finish: 'Sheer breathable',
+    hair: 'Half-up jasmine',
+    note: 'Featherlight skin tint, brushed-up brows, and apricot cream blush built to stay fresh through outdoor daylight and marigold petals.',
+    hotspots: [
+      { id: 'h1', x: 50, y: 29, label: 'Feathered brows', text: 'Lightly lifted clear gel holds shape without sharp drawn edges.' },
+      { id: 'h2', x: 37, y: 50, label: 'Apricot cream blush', text: 'Tinted high across the apples for a natural sunlit warmth.' },
+    ],
+    featured: true,
+    published: true,
+    consentConfirmed: true,
+    createdAt: '2026-11-05',
+    isDummy: true,
+  },
+  {
+    id: 'look-04',
+    slug: 'ivory-organza-engagement',
+    title: 'Ivory organza engagement',
+    image: null,
+    beforeImage: null,
+    imageLabel: 'Engagement · Ivory organza',
+    beforeLabel: null,
+    alt: 'Placeholder frame for ivory organza engagement look',
+    beforeAlt: null,
+    aspect: 'portrait',
+    categories: ['engagement'],
+    occasions: ['Engagement'],
+    style: 'Romantic minimal',
+    finish: 'Dewy HD',
+    hair: 'Loose low chignon',
+    note: 'Soft petal blush, curled lashes without heavy volume, and a sheer mauve lip complementing pastel ivory embroidery.',
+    hotspots: [
+      { id: 'h1', x: 53, y: 36, label: 'Wispy individual lashes', text: 'Placed selectively at outer corners to lift the eye naturally.' },
+      { id: 'h2', x: 47, y: 63, label: 'Petal gloss finish', text: 'Non-sticky tinted balm echoing the pastel saree border.' },
+    ],
+    featured: true,
+    published: true,
+    consentConfirmed: true,
+    createdAt: '2026-10-28',
+    isDummy: true,
+  },
+  {
+    id: 'look-05',
+    slug: 'sage-courtyard-mehendi',
+    title: 'Sage courtyard mehendi',
+    image: null,
+    beforeImage: null,
+    imageLabel: 'Mehendi · Sage courtyard',
+    beforeLabel: null,
+    alt: 'Placeholder frame for sage courtyard mehendi look',
+    beforeAlt: null,
+    aspect: 'landscape',
+    categories: ['mehendi'],
+    occasions: ['Mehendi'],
+    style: 'Playful fresh',
+    finish: 'Satin skin tint',
+    hair: 'Textured floral braid',
+    note: 'Terracotta cream cheeks and soft olive-gold lid shimmer designed for bright garden afternoons.',
+    hotspots: [
+      { id: 'h1', x: 46, y: 34, label: 'Soft gold wash', text: 'Finger-pressed shimmer across the lid for effortless daylight reflection.' },
+    ],
+    featured: false,
+    published: true,
+    consentConfirmed: true,
+    createdAt: '2026-10-20',
+    isDummy: true,
+  },
+  {
+    id: 'look-06',
+    slug: 'champagne-shimmer-sangeet',
+    title: 'Champagne shimmer sangeet',
+    image: null,
+    beforeImage: null,
+    imageLabel: 'Sangeet · Champagne shimmer',
+    beforeLabel: 'Before · Bare prepped skin',
+    alt: 'Placeholder frame for champagne shimmer sangeet look',
+    beforeAlt: 'Before placeholder for champagne shimmer sangeet look',
+    aspect: 'editorial',
+    categories: ['sangeet', 'party'],
+    occasions: ['Sangeet', 'Cocktail'],
+    style: 'Elevated glam',
+    finish: 'Long-wear matte-satin',
+    hair: 'High ponytail waves',
+    note: 'Sweat-resistant evening base locked lightly around the T-zone with luminous champagne lids that catch dance-floor light.',
+    hotspots: [
+      { id: 'h1', x: 52, y: 35, label: 'Champagne foil lid', text: 'Pressed finely so shimmer reads liquid rather than glittery.' },
+      { id: 'h2', x: 41, y: 51, label: 'Dance-proof setting', text: 'Targeted translucent lock keeps cheekbones dewy without transferring.' },
+    ],
+    featured: true,
+    published: true,
+    consentConfirmed: true,
+    createdAt: '2026-10-14',
+    isDummy: true,
+  },
+  {
+    id: 'look-07',
+    slug: 'heritage-sindoor-bridal',
+    title: 'Heritage sindoor bridal',
+    image: null,
+    beforeImage: null,
+    imageLabel: 'Bridal · Heritage sindoor',
+    beforeLabel: null,
+    alt: 'Placeholder frame for heritage sindoor bridal look',
+    beforeAlt: null,
+    aspect: 'portrait',
+    categories: ['bridal'],
+    occasions: ['Bridal'],
+    style: 'Traditional regal',
+    finish: 'Velvet matte HD',
+    hair: 'Classic gajra bun',
+    note: 'Classic crimson lip paired with clean sculpted skin and a fine winged liner honoring traditional bridal silhouettes.',
+    hotspots: [
+      { id: 'h1', x: 51, y: 61, label: 'Classic crimson lip', text: 'Warm blue-red balance that brightens gold jewellery and vermilion tones.' },
+      { id: 'h2', x: 46, y: 33, label: 'Precision gel wing', text: 'Fine tight-lined shape calibrated to open downturned eyes gently.' },
+    ],
+    featured: false,
+    published: true,
+    consentConfirmed: true,
+    createdAt: '2026-10-02',
+    isDummy: true,
+  },
+  {
+    id: 'look-08',
+    slug: 'quiet-linen-editorial',
+    title: 'Quiet linen editorial',
+    image: null,
+    beforeImage: null,
+    imageLabel: 'Editorial · Quiet linen',
+    beforeLabel: null,
+    alt: 'Placeholder frame for quiet linen editorial campaign look',
+    beforeAlt: null,
+    aspect: 'editorial',
+    categories: ['editorial'],
+    occasions: ['Editorial'],
+    style: 'Clean editorial',
+    finish: 'Second-skin raw',
+    hair: 'Slick low knot',
+    note: 'Barely-there sculpting and balm-sheen cheekbones created for a monochrome resortwear lookbook.',
+    hotspots: [
+      { id: 'h1', x: 45, y: 45, label: 'Unpowdered skin highlight', text: 'Clear peptide balm tapped only along upper cheekbones for filmic texture.' },
+    ],
+    featured: true,
+    published: true,
+    consentConfirmed: true,
+    createdAt: '2026-09-25',
+    isDummy: true,
+  },
+  {
+    id: 'look-09',
+    slug: 'candlelit-guest-makeover',
+    title: 'Candlelit guest makeover',
+    image: null,
+    beforeImage: null,
+    imageLabel: 'Party · Candlelit guest',
+    beforeLabel: null,
+    alt: 'Placeholder frame for candlelit wedding guest party look',
+    beforeAlt: null,
+    aspect: 'square',
+    categories: ['party'],
+    occasions: ['Party', 'Reception'],
+    style: 'Polished natural',
+    finish: 'Soft radiant HD',
+    hair: 'Bouncy blowout',
+    note: 'Warm bronze wash across the eyes and neutral chai lips tailored for effortless family celebrations.',
+    hotspots: [
+      { id: 'h1', x: 54, y: 60, label: 'Warm chai lip', text: 'Soft matte comfort formula built for long dinners.' },
+    ],
+    featured: false,
+    published: true,
+    consentConfirmed: true,
+    createdAt: '2026-09-19',
+    isDummy: true,
+  },
+  {
+    id: 'look-10',
+    slug: 'monsoon-silk-bridal',
+    title: 'Monsoon silk bridal',
+    image: null,
+    beforeImage: null,
+    imageLabel: 'Bridal · Monsoon silk',
+    beforeLabel: null,
+    alt: 'Placeholder frame for monsoon silk bridal look',
+    beforeAlt: null,
+    aspect: 'portrait',
+    categories: ['bridal', 'reception'],
+    occasions: ['Bridal', 'Muhurtham'],
+    style: 'Modern classic',
+    finish: 'Airbrush humidity-lock',
+    hair: 'Braided low bun',
+    note: 'Engineered specifically for coastal humidity using ultra-thin waterproof prep and softly muted rosewood tones.',
+    hotspots: [
+      { id: 'h1', x: 48, y: 48, label: 'Humidity-lock base', text: 'Waterproof barrier prep underneath breathable airbrush layers.' },
+    ],
+    featured: false,
+    published: true,
+    consentConfirmed: true,
+    createdAt: '2026-09-08',
+    isDummy: true,
+  },
+  {
+    id: 'look-11',
+    slug: 'sculpted-bronze-campaign',
+    title: 'Sculpted bronze campaign',
+    image: null,
+    beforeImage: null,
+    imageLabel: 'Editorial · Sculpted bronze',
+    beforeLabel: null,
+    alt: 'Placeholder frame for sculpted bronze fashion campaign look',
+    beforeAlt: null,
+    aspect: 'landscape',
+    categories: ['editorial'],
+    occasions: ['Editorial'],
+    style: 'Monochrome editorial',
+    finish: 'Velvet luminous',
+    hair: 'Brushed-back texture',
+    note: 'Single-family cocoa and bronze tones sweeping eyes, temples, and lips for warm studio strobes.',
+    hotspots: [
+      { id: 'h1', x: 52, y: 38, label: 'Draped bronze contour', text: 'Blended seamlessly from crease through temples for architectural shape.' },
+    ],
+    featured: false,
+    published: true,
+    consentConfirmed: true,
+    createdAt: '2026-08-30',
+    isDummy: true,
+  },
+  {
+    id: 'look-12',
+    slug: 'pastel-pearl-engagement',
+    title: 'Pastel pearl engagement',
+    image: null,
+    beforeImage: null,
+    imageLabel: 'Engagement · Pastel pearl',
+    beforeLabel: null,
+    alt: 'Placeholder frame for pastel pearl engagement look',
+    beforeAlt: null,
+    aspect: 'portrait',
+    categories: ['engagement', 'party'],
+    occasions: ['Engagement', 'Party'],
+    style: 'Soft romantic',
+    finish: 'Pearl-glow HD',
+    hair: 'Soft half-up curls',
+    note: 'Opalescent inner eye glow with rose-quartz blush balanced against pearl drop earrings and sheer tulle.',
+    hotspots: [
+      { id: 'h1', x: 47, y: 35, label: 'Pearl inner corner', text: 'Finely milled champagne shimmer that catches soft twilight.' },
+      { id: 'h2', x: 56, y: 50, label: 'Rose-quartz veil', text: 'Sheer liquid blush layered over luminous skin tint.' },
+    ],
+    featured: false,
+    published: true,
+    consentConfirmed: true,
+    createdAt: '2026-08-18',
+    isDummy: true,
+  },
+];
+
+function matchesSearch(look: LookItem, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const haystack = [
+    look.title,
+    look.style,
+    look.finish,
+    look.hair,
+    look.note,
+    ...look.categories,
+    ...look.occasions,
+  ]
+    .join(' ')
+    .toLowerCase();
+  return haystack.includes(q);
+}
+
+function sortLooks(looks: LookItem[], sort: LookQueryParams['sort']): LookItem[] {
+  const copy = [...looks];
+  switch (sort) {
+    case 'newest':
+      return copy.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    case 'title':
+      return copy.sort((a, b) => a.title.localeCompare(b.title));
+    case 'featured':
+    default:
+      return copy.sort((a, b) => {
+        if (a.featured !== b.featured) return a.featured ? -1 : 1;
+        return b.createdAt.localeCompare(a.createdAt);
+      });
+  }
+}
+
+export async function getLooks(params: LookQueryParams = {}): Promise<LookListResponse> {
+  const category = params.category?.trim() || 'all';
+  const search = params.search?.trim() || '';
+  const sort = params.sort ?? 'featured';
+  const pageSize = params.pageSize ?? 6;
+  const page = Math.max(1, params.page ?? 1);
+
+  const published = DUMMY_LOOKS.filter((item) => item.published && item.consentConfirmed);
+  const searchMatched = published.filter((item) => matchesSearch(item, search));
+
+  const counts: Record<string, number> = { all: searchMatched.length };
+  for (const cat of PORTFOLIO_CATEGORIES) {
+    if (cat.slug === 'all') continue;
+    counts[cat.slug] = searchMatched.filter((item) => item.categories.includes(cat.slug)).length;
+  }
+
+  const filtered =
+    category === 'all'
+      ? searchMatched
+      : searchMatched.filter((item) => item.categories.includes(category));
+
+  const sorted = sortLooks(filtered, sort);
+  const end = page * pageSize;
+  const items = sorted.slice(0, end);
+
+  return {
+    items,
+    total: sorted.length,
+    page,
+    pageSize,
+    hasMore: end < sorted.length,
+    counts,
+  };
+}
+
+export async function getLookBySlug(slug: string): Promise<LookDetailResponse | null> {
+  const published = sortLooks(
+    DUMMY_LOOKS.filter((item) => item.published && item.consentConfirmed),
+    'featured',
+  );
+  const idx = published.findIndex((item) => item.slug === slug);
+  if (idx === -1) return null;
+  const look = published[idx];
+  if (!look) return null;
+
+  const prevSlug = published[(idx - 1 + published.length) % published.length]?.slug ?? null;
+  const nextSlug = published[(idx + 1) % published.length]?.slug ?? null;
+
+  const related = published
+    .filter(
+      (item) =>
+        item.slug !== look.slug &&
+        (item.categories.some((c) => look.categories.includes(c)) || item.finish === look.finish),
+    )
+    .slice(0, 3);
+
+  return {
+    look,
+    related,
+    prevSlug,
+    nextSlug,
+  };
+}
+
+export async function getAllPublishedLooks(): Promise<LookItem[]> {
+  return sortLooks(
+    DUMMY_LOOKS.filter((item) => item.published && item.consentConfirmed),
+    'featured',
+  );
+}
+
+export async function getLooksByIds(ids: readonly string[]): Promise<LookItem[]> {
+  const idSet = new Set(ids);
+  return DUMMY_LOOKS.filter((item) => idSet.has(item.id) && item.published);
 }
