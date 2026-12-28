@@ -2,11 +2,16 @@
 
 import React, { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import gsap from 'gsap';
+import { Flip } from 'gsap/Flip';
+import { useGSAP } from '@gsap/react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import type { LookListResponse, LookSort } from '@makeover/shared';
 import { PORTFOLIO_CATEGORIES } from '@makeover/shared';
 import { Button, Chip, EmptyState, FormField } from '@/components/ui';
-import { LookCard } from './LookCard';
+import { LookCard, type LookCardOriginRect } from './LookCard';
+
+gsap.registerPlugin(Flip, useGSAP);
 
 const SCROLL_KEY = 'aanya_portfolio_scroll';
 
@@ -30,6 +35,8 @@ export function PortfolioBrowser({
   const [searchState, setSearchState] = useState({ source: activeSearch, draft: activeSearch });
   const searchDraft = searchState.source === activeSearch ? searchState.draft : activeSearch;
   const debounceRef = useRef<number | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const flipStateRef = useRef<Flip.FlipState | null>(null);
 
   // Restore saved scroll position when returning to /portfolio via Back
   useEffect(() => {
@@ -48,6 +55,44 @@ export function PortfolioBrowser({
       // Ignore storage access errors.
     }
   }, []);
+
+  // Animate filtered cards smoothly into their new CSS grid slots via GSAP Flip.
+  const itemKey = data.items.map((item) => item.id).join(',');
+  useGSAP(
+    () => {
+      const state = flipStateRef.current;
+      if (!state || !gridRef.current) return;
+      flipStateRef.current = null;
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      Flip.from(state, {
+        targets: gridRef.current.querySelectorAll('[data-flip-id]'),
+        duration: 0.55,
+        ease: 'power3.inOut',
+        stagger: 0.025,
+        scale: false,
+        onEnter: (elements) =>
+          gsap.fromTo(
+            elements,
+            { opacity: 0, scale: 0.96 },
+            { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out', clearProps: 'transform' },
+          ),
+        onLeave: (elements) =>
+          gsap.to(elements, { opacity: 0, scale: 0.96, duration: 0.25, ease: 'power2.in' }),
+      });
+    },
+    { scope: gridRef, dependencies: [itemKey] },
+  );
+
+  function captureFlipState() {
+    if (!gridRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cards = gridRef.current.querySelectorAll('[data-flip-id]');
+    if (cards.length > 0) {
+      flipStateRef.current = Flip.getState(cards);
+    }
+  }
 
   function buildUrl(overrides: {
     category?: string;
@@ -74,6 +119,7 @@ export function PortfolioBrowser({
     overrides: { category?: string; q?: string; sort?: LookSort; page?: number },
     mode: 'push' | 'replace' = 'push',
   ) {
+    captureFlipState();
     const nextUrl = buildUrl(overrides);
     startTransition(() => {
       if (mode === 'replace') {
@@ -97,12 +143,13 @@ export function PortfolioBrowser({
     updateQuery({ category: 'all', q: '', sort: 'featured', page: 1 }, 'push');
   }
 
-  function handleOpenCard(slug: string) {
+  function handleOpenCard(slug: string, originRect: LookCardOriginRect) {
     try {
       const payload = {
         url: `${window.location.pathname}${window.location.search}`,
         y: window.scrollY,
         slug,
+        originRect,
       };
       window.sessionStorage.setItem(SCROLL_KEY, JSON.stringify(payload));
     } catch {
@@ -212,7 +259,7 @@ export function PortfolioBrowser({
         </div>
       </div>
 
-      {/* Masonry grid or empty state */}
+      {/* 3:4 CSS grid — middle column shifted down 48px on desktop using position: relative; top */}
       {data.items.length === 0 ? (
         <EmptyState
           icon={<SlidersHorizontal className="h-6 w-6" strokeWidth={1.5} />}
@@ -226,18 +273,20 @@ export function PortfolioBrowser({
         />
       ) : (
         <div
+          ref={gridRef}
           className={
             isPending
-              ? 'columns-1 gap-6 space-y-6 opacity-70 transition-opacity sm:columns-2 lg:columns-3'
-              : 'columns-1 gap-6 space-y-6 transition-opacity sm:columns-2 lg:columns-3'
+              ? 'grid grid-cols-1 gap-6 opacity-75 transition-opacity sm:grid-cols-2 lg:grid-cols-3 lg:gap-8 lg:pb-12'
+              : 'grid grid-cols-1 gap-6 transition-opacity sm:grid-cols-2 lg:grid-cols-3 lg:gap-8 lg:pb-12'
           }
         >
           {data.items.map((look, index) => (
             <LookCard
               key={look.id}
               look={look}
-              priority={index < 2}
+              priority={index < 3}
               onOpen={handleOpenCard}
+              className="lg:[&:nth-child(3n+2)]:relative lg:[&:nth-child(3n+2)]:top-12"
             />
           ))}
         </div>

@@ -73,7 +73,7 @@ export function LookDetailView({
       {/* Main split */}
       <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Media column */}
-        <div className="space-y-4 lg:col-span-6">
+        <div data-lightbox-media="true" className="space-y-4 lg:col-span-6">
           {hasBeforeAfter && (
             <div role="tablist" aria-label="Look view mode" className="inline-flex gap-2">
               <button
@@ -131,7 +131,7 @@ export function LookDetailView({
         </div>
 
         {/* Details column */}
-        <div className="space-y-6 lg:col-span-6">
+        <div data-lightbox-details="true" className="space-y-6 lg:col-span-6">
           <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
               {look.occasions.map((occasion) => (
@@ -156,7 +156,14 @@ export function LookDetailView({
           <div className="h-px w-14 bg-bronze" aria-hidden="true" />
 
           {/* Metadata grid */}
-          <dl className="grid grid-cols-2 gap-4 rounded-[var(--radius-card)] border border-sand bg-ivory/75 p-5 text-sm sm:grid-cols-3">
+          <dl
+            className={cn(
+              'grid grid-cols-2 gap-4 text-sm sm:grid-cols-3',
+              mode === 'modal'
+                ? 'border-y border-sand py-5'
+                : 'rounded-[var(--radius-card)] border border-sand bg-ivory/75 p-5',
+            )}
+          >
             <div className="space-y-1">
               <dt className="text-xs font-medium tracking-[0.06em] uppercase text-bronze-deep">
                 Style

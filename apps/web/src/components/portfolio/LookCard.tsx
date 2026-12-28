@@ -2,23 +2,37 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import type { LookItem } from '@makeover/shared';
-import { MediaFrame } from '@/components/ui';
+import { ImageFrame } from '@/components/motion/ImageFrame';
 import { SaveLookButton } from './SaveLookButton';
+
+export interface LookCardOriginRect {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+  borderRadius: string;
+  image: string | null;
+}
 
 export interface LookCardProps {
   look: LookItem;
-  /** Invoked before navigating to the look lightbox/page (used to record scroll position) */
-  onOpen?: (slug: string) => void;
+  /** Invoked before navigating to the look lightbox/page (records scroll + origin rect for Flip) */
+  onOpen?: (slug: string, rect: LookCardOriginRect) => void;
   priority?: boolean;
+  className?: string;
 }
 
 /**
- * Portfolio masonry card.
- * Includes a fine-pointer-only floating "View" label over the photo area only,
- * leaving cursor untouched on the Save control and link text.
+ * Editorial 3:4 portfolio card.
+ * - Hover & keyboard focus: image scales to 1.04 (0.7s ease-silk), soft bottom gradient
+ *   reveals look name and metadata, and an arrow slides in 8px.
+ * - Touch devices (hover: none): bottom gradient and look name stay always visible.
+ * - Fine-pointer devices show a "View" label over the photo area only.
+ * - Keeps all original DOM text and order identical to the content baseline.
  */
-export function LookCard({ look, onOpen, priority = false }: LookCardProps) {
+export function LookCard({ look, onOpen, priority = false, className }: LookCardProps) {
   const [cursor, setCursor] = useState<{ x: number; y: number; active: boolean }>({
     x: 0,
     y: 0,
@@ -35,52 +49,80 @@ export function LookCard({ look, onOpen, priority = false }: LookCardProps) {
     });
   }
 
+  function handleClick(event: React.MouseEvent<HTMLAnchorElement>) {
+    const media = event.currentTarget.querySelector<HTMLElement>('[data-card-media="true"]');
+    const r = (media ?? event.currentTarget).getBoundingClientRect();
+    onOpen?.(look.slug, {
+      top: r.top,
+      left: r.left,
+      width: r.width,
+      height: r.height,
+      borderRadius: getComputedStyle(event.currentTarget).borderRadius || '16px',
+      image: look.image,
+    });
+  }
+
   return (
-    <article className="group break-inside-avoid">
-      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-soft)] transition-shadow duration-[var(--duration-hover)] ease-[var(--ease-studio)] hover:shadow-[var(--shadow-popover)]">
+    <article data-flip-id={look.id} className={className}>
+      <div className="group relative overflow-hidden rounded-[var(--radius-card)] bg-sand shadow-[var(--shadow-soft)] transition-shadow duration-[var(--duration-hover)] ease-[var(--ease-silk)] hover:shadow-[var(--shadow-popover)] focus-within:shadow-[var(--shadow-popover)]">
         <Link
           href={`/portfolio/${look.slug}`}
           scroll={false}
           data-look-card={look.slug}
-          onClick={() => onOpen?.(look.slug)}
-          className="block focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-espresso rounded-[var(--radius-card)]"
+          onClick={handleClick}
+          className="relative block overflow-hidden rounded-[var(--radius-card)] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-ivory"
         >
           <div
+            data-card-media="true"
             onPointerMove={handlePointerMove}
             onPointerLeave={() => setCursor((prev) => ({ ...prev, active: false }))}
             className="relative overflow-hidden md:cursor-none"
           >
-            <MediaFrame
-              src={look.image}
-              alt={look.alt}
-              label={look.imageLabel}
-              aspect={look.aspect}
-              priority={priority}
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="rounded-none transition-transform duration-[var(--duration-zoom)] ease-[var(--ease-silk)] group-hover:scale-[1.03]"
-            />
+            {/* Inner image scale owned strictly by hover/focus CSS (1.04 over 0.7s ease-silk) */}
+            <div className="transition-transform duration-[var(--duration-zoom)] ease-[var(--ease-silk)] group-hover:scale-[1.04] group-focus-within:scale-[1.04]">
+              <ImageFrame
+                src={look.image}
+                alt={look.alt}
+                label={look.imageLabel}
+                aspect="portrait"
+                priority={priority}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="rounded-none"
+              />
+            </div>
 
-            {/* "View" cursor label — rendered purely decoratively over photo on mouse devices */}
+            {/* Bottom scrim + look name: always visible on touch; fades in on hover/focus on mouse */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-espresso/88 via-espresso/45 to-transparent px-4 pt-16 pb-4 text-ivory transition-opacity duration-[var(--duration-hover)] ease-[var(--ease-silk)] opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
+              <div className="flex items-end justify-between gap-3">
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <p className="micro-label font-medium text-ivory/90">
+                      {look.occasions[0]}
+                    </p>
+                    <span className="text-xs text-ivory/80">{look.finish}</span>
+                  </div>
+                  <h2 className="font-serif text-2xl leading-snug text-ivory">{look.title}</h2>
+                  <p className="text-sm text-ivory/85">{look.hair}</p>
+                </div>
+
+                <ArrowRight
+                  className="mb-1 h-5 w-5 shrink-0 -translate-x-2 text-ivory opacity-0 transition-[transform,opacity] duration-[var(--duration-hover)] ease-[var(--ease-silk)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-within:translate-x-0 group-focus-within:opacity-100"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+
+            {/* "View" cursor label — decorative, fine-pointer mouse devices only */}
             {cursor.active && (
               <span
                 aria-hidden="true"
                 style={{ left: cursor.x, top: cursor.y }}
-                className="pointer-events-none absolute z-10 hidden -translate-x-1/2 -translate-y-1/2 rounded-full bg-espresso px-3.5 py-1.5 font-sans text-xs font-medium tracking-[0.04em] text-ivory shadow-[var(--shadow-popover)] md:inline-flex"
+                className="pointer-events-none absolute z-10 hidden -translate-x-1/2 -translate-y-1/2 rounded-full bg-ivory px-3.5 py-1.5 font-sans text-xs font-medium tracking-[0.04em] text-espresso shadow-[var(--shadow-popover)] md:inline-flex"
               >
                 View
               </span>
             )}
-          </div>
-
-          <div className="space-y-1 px-4 py-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium tracking-[0.06em] uppercase text-bronze-deep">
-                {look.occasions[0]}
-              </p>
-              <span className="text-xs text-espresso-muted">{look.finish}</span>
-            </div>
-            <h2 className="font-serif text-2xl leading-snug text-espresso">{look.title}</h2>
-            <p className="text-sm text-espresso-muted">{look.hair}</p>
           </div>
         </Link>
 
