@@ -1,7 +1,11 @@
 import type {
+  AboutPageData,
+  AcademyPageData,
   BeforeAfterLook,
   BehindBeautyItem,
+  BridalPageData,
   CourseOption,
+  EditorialPageData,
   EnquiryFormValues,
   EnquirySubmitResult,
   FaqItem,
@@ -12,6 +16,7 @@ import type {
   LookListResponse,
   LookQueryParams,
   PackageOption,
+  PartyPageData,
   ServiceItem,
   StudioSettings,
   TestimonialItem,
@@ -1181,4 +1186,435 @@ export function getMockEnquiryCount(): number {
   } catch {
     return mockSubmittedEnquiries.size;
   }
+}
+
+/**
+ * MILESTONE 5 PAGE DATA — clearly marked dummy/placeholder content.
+ * Dummy prices and placeholder reviews must NOT reach the live site.
+ */
+export async function getBridalPageData(): Promise<BridalPageData> {
+  const bridalLooks = DUMMY_LOOKS.filter(
+    (l) =>
+      l.published &&
+      l.consentConfirmed &&
+      l.categories.some((c) =>
+        ['bridal', 'engagement', 'reception', 'haldi', 'mehendi', 'sangeet'].includes(c),
+      ),
+  );
+
+  return {
+    occasions: ['All', 'Bridal', 'Muhurtham', 'Engagement', 'Reception', 'Haldi', 'Mehendi', 'Sangeet'],
+    packages: [
+      {
+        id: 'pkg-classic',
+        serviceSlug: 'bridal',
+        name: 'Classic',
+        tagline: 'Timeless HD bridal artistry for a calm single-event morning.',
+        priceFrom: 18000,
+        isDummyPrice: true,
+        featured: false,
+        features: [
+          { label: 'Skin prep & hydration', value: 'yes' },
+          { label: 'HD bridal makeup', value: 'yes' },
+          { label: 'Airbrush upgrade', value: 'optional' },
+          { label: 'Classic hairstyling', value: 'yes' },
+          { label: 'Saree / dupatta draping', value: 'yes' },
+          { label: 'Lashes & touch-up blot kit', value: 'yes' },
+          { label: 'Dedicated trial session', value: 'optional' },
+          { label: 'Second outfit changeover', value: 'no' },
+          { label: 'Extended ceremony stay-on', value: 'no' },
+        ],
+      },
+      {
+        id: 'pkg-signature',
+        serviceSlug: 'bridal',
+        name: 'Signature',
+        tagline: 'Our most requested balance of skin-first HD or airbrush finish and full styling.',
+        priceFrom: 26000,
+        isDummyPrice: true,
+        featured: true,
+        features: [
+          { label: 'Skin prep & hydration', value: 'yes' },
+          { label: 'HD bridal makeup', value: 'yes' },
+          { label: 'Airbrush upgrade', value: 'yes' },
+          { label: 'Classic hairstyling', value: 'yes' },
+          { label: 'Saree / dupatta draping', value: 'yes' },
+          { label: 'Lashes & touch-up blot kit', value: 'yes' },
+          { label: 'Dedicated trial session', value: 'optional' },
+          { label: 'Second outfit changeover', value: 'yes' },
+          { label: 'Extended ceremony stay-on', value: 'no' },
+        ],
+      },
+      {
+        id: 'pkg-premium',
+        serviceSlug: 'bridal',
+        name: 'Premium',
+        tagline: 'Full-day calm companionship from trial through final reception portraits.',
+        priceFrom: 42000,
+        isDummyPrice: true,
+        featured: false,
+        features: [
+          { label: 'Skin prep & hydration', value: 'yes' },
+          { label: 'HD bridal makeup', value: 'yes' },
+          { label: 'Airbrush upgrade', value: 'yes' },
+          { label: 'Classic hairstyling', value: 'yes' },
+          { label: 'Saree / dupatta draping', value: 'yes' },
+          { label: 'Lashes & touch-up blot kit', value: 'yes' },
+          { label: 'Dedicated trial session', value: 'yes' },
+          { label: 'Second outfit changeover', value: 'yes' },
+          { label: 'Extended ceremony stay-on', value: 'yes' },
+        ],
+      },
+    ],
+    looks: bridalLooks,
+    terms: [
+      {
+        id: 'term-trial',
+        title: 'Trial sessions',
+        content:
+          'Trials can be scheduled 4 to 8 weeks before your ceremony in natural daylight at the studio. They cover undertone matching, eye intensity, and one hairstyle direction.',
+      },
+      {
+        id: 'term-travel',
+        title: 'Venue travel & destination weddings',
+        content:
+          'On-location coverage is available across Bengaluru and for destination weddings across India. Travel, early-morning call charges, and accommodation are itemized transparently in your quote.',
+      },
+      {
+        id: 'term-booking',
+        title: 'Booking & date holds',
+        content:
+          'Submitting an enquiry checks availability only and does not hold or confirm a date. Dates are formally blocked only after a direct consultation and written confirmation.',
+      },
+      {
+        id: 'term-cancellation',
+        title: 'Rescheduling & cancellation',
+        content:
+          'Rescheduling requests depend on date availability and should be shared as early as possible. Exact retainer and cancellation terms are included clearly in every personalized proposal.',
+      },
+    ],
+  };
+}
+
+export async function getPartyPageData(): Promise<PartyPageData> {
+  const looks = DUMMY_LOOKS.filter(
+    (l) => l.published && l.consentConfirmed && l.categories.some((c) => ['party', 'sangeet', 'reception'].includes(c)),
+  );
+
+  return {
+    offerings: [
+      {
+        slug: 'party',
+        title: 'Party & cocktail glam',
+        summary:
+          'Effortless, long-wear looks for wedding guests, receptions, cocktail nights, and milestone dinners.',
+        includes: ['Skin-first prep', 'Luminous HD or satin finish', 'Custom eye balance', 'Lashes'],
+        imageLabel: 'Party glam portrait',
+        occasionParam: 'Party',
+      },
+      {
+        slug: 'personal-makeover',
+        title: 'Personal makeover',
+        summary:
+          'One-on-one transformations tailored for family celebrations, festive portraits, and everyday confidence.',
+        includes: ['Undertone matching', 'Natural skin enhancement', 'Light brow & lip shaping'],
+        imageLabel: 'Personal makeover frame',
+        occasionParam: 'Party',
+      },
+      {
+        slug: 'hair-draping',
+        title: 'Hairstyling & saree draping',
+        summary:
+          'Crisp Kanjeevaram and organza pleats, low buns, textured braids, and sleek blowouts pinned cleanly for comfort.',
+        includes: ['Heat-safe hair prep', 'Fresh flower placement', 'Pre-pleating option', 'Secure invisible pinning'],
+        imageLabel: 'Hair & drape studio frame',
+        occasionParam: 'Party',
+      },
+      {
+        slug: 'groups',
+        title: 'Family & group bookings',
+        summary:
+          'Coordinated getting-ready timelines for mothers, sisters, bridesmaids, and wedding parties with calm assistant support.',
+        includes: ['Staggered timing plan', 'Matched natural aesthetics', 'On-location setup'],
+        imageLabel: 'Group styling session',
+        occasionParam: 'Party',
+      },
+    ],
+    looks,
+  };
+}
+
+export async function getEditorialPageData(): Promise<EditorialPageData> {
+  return {
+    pillars: [
+      {
+        slug: 'editorial',
+        title: 'Editorial',
+        description: 'Print and digital beauty crafted to hold up under macro lenses and quiet natural light.',
+      },
+      {
+        slug: 'fashion',
+        title: 'Fashion',
+        description: 'Campaign and lookbook direction built to echo garment silhouettes, textiles, and moodboards.',
+      },
+      {
+        slug: 'celebrity',
+        title: 'Celebrity',
+        description: 'Discreet, press-ready glam with calm turnaround and flash-tested finishes.',
+      },
+      {
+        slug: 'stage',
+        title: 'Stage',
+        description: 'Sculpted definition engineered for distance, warm spotlights, and live performance.',
+      },
+    ],
+    gallery: [
+      {
+        id: 'ed-1',
+        title: 'Monochrome resortwear',
+        category: 'Editorial',
+        caption: 'Second-skin balm texture and raw brows for morning studio light.',
+        image: null,
+        imageLabel: 'Editorial 01 · Linen campaign',
+        alt: 'Placeholder frame for monochrome linen editorial look',
+        aspect: 'portrait',
+      },
+      {
+        id: 'ed-2',
+        title: 'Handloom drape series',
+        category: 'Fashion',
+        caption: 'Draped bronze contour paired with brushed-back hair for silk textiles.',
+        image: null,
+        imageLabel: 'Fashion 02 · Handloom lookbook',
+        alt: 'Placeholder frame for handloom fashion lookbook portrait',
+        aspect: 'editorial',
+      },
+      {
+        id: 'ed-3',
+        title: 'Evening press preview',
+        category: 'Celebrity',
+        caption: 'Velvet espresso tight-line and soft satin complexion under camera flash.',
+        image: null,
+        imageLabel: 'Celebrity 03 · Evening press',
+        alt: 'Placeholder frame for celebrity press preview beauty look',
+        aspect: 'portrait',
+      },
+      {
+        id: 'ed-4',
+        title: 'Classical stage recital',
+        category: 'Stage',
+        caption: 'Crisp linear eye framing designed to read effortlessly from the auditorium.',
+        image: null,
+        imageLabel: 'Stage 04 · Spotlight look',
+        alt: 'Placeholder frame for classical stage performance makeup',
+        aspect: 'landscape',
+      },
+      {
+        id: 'ed-5',
+        title: 'Jewellery close-up study',
+        category: 'Editorial',
+        caption: 'Zero heavy powdering so skin luminosity complements heritage gold.',
+        image: null,
+        imageLabel: 'Editorial 05 · Jewellery study',
+        alt: 'Placeholder frame for jewellery close-up beauty editorial',
+        aspect: 'editorial',
+      },
+    ],
+    credits: [
+      {
+        id: 'cr-1',
+        role: 'Photography',
+        name: 'Sample studio credit',
+        project: 'Autumn linen campaign (placeholder)',
+      },
+      {
+        id: 'cr-2',
+        role: 'Styling',
+        name: 'Sample wardrobe team',
+        project: 'Handloom editorial story (placeholder)',
+      },
+      {
+        id: 'cr-3',
+        role: 'Art direction',
+        name: 'Sample creative desk',
+        project: 'Jewellery portrait series (placeholder)',
+      },
+      {
+        id: 'cr-4',
+        role: 'Publication',
+        name: 'Sample digital issue',
+        project: 'South India craft feature (placeholder)',
+      },
+    ],
+  };
+}
+
+export async function getAcademyPageData(): Promise<AcademyPageData> {
+  return {
+    courses: [
+      {
+        slug: 'self-grooming-intensive',
+        title: 'Self-grooming intensive',
+        level: 'Beginner',
+        duration: '2 days · 6 hours total',
+        fee: 8500,
+        isDummyPrice: true,
+        summary: 'Learn a calm, flattering 15-minute everyday routine plus an effortless festive look using your own kit.',
+        highlights: ['Personal undertone audit', 'Skin prep for daily wear', 'Quick eye & lip transitions'],
+        batches: [
+          { id: 'b-sg-1', startDate: '2027-01-23', seats: 6, schedule: 'Sat–Sun, 10:30 AM – 1:30 PM' },
+          { id: 'b-sg-2', startDate: '2027-02-20', seats: 8, schedule: 'Sat–Sun, 10:30 AM – 1:30 PM' },
+        ],
+      },
+      {
+        slug: 'pro-bridal-foundation',
+        title: 'Pro bridal foundations',
+        level: 'Beginner to intermediate',
+        duration: '4 weeks · Small batch',
+        fee: 65000,
+        isDummyPrice: true,
+        summary: 'Hands-on mastery of Indian skin undertones, colour correction, HD & airbrush base work, hairstyling, and draping.',
+        highlights: ['Live supervised practice', 'Client kit curation guide', 'Portfolio lighting basics'],
+        batches: [
+          { id: 'b-pf-1', startDate: '2027-02-01', seats: 4, schedule: 'Mon–Thu, 11:00 AM – 3:00 PM' },
+          { id: 'b-pf-2', startDate: '2027-03-08', seats: 6, schedule: 'Mon–Thu, 11:00 AM – 3:00 PM' },
+        ],
+      },
+      {
+        slug: 'skin-first-masterclass',
+        title: 'Skin-first bridal masterclass',
+        level: 'Working artists',
+        duration: '3 days · Intensive',
+        fee: 32000,
+        isDummyPrice: true,
+        summary: 'Refine close-up texture, humidity-resistant prep, and understated modern bridal looks for editorial portfolios.',
+        highlights: ['Zero-cake base layering', 'Lighting & camera tests', 'Direct 1-on-1 feedback'],
+        batches: [
+          { id: 'b-sm-1', startDate: '2027-02-15', seats: 5, schedule: 'Tue–Thu, 11:00 AM – 4:00 PM' },
+          { id: 'b-sm-2', startDate: '2027-03-22', seats: 6, schedule: 'Tue–Thu, 11:00 AM – 4:00 PM' },
+        ],
+      },
+    ],
+    syllabus: [
+      {
+        id: 'skin-prep',
+        title: 'Skin prep',
+        summary: 'Building a calm, balanced canvas across dry, oily, combination, and mature skin.',
+        topics: ['Identifying skin barrier needs', 'Humidity-safe hydration', 'Targeted priming without pilling', 'Sanitation & brush hygiene'],
+      },
+      {
+        id: 'base',
+        title: 'Base',
+        summary: 'Seamless Indian undertone matching, light correction, and flashback-free setting.',
+        topics: ['Olive, golden & neutral undertones', 'Micro-concealing pigmentation', 'HD brush vs airbrush misting', 'Strategic powder placement'],
+      },
+      {
+        id: 'eyes',
+        title: 'Eyes',
+        summary: 'Tailored shaping for hooded, almond, round, and deep-set eyes with quiet precision.',
+        topics: ['Soft diffused kohl & liner', 'Satin bridal dimension', 'Individual lash customization', 'Feathered natural brows'],
+      },
+      {
+        id: 'lips',
+        title: 'Lips',
+        summary: 'Long-wear sculpted lips that stay comfortable through long ceremonies.',
+        topics: ['Lip prep & neutralization', 'Balancing two-toned lips', 'Satin, soft-matte & tinted finishes', 'Fade-graceful touch-up technique'],
+      },
+      {
+        id: 'complete-look',
+        title: 'Complete look',
+        summary: 'Bringing makeup, hairstyling, draping, jewellery, and client care into one cohesive story.',
+        topics: ['Natural light check vs flash', 'Saree pleating & dupatta pinning', 'Client timeline pacing', 'Calm communication on wedding mornings'],
+      },
+    ],
+    studentWork: [
+      {
+        id: 'sw-1',
+        title: 'Morning bridal practice',
+        caption: 'Soft rosewood tones and sheer skin finish from Batch 04 (placeholder).',
+        image: null,
+        imageLabel: 'Student look 01',
+        alt: 'Placeholder frame for student bridal practice work',
+      },
+      {
+        id: 'sw-2',
+        title: 'Evening satin reception',
+        caption: 'Smoked cocoa lid with balanced highlight (placeholder).',
+        image: null,
+        imageLabel: 'Student look 02',
+        alt: 'Placeholder frame for student reception practice work',
+      },
+      {
+        id: 'sw-3',
+        title: 'Daylight minimalist base',
+        caption: 'No-cake undertone matching exercise (placeholder).',
+        image: null,
+        imageLabel: 'Student look 03',
+        alt: 'Placeholder frame for student daylight makeup study',
+      },
+    ],
+  };
+}
+
+export async function getAboutPageData(): Promise<AboutPageData> {
+  return {
+    story: [
+      'Aanya Rao Makeup Studio began with a simple observation: too many women stepped out of bridal chairs looking like someone else. We built a calmer alternative — skin-first, unhurried, and anchored in natural light.',
+      'Whether it is a 5:00 AM Kanjeevaram muhurtham, an intimate reception, an editorial campaign, or a small-batch academy morning, every appointment begins by listening to how you want to feel.',
+      'Our aesthetic balances editorial restraint with real durability for Indian celebrations, warm climates, and hours of genuine emotion.',
+    ],
+    training: [
+      {
+        period: 'Foundation',
+        title: 'Classical colour theory & skin science',
+        detail: 'Trained in undertone calibration, sensitive-skin prep, and camera-aware layering (placeholder bio).',
+      },
+      {
+        period: 'Editorial & film',
+        title: 'Lighting, texture & movement on set',
+        detail: 'Experience adapting looks across harsh daylight, warm temple lamps, and studio strobes (placeholder bio).',
+      },
+      {
+        period: 'Academy',
+        title: 'Mentoring independent artists',
+        detail: 'Curriculum built around hands-on feedback, hygiene standards, and calm client hospitality (placeholder bio).',
+      },
+    ],
+    principles: [
+      {
+        title: 'Skin stays visible',
+        body: 'We enhance texture instead of masking it beneath heavy opaque layers.',
+      },
+      {
+        title: 'Calm over chaos',
+        body: 'Thoughtful prep, clean tools, and quiet pacing turn getting ready into part of the celebration.',
+      },
+      {
+        title: 'Timeless, never loud',
+        body: 'Balanced proportions that feel modern today and still authentic in twenty years.',
+      },
+    ],
+    behindTheChair: [
+      {
+        id: 'atc-1',
+        label: 'Window light setup',
+        caption: 'Shade matching is always checked beside daylight before locking the final finish.',
+        aspect: 'portrait',
+        arched: true,
+      },
+      {
+        id: 'atc-2',
+        label: 'Sanitized studio kit',
+        caption: 'Brushes, palettes, and disposable tools are prepared fresh for every single booking.',
+        aspect: 'landscape',
+      },
+      {
+        id: 'atc-3',
+        label: 'Quiet morning prep',
+        caption: 'Hydration and unhurried conversation before a single drop of foundation.',
+        aspect: 'square',
+      },
+    ],
+    testimonials: DUMMY_TESTIMONIALS,
+  };
 }
