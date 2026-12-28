@@ -253,15 +253,17 @@ export function BeforeAfterSlider({
           className="peer sr-only"
         />
 
-        {/* 1px ivory hairline + 48px frosted round handle with two thin arrows + keyboard focus ring */}
+        {/* 1px ivory hairline + 48px frosted round handle driven strictly by transform */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 w-px bg-ivory shadow-[var(--shadow-soft)] peer-focus-visible:[&>span]:ring-2 peer-focus-visible:[&>span]:ring-espresso peer-focus-visible:[&>span]:ring-offset-2 peer-focus-visible:[&>span]:ring-offset-ivory"
-          style={{ left: 'var(--ba-pos, 50%)' }}
+          className="pointer-events-none absolute inset-0 will-change-transform peer-focus-visible:[&>span>span]:ring-2 peer-focus-visible:[&>span>span]:ring-espresso peer-focus-visible:[&>span>span]:ring-offset-2 peer-focus-visible:[&>span>span]:ring-offset-ivory"
+          style={{ transform: 'translateX(var(--ba-pos, 50%))' }}
         >
-          <span className="absolute top-1/2 left-1/2 inline-flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-ivory/75 bg-ivory/72 text-espresso shadow-[var(--shadow-popover)] backdrop-blur-[12px]">
-            <ChevronLeft className="-mr-0.5 h-4 w-4" strokeWidth={1.5} />
-            <ChevronRight className="-ml-0.5 h-4 w-4" strokeWidth={1.5} />
+          <span className="relative block h-full w-px bg-ivory shadow-[var(--shadow-soft)]">
+            <span className="absolute top-1/2 left-1/2 inline-flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-ivory/75 bg-ivory/72 text-espresso shadow-[var(--shadow-popover)] backdrop-blur-[12px]">
+              <ChevronLeft className="-mr-0.5 h-4 w-4" strokeWidth={1.5} />
+              <ChevronRight className="-ml-0.5 h-4 w-4" strokeWidth={1.5} />
+            </span>
           </span>
         </div>
       </div>

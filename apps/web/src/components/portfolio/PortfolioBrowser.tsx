@@ -8,7 +8,6 @@ import { useGSAP } from '@gsap/react';
 import { LayoutGroup } from 'motion/react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import type { LookListResponse, LookSort } from '@makeover/shared';
-import { PORTFOLIO_CATEGORIES } from '@makeover/shared';
 import { Button, Chip, EmptyState, FormField } from '@/components/ui';
 import { LookCard, type LookCardOriginRect } from './LookCard';
 
@@ -18,6 +17,7 @@ const SCROLL_KEY = 'aanya_portfolio_scroll';
 
 export interface PortfolioBrowserProps {
   data: LookListResponse;
+  categories: ReadonlyArray<{ slug: string; label: string }>;
   activeCategory: string;
   activeSearch: string;
   activeSort: LookSort;
@@ -26,6 +26,7 @@ export interface PortfolioBrowserProps {
 
 export function PortfolioBrowser({
   data,
+  categories,
   activeCategory,
   activeSearch,
   activeSort,
@@ -220,7 +221,7 @@ export function PortfolioBrowser({
             aria-label="Filter looks by category"
             className="flex flex-wrap gap-2 border-t border-sand pt-4"
           >
-            {PORTFOLIO_CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const count = data.counts[cat.slug] ?? 0;
               const selected = activeCategory === cat.slug;
               return (
@@ -288,7 +289,7 @@ export function PortfolioBrowser({
             <LookCard
               key={look.id}
               look={look}
-              priority={index < 3}
+              priority={index === 0}
               onOpen={handleOpenCard}
               className="lg:[&:nth-child(3n+2)]:relative lg:[&:nth-child(3n+2)]:top-12"
             />

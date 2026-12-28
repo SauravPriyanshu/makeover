@@ -77,13 +77,15 @@ export function ImageFrame({
           alt={alt}
           fill
           priority={priority}
-          loading={priority ? undefined : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
+          loading={priority ? 'eager' : 'lazy'}
           sizes={sizes}
-          data-image-state={imageState}
+          data-image-state={priority ? 'loaded' : imageState}
           onLoad={() => setImageState('loaded')}
           onError={() => setImageState('loaded')}
           className={cn(
-            'image-frame-img object-cover',
+            !priority && 'image-frame-img',
+            'object-cover',
             isPortrait ? 'object-[50%_20%]' : 'object-center',
             imgClassName,
           )}

@@ -3,8 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { MessageCircle } from 'lucide-react';
-import { buildWhatsAppUrl } from '@makeover/shared';
 import { cn } from '@/lib/cn';
+
+function formatWhatsAppUrl(whatsappDigits: string, message: string): string {
+  const cleanDigits = whatsappDigits.replace(/\D/g, '');
+  return `https://wa.me/${cleanDigits}?text=${encodeURIComponent(message)}`;
+}
 
 export interface WhatsAppButtonProps {
   whatsapp: string;
@@ -52,7 +56,7 @@ export function WhatsAppButton({
   }, [pathname, placement]);
 
   const hidden = isFloatingHome && heroCtaVisible;
-  const href = buildWhatsAppUrl(whatsapp, message);
+  const href = formatWhatsAppUrl(whatsapp, message);
 
   return (
     <a

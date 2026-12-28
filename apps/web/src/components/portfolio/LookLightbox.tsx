@@ -279,11 +279,22 @@ export function LookLightbox({ detail }: LookLightboxProps) {
       gsap.to(dialogRef.current, { opacity: 0, duration: 0.35, ease: 'power2.in' });
     }
 
+    // Pure transform-based shrink animation (no top/left/width/height tweening).
+    const dx = endRect.left - startRect.left;
+    const dy = endRect.top - startRect.top;
+    const sx = startRect.width > 0 ? endRect.width / startRect.width : 1;
+    const sy = startRect.height > 0 ? endRect.height / startRect.height : 1;
+
+    Object.assign(clone.style, {
+      transformOrigin: 'top left',
+      willChange: 'transform',
+    });
+
     gsap.to(clone, {
-      top: endRect.top,
-      left: endRect.left,
-      width: endRect.width,
-      height: endRect.height,
+      x: dx,
+      y: dy,
+      scaleX: sx,
+      scaleY: sy,
       duration: 0.55,
       ease: 'power3.inOut',
       onComplete: () => {

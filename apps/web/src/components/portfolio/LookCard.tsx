@@ -117,8 +117,10 @@ export function LookCard({ look, onOpen, priority = false, className }: LookCard
             {cursor.active && (
               <span
                 aria-hidden="true"
-                style={{ left: cursor.x, top: cursor.y }}
-                className="pointer-events-none absolute z-10 hidden -translate-x-1/2 -translate-y-1/2 rounded-full bg-ivory px-3.5 py-1.5 font-sans text-xs font-medium tracking-[0.04em] text-espresso shadow-[var(--shadow-popover)] md:inline-flex"
+                style={{
+                  transform: `translate3d(${cursor.x}px, ${cursor.y}px, 0) translate(-50%, -50%)`,
+                }}
+                className="pointer-events-none absolute top-0 left-0 z-10 hidden rounded-full bg-ivory px-3.5 py-1.5 font-sans text-xs font-medium tracking-[0.04em] text-espresso shadow-[var(--shadow-popover)] will-change-transform md:inline-flex"
               >
                 View
               </span>

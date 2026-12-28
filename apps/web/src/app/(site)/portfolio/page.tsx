@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { lookSortSchema, type LookSort } from '@makeover/shared';
+import { lookSortSchema, PORTFOLIO_CATEGORIES, type LookSort } from '@makeover/shared';
 import { getLooks } from '@/lib/data';
 import { PageTransition } from '@/components/motion';
 import { PortfolioBrowser } from '@/components/portfolio';
@@ -54,6 +54,7 @@ export default async function PortfolioPage({
 
         <PortfolioBrowser
           data={data}
+          categories={PORTFOLIO_CATEGORIES}
           activeCategory={activeCategory}
           activeSearch={activeSearch}
           activeSort={activeSort}
