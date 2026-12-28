@@ -7,6 +7,7 @@ import type { LookItem } from '@makeover/shared';
 import type { FindYourLookOptions } from '@/lib/data';
 import { Button, Card, Chip, MediaFrame } from '@/components/ui';
 import { SaveLookButton } from '@/components/portfolio';
+import { ViewCursorFrame } from '@/components/portfolio/ViewCursorFrame';
 
 export interface FindYourLookProps {
   looks: LookItem[];
@@ -195,14 +196,16 @@ export function FindYourLook({ looks, options }: FindYourLookProps) {
                     href={`/portfolio/${look.slug}`}
                     className="block focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-espresso"
                   >
-                    <MediaFrame
-                      src={look.image}
-                      alt={look.alt}
-                      label={look.imageLabel}
-                      aspect="portrait"
-                      className="rounded-none"
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    />
+                    <ViewCursorFrame>
+                      <MediaFrame
+                        src={look.image}
+                        alt={look.alt}
+                        label={look.imageLabel}
+                        aspect="portrait"
+                        className="rounded-none"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      />
+                    </ViewCursorFrame>
                   </Link>
                   <SaveLookButton
                     lookId={look.id}

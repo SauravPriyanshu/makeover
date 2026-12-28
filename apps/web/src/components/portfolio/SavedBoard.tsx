@@ -7,6 +7,7 @@ import type { LookItem } from '@makeover/shared';
 import { clearSavedLooks, removeSavedLook, useSavedLookIds } from '@/lib/saved';
 import { Button, Card, EmptyState, MediaFrame, Modal, Skeleton, useToast } from '@/components/ui';
 import { ShareButton } from './ShareButton';
+import { ViewCursorFrame } from './ViewCursorFrame';
 
 const emptySubscribe = () => () => {};
 
@@ -132,14 +133,16 @@ export function SavedBoard({ allLooks }: SavedBoardProps) {
               href={`/portfolio/${look.slug}`}
               className="block focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-espresso"
             >
-              <MediaFrame
-                src={look.image}
-                alt={look.alt}
-                label={look.imageLabel}
-                aspect="portrait"
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="rounded-none"
-              />
+              <ViewCursorFrame>
+                <MediaFrame
+                  src={look.image}
+                  alt={look.alt}
+                  label={look.imageLabel}
+                  aspect="portrait"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="rounded-none"
+                />
+              </ViewCursorFrame>
             </Link>
 
             <div className="flex flex-1 flex-col justify-between gap-4 p-5">

@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { LookItem } from '@makeover/shared';
 import { ImageFrame } from '@/components/motion/ImageFrame';
 import { SaveLookButton } from './SaveLookButton';
+import { ViewCursorFrame } from './ViewCursorFrame';
 
 export interface LookCardOriginRect {
   top: number;
@@ -26,29 +27,13 @@ export interface LookCardProps {
 
 /**
  * Editorial 3:4 portfolio card.
- * - Hover & keyboard focus: image scales to 1.04 (0.7s ease-silk), soft bottom gradient
+ * - Hover & keyboard focus: image scales to 1.05 (0.7s ease-silk), soft bottom gradient
  *   reveals look name and metadata, and an arrow slides in 8px.
  * - Touch devices (hover: none): bottom gradient and look name stay always visible.
- * - Fine-pointer devices show a "View" label over the photo area only.
+ * - Fine-pointer devices show the shared frosted "View" cursor lens over the photo area only.
  * - Keeps all original DOM text and order identical to the content baseline.
  */
 export function LookCard({ look, onOpen, priority = false, className }: LookCardProps) {
-  const [cursor, setCursor] = useState<{ x: number; y: number; active: boolean }>({
-    x: 0,
-    y: 0,
-    active: false,
-  });
-
-  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== 'mouse') return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    setCursor({
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
-      active: true,
-    });
-  }
-
   function handleClick(event: React.MouseEvent<HTMLAnchorElement>) {
     const media = event.currentTarget.querySelector<HTMLElement>('[data-card-media="true"]');
     const r = (media ?? event.currentTarget).getBoundingClientRect();
@@ -72,12 +57,7 @@ export function LookCard({ look, onOpen, priority = false, className }: LookCard
           onClick={handleClick}
           className="relative block overflow-hidden rounded-[var(--radius-card)] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-ivory"
         >
-          <div
-            data-card-media="true"
-            onPointerMove={handlePointerMove}
-            onPointerLeave={() => setCursor((prev) => ({ ...prev, active: false }))}
-            className="relative overflow-hidden md:cursor-none"
-          >
+          <ViewCursorFrame data-card-media="true">
             {/* Inner image scale owned strictly by hover/focus CSS (1.05 over 0.7s ease-silk) */}
             <div className="transition-transform duration-700 ease-[var(--ease-silk)] will-change-transform group-hover:[transform:scale(1.05)] group-focus-within:[transform:scale(1.05)]">
               <ImageFrame
@@ -113,20 +93,7 @@ export function LookCard({ look, onOpen, priority = false, className }: LookCard
                 />
               </div>
             </div>
-
-            {/* "View" cursor label — decorative, fine-pointer mouse devices only */}
-            {cursor.active && (
-              <span
-                aria-hidden="true"
-                style={{
-                  transform: `translate3d(${cursor.x}px, ${cursor.y}px, 0) translate(-50%, -50%)`,
-                }}
-                className="pointer-events-none absolute top-0 left-0 z-10 hidden rounded-full bg-ivory px-3.5 py-1.5 font-sans text-xs font-medium tracking-[0.04em] text-espresso shadow-[var(--shadow-popover)] will-change-transform md:inline-flex"
-              >
-                View
-              </span>
-            )}
-          </div>
+          </ViewCursorFrame>
         </Link>
 
         {/* Save toggle sits outside the link so cursor remains normal and click won't open modal */}

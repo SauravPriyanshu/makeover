@@ -126,9 +126,10 @@ export function LookLightbox({ detail }: LookLightboxProps) {
   }, [detail.nextSlug, detail.prevSlug, detail.related, router]);
 
   // Open animation via GSAP Flip (0.8s, power3.inOut) with details arriving at 2/3 (0.53s).
+  // StrictMode-safe: always restores media/details opacity on cleanup, and marks openAnimated
+  // only once the animation genuinely completes.
   useEffect(() => {
     if (hasPlayedOpenRef.current) return;
-    hasPlayedOpenRef.current = true;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const stored = readStoredOrigin();
@@ -138,87 +139,114 @@ export function LookLightbox({ detail }: LookLightboxProps) {
 
     // Only play the Flip grow-from-card animation on initial open, never when switching prev/next.
     if (reduced || stored.openAnimated || !originRect || !container || !detail.look.image) {
+      hasPlayedOpenRef.current = true;
       return;
     }
-
-    markOpenAnimated(stored);
 
     const mediaEl = container.querySelector<HTMLElement>('[data-lightbox-media="true"]');
     const detailsEl = container.querySelector<HTMLElement>('[data-lightbox-details="true"]');
     if (!mediaEl) return;
 
+    const targetRect = mediaEl.getBoundingClientRect();
+    if (targetRect.width <= 0 || targetRect.height <= 0) {
+      hasPlayedOpenRef.current = true;
+      return;
+    }
+
+    let cancelled = false;
+    let clone: HTMLImageElement | null = null;
+    let detailsTween: gsap.core.Tween | null = null;
+    let flipTween: gsap.core.Timeline | null = null;
+
     isAnimatingRef.current = true;
     gsap.set(mediaEl, { opacity: 0 });
     if (detailsEl) gsap.set(detailsEl, { opacity: 0, y: 18 });
 
-    let cancelled = false;
-    let clone: HTMLImageElement | null = null;
+    const revealImmediately = () => {
+      gsap.set(mediaEl, { clearProps: 'opacity,transform' });
+      if (detailsEl) gsap.set(detailsEl, { clearProps: 'opacity,transform' });
+      clone?.remove();
+      clone = null;
+      isAnimatingRef.current = false;
+    };
 
-    void decodeImage(detail.look.image).then(() => {
-      if (cancelled || !mediaEl) {
-        isAnimatingRef.current = false;
-        return;
-      }
+    void decodeImage(detail.look.image)
+      .then(() => {
+        if (cancelled) {
+          revealImmediately();
+          return;
+        }
 
-      const targetRect = mediaEl.getBoundingClientRect();
-      clone = document.createElement('img');
-      clone.src = detail.look.image ?? '';
-      clone.alt = '';
-      clone.setAttribute('aria-hidden', 'true');
-      Object.assign(clone.style, {
-        position: 'fixed',
-        top: `${targetRect.top}px`,
-        left: `${targetRect.left}px`,
-        width: `${targetRect.width}px`,
-        height: `${targetRect.height}px`,
-        objectFit: 'cover',
-        objectPosition: '50% 20%',
-        borderRadius: '16px',
-        zIndex: '60',
-        pointerEvents: 'none',
-        boxShadow: '0 24px 60px -20px rgba(30,27,24,0.28)',
-      });
-      document.body.appendChild(clone);
+        const freshRect = mediaEl.getBoundingClientRect();
+        if (freshRect.width <= 0 || freshRect.height <= 0) {
+          revealImmediately();
+          return;
+        }
 
-      const endState = Flip.getState(clone);
-      gsap.set(clone, {
-        top: originRect.top,
-        left: originRect.left,
-        width: originRect.width,
-        height: originRect.height,
-        borderRadius: originRect.borderRadius || '16px',
-      });
-
-      // Morph clone from clicked card into magazine spread frame (0.8s, power3.inOut)
-      Flip.to(endState, {
-        targets: clone,
-        duration: 0.8,
-        ease: 'power3.inOut',
-        onComplete: () => {
-          gsap.set(mediaEl, { opacity: 1 });
-          clone?.remove();
-          clone = null;
-          isAnimatingRef.current = false;
-        },
-      });
-
-      // Details arrive two-thirds of the way through (0.53s)
-      if (detailsEl) {
-        gsap.to(detailsEl, {
-          opacity: 1,
-          y: 0,
-          duration: 0.45,
-          delay: 0.53,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
+        clone = document.createElement('img');
+        clone.src = detail.look.image ?? '';
+        clone.alt = '';
+        clone.setAttribute('aria-hidden', 'true');
+        Object.assign(clone.style, {
+          position: 'fixed',
+          top: `${freshRect.top}px`,
+          left: `${freshRect.left}px`,
+          width: `${freshRect.width}px`,
+          height: `${freshRect.height}px`,
+          objectFit: 'cover',
+          objectPosition: '50% 20%',
+          borderRadius: '16px',
+          zIndex: '60',
+          pointerEvents: 'none',
+          boxShadow: '0 24px 60px -20px rgba(30,27,24,0.28)',
         });
-      }
-    });
+        document.body.appendChild(clone);
+
+        const endState = Flip.getState(clone);
+        gsap.set(clone, {
+          top: originRect.top,
+          left: originRect.left,
+          width: originRect.width,
+          height: originRect.height,
+          borderRadius: originRect.borderRadius || '16px',
+        });
+
+        // Morph clone from clicked card into magazine spread frame (0.8s, power3.inOut)
+        flipTween = Flip.to(endState, {
+          targets: clone,
+          duration: 0.8,
+          ease: 'power3.inOut',
+          onComplete: () => {
+            hasPlayedOpenRef.current = true;
+            markOpenAnimated(stored);
+            gsap.set(mediaEl, { clearProps: 'opacity,transform' });
+            clone?.remove();
+            clone = null;
+            isAnimatingRef.current = false;
+          },
+        });
+
+        // Details arrive two-thirds of the way through (0.53s)
+        if (detailsEl) {
+          detailsTween = gsap.to(detailsEl, {
+            opacity: 1,
+            y: 0,
+            duration: 0.45,
+            delay: 0.53,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          });
+        }
+      })
+      .catch(() => {
+        revealImmediately();
+      });
 
     return () => {
       cancelled = true;
-      clone?.remove();
-      isAnimatingRef.current = false;
+      flipTween?.kill();
+      detailsTween?.kill();
+      revealImmediately();
     };
   }, [detail.look.image]);
 
