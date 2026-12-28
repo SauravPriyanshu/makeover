@@ -20,11 +20,11 @@ export function HeroSection({ hero }: HeroSectionProps) {
   return (
     <section
       aria-labelledby="home-hero-title"
-      className="relative overflow-x-clip bg-ivory pt-[84px] pb-10 sm:pt-[96px] md:pb-14 lg:flex lg:min-h-[100svh] lg:items-center lg:pt-[84px] lg:pb-8"
+      className="relative overflow-x-clip bg-ivory pt-[78px] pb-10 sm:pt-[96px] md:pb-14 lg:flex lg:min-h-[100svh] lg:items-center lg:pt-[84px] lg:pb-8"
     >
-      <div className="container-studio relative z-10 grid items-center gap-7 sm:gap-9 lg:grid-cols-12 lg:gap-12">
+      <div className="container-studio relative z-10 grid items-center gap-6 sm:gap-9 lg:grid-cols-12 lg:gap-12">
         {/* Left: Editorial headline & actions */}
-        <div className="space-y-4 sm:space-y-5 lg:col-span-6 lg:pr-4 xl:col-span-7">
+        <div className="space-y-3.5 sm:space-y-5 lg:col-span-6 lg:pr-4 xl:col-span-7">
           <div className="space-y-3 sm:space-y-4">
             <p className="micro-label hero-rise-label font-medium text-bronze-deep">
               {hero.eyebrow}
@@ -75,7 +75,7 @@ export function HeroSection({ hero }: HeroSectionProps) {
           {/* Quiet studio pillars — hairline separated */}
           <ul
             aria-label="Studio focus"
-            className="hero-rise-note flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-sand pt-4 text-sm text-espresso-muted sm:pt-5"
+            className="hero-rise-note flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-sand pt-3 text-sm text-espresso-muted sm:gap-x-6 sm:gap-y-2 sm:pt-5"
           >
             {hero.pillars.map((pillar) => (
               <li key={pillar} className="inline-flex items-center gap-2">

@@ -150,17 +150,17 @@ export function Navbar({
         className={cn(
           preview ? 'relative w-full' : 'fixed inset-x-0 top-0 z-40',
           // Frosted ivory layer lives on a pseudo-element and fades only its opacity over 0.3s.
-          'isolate before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:border-b before:border-espresso/10 before:bg-ivory/72 before:backdrop-blur-[12px] before:transition-opacity before:duration-300 before:ease-[var(--ease-silk)]',
+          'isolate before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:border-b before:border-espresso/12 before:bg-ivory/94 before:backdrop-blur-[16px] before:transition-opacity before:duration-300 before:ease-[var(--ease-silk)]',
           isSolid ? 'before:opacity-100 text-espresso' : 'before:opacity-0',
           !isSolid && (onLightHeroInk ? 'text-ivory' : 'text-espresso'),
         )}
       >
         <div className="container-studio flex h-[72px] items-center justify-between gap-2 sm:gap-4">
-          {/* Studio wordmark — wraps cleanly on 375px phones so menu button never clips */}
+          {/* Studio wordmark — balanced wrap on 375px–430px phones, single line on sm+ */}
           <Link
             href="/"
             className={cn(
-              'inline-flex min-h-11 min-w-0 items-center rounded-sm font-serif text-2xl leading-[1.02] font-medium tracking-tight transition-colors duration-[var(--duration-hover)] sm:shrink-0 sm:leading-normal sm:whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4',
+              'inline-flex min-h-11 min-w-0 max-w-[15ch] items-center rounded-sm font-serif text-[1.25rem] leading-[1.08] font-medium tracking-[-0.015em] transition-colors duration-[var(--duration-hover)] sm:max-w-none sm:shrink-0 sm:text-2xl sm:leading-normal sm:tracking-tight sm:whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4',
               onLightHeroInk
                 ? 'text-ivory hover:text-bronze focus-visible:outline-ivory'
                 : 'text-espresso hover:text-bronze-deep focus-visible:outline-espresso',

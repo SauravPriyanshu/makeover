@@ -37,7 +37,7 @@ export function Footer({ settings, serviceItems, navLinks }: FooterProps) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-flex min-h-11 items-center text-sm text-ivory/90 transition-colors hover:text-bronze focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-bronze rounded-sm"
+                    className="inline-flex min-h-11 min-w-11 items-center text-sm text-ivory/90 transition-colors hover:text-bronze focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-bronze rounded-sm"
                   >
                     {item.label}
                   </Link>
@@ -54,7 +54,7 @@ export function Footer({ settings, serviceItems, navLinks }: FooterProps) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex min-h-11 items-center text-sm text-ivory/90 transition-colors hover:text-bronze focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-bronze rounded-sm"
+                    className="inline-flex min-h-11 min-w-11 items-center text-sm text-ivory/90 transition-colors hover:text-bronze focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-bronze rounded-sm"
                   >
                     {link.label}
                   </Link>

@@ -67,15 +67,16 @@ export function WhatsAppButton({
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
       className={cn(
-        'inline-flex h-12 items-center justify-center gap-2.5 rounded-full border border-bronze/40 bg-espresso px-5 font-sans text-sm font-medium text-ivory shadow-[var(--shadow-popover)] transition-[background-color,opacity,transform] duration-300 ease-[var(--ease-silk)] hover:bg-espresso-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso',
-        placement === 'floating' &&
-          'fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 sm:right-6 sm:bottom-6',
+        'inline-flex h-12 items-center justify-center gap-2.5 rounded-full border border-bronze/40 bg-espresso font-sans text-sm font-medium text-ivory shadow-[var(--shadow-popover)] transition-[background-color,opacity,transform] duration-300 ease-[var(--ease-silk)] hover:bg-espresso-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso',
+        placement === 'floating'
+          ? 'fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 w-12 px-0 sm:right-6 sm:bottom-6 sm:w-auto sm:px-5'
+          : 'px-5',
         hidden ? 'pointer-events-none translate-y-2 opacity-0' : 'translate-y-0 opacity-100',
         className,
       )}
     >
       <MessageCircle className="h-5 w-5 shrink-0 text-bronze" strokeWidth={1.6} aria-hidden="true" />
-      <span>{label}</span>
+      <span className={cn(placement === 'floating' && 'sr-only sm:not-sr-only')}>{label}</span>
     </a>
   );
 }

@@ -264,23 +264,23 @@
 }
 
 .hero-rise-label {
-  animation: hero-rise-in 0.8s var(--ease-silk) 150ms both;
+  animation: hero-rise-in 0.6s var(--ease-silk) 80ms both;
 }
 
 .hero-rise-headline {
-  animation: hero-rise-in 0.8s var(--ease-silk) 250ms both;
+  animation: hero-rise-in 0.65s var(--ease-silk) 160ms both;
 }
 
 .hero-rise-paragraph {
-  animation: hero-rise-in 0.8s var(--ease-silk) 450ms both;
+  animation: hero-rise-in 0.65s var(--ease-silk) 280ms both;
 }
 
 .hero-rise-buttons {
-  animation: hero-rise-in 0.8s var(--ease-silk) 600ms both;
+  animation: hero-rise-in 0.6s var(--ease-silk) 380ms both;
 }
 
 .hero-rise-note {
-  animation: hero-rise-in 0.8s var(--ease-silk) 750ms both;
+  animation: hero-rise-in 0.6s var(--ease-silk) 480ms both;
 }
 
 /* Shimmer for Skeleton placeholders */
