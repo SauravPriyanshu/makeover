@@ -170,7 +170,7 @@ export const SEED_LOOKS = [
   {
     slug: 'soft-rose-kanjeevaram-bride',
     title: 'Soft rose Kanjeevaram',
-    image: null,
+    image: '/images/look-soft-rose-kanjeevaram.png',
     beforeImage: null,
     imageLabel: 'Bridal · Soft rose Kanjeevaram',
     beforeLabel: 'Before · Bare prepped skin',
@@ -197,7 +197,7 @@ export const SEED_LOOKS = [
   {
     slug: 'espresso-velvet-reception',
     title: 'Espresso velvet reception',
-    image: null,
+    image: '/images/look-espresso-reception.png',
     beforeImage: null,
     imageLabel: 'Reception · Espresso velvet',
     beforeLabel: 'Before · Prepped evening canvas',
@@ -224,7 +224,7 @@ export const SEED_LOOKS = [
   {
     slug: 'sunlit-dewy-haldi',
     title: 'Sunlit dewy haldi',
-    image: null,
+    image: '/images/look-sunlit-haldi.png',
     beforeImage: null,
     imageLabel: 'Haldi · Sunlit dewy',
     beforeLabel: 'Before · Hydrated morning skin',
@@ -250,7 +250,7 @@ export const SEED_LOOKS = [
   {
     slug: 'ivory-organza-engagement',
     title: 'Ivory organza engagement',
-    image: null,
+    image: '/images/look-ivory-engagement.png',
     beforeImage: null,
     imageLabel: 'Engagement · Ivory organza',
     beforeLabel: null,
@@ -276,7 +276,7 @@ export const SEED_LOOKS = [
   {
     slug: 'sage-courtyard-mehendi',
     title: 'Sage courtyard mehendi',
-    image: null,
+    image: '/images/look-sage-mehendi.png',
     beforeImage: null,
     imageLabel: 'Mehendi · Sage courtyard',
     beforeLabel: null,
@@ -301,7 +301,7 @@ export const SEED_LOOKS = [
   {
     slug: 'champagne-shimmer-sangeet',
     title: 'Champagne shimmer sangeet',
-    image: null,
+    image: '/images/look-champagne-sangeet.png',
     beforeImage: null,
     imageLabel: 'Sangeet · Champagne shimmer',
     beforeLabel: 'Before · Bare prepped skin',
@@ -327,7 +327,7 @@ export const SEED_LOOKS = [
   {
     slug: 'heritage-sindoor-bridal',
     title: 'Heritage sindoor bridal',
-    image: null,
+    image: '/images/look-heritage-sindoor.png',
     beforeImage: null,
     imageLabel: 'Bridal · Heritage sindoor',
     beforeLabel: null,
@@ -353,7 +353,7 @@ export const SEED_LOOKS = [
   {
     slug: 'quiet-linen-editorial',
     title: 'Quiet linen editorial',
-    image: null,
+    image: '/images/look-quiet-linen-editorial.png',
     beforeImage: null,
     imageLabel: 'Editorial · Quiet linen',
     beforeLabel: null,
@@ -378,7 +378,7 @@ export const SEED_LOOKS = [
   {
     slug: 'candlelit-guest-makeover',
     title: 'Candlelit guest makeover',
-    image: null,
+    image: '/images/look-candlelit-party.png',
     beforeImage: null,
     imageLabel: 'Party · Candlelit guest',
     beforeLabel: null,
@@ -403,7 +403,7 @@ export const SEED_LOOKS = [
   {
     slug: 'monsoon-silk-bridal',
     title: 'Monsoon silk bridal',
-    image: null,
+    image: '/images/look-monsoon-silk-bridal.png',
     beforeImage: null,
     imageLabel: 'Bridal · Monsoon silk',
     beforeLabel: null,
@@ -428,7 +428,7 @@ export const SEED_LOOKS = [
   {
     slug: 'sculpted-bronze-campaign',
     title: 'Sculpted bronze campaign',
-    image: null,
+    image: '/images/look-bronze-campaign.png',
     beforeImage: null,
     imageLabel: 'Editorial · Sculpted bronze',
     beforeLabel: null,
@@ -453,7 +453,7 @@ export const SEED_LOOKS = [
   {
     slug: 'pastel-pearl-engagement',
     title: 'Pastel pearl engagement',
-    image: null,
+    image: '/images/look-pastel-pearl-engagement.png',
     beforeImage: null,
     imageLabel: 'Engagement · Pastel pearl',
     beforeLabel: null,

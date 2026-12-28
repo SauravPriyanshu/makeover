@@ -94,6 +94,7 @@ export function HeroSection({ hero }: HeroSectionProps) {
               arched
               priority
               sizes="(max-width: 640px) 330px, (max-width: 1024px) 390px, 460px"
+              imgClassName="object-top"
               className="shadow-[var(--shadow-soft)]"
             />
           </div>

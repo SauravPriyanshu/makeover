@@ -42,6 +42,7 @@ export interface PartyOffering {
   title: string;
   summary: string;
   includes: string[];
+  image?: string | null;
   imageLabel: string;
   occasionParam: string;
 }
@@ -128,6 +129,7 @@ export interface AboutPageData {
     id: string;
     label: string;
     caption: string;
+    image?: string | null;
     aspect: 'portrait' | 'editorial' | 'landscape' | 'square';
     arched?: boolean;
   }>;

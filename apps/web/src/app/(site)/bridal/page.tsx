@@ -48,12 +48,14 @@ export default async function BridalPage() {
 
           <div className="mx-auto w-full max-w-[360px] lg:col-span-5 lg:ml-auto lg:max-w-[400px]">
             <MediaFrame
-              alt="Placeholder arched bridal portrait"
+              src="/images/after-bridal-1.png"
+              alt="Signature skin-first Indian bridal portrait"
               label="Bridal hero portrait"
               aspect="portrait"
               arched
               priority
               sizes="(max-width: 1024px) 360px, 400px"
+              imgClassName="object-top"
               className="shadow-[var(--shadow-soft)]"
             />
           </div>

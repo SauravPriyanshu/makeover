@@ -48,11 +48,14 @@ export default async function AcademyPage() {
 
           <div className="lg:col-span-5">
             <MediaFrame
-              alt="Placeholder frame for hands-on makeup academy class"
+              src="/images/academy-class.png"
+              alt="Small-batch hands-on makeup academy class in the studio"
               label="Academy classroom session"
-              aspect="landscape"
+              aspect="portrait"
+              arched
               priority
-              sizes="(max-width: 1024px) 100vw, 480px"
+              sizes="(max-width: 1024px) 100vw, 440px"
+              className="mx-auto max-w-[420px] shadow-[var(--shadow-soft)]"
             />
           </div>
         </div>

@@ -59,11 +59,13 @@ export default async function PartyPage() {
               >
                 <div className={flip ? 'md:order-2 md:col-span-5' : 'md:col-span-5'}>
                   <MediaFrame
-                    alt={`Placeholder frame for ${offering.title}`}
+                    src={offering.image}
+                    alt={offering.title}
                     label={offering.imageLabel}
                     aspect={index === 0 ? 'portrait' : 'editorial'}
                     arched={index === 0}
                     sizes="(max-width: 768px) 100vw, 440px"
+                    imgClassName="object-top"
                   />
                 </div>
 

@@ -20,12 +20,14 @@ export default async function AboutPage() {
         <div className="container-studio grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="mx-auto w-full max-w-[360px] lg:col-span-5 lg:mx-0">
             <MediaFrame
-              alt={`Placeholder portrait frame for ${settings.brand}`}
+              src="/images/about-artist.png"
+              alt={`Artist portrait for ${settings.brand}`}
               label="Artist portrait"
               aspect="portrait"
               arched
               priority
               sizes="(max-width: 1024px) 360px, 440px"
+              imgClassName="object-top"
               className="shadow-[var(--shadow-soft)]"
             />
           </div>
@@ -121,7 +123,8 @@ export default async function AboutPage() {
             {data.behindTheChair.map((frame) => (
               <figure key={frame.id} className="space-y-3">
                 <MediaFrame
-                  alt={`Placeholder frame for ${frame.label}`}
+                  src={frame.image}
+                  alt={frame.label}
                   label={frame.label}
                   aspect={frame.aspect}
                   arched={frame.arched}
