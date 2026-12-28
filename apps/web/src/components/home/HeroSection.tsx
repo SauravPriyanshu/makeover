@@ -98,14 +98,6 @@ export function HeroSection({ hero }: HeroSectionProps) {
               className="shadow-[var(--shadow-soft)]"
             />
           </div>
-
-          {/* Editorial note tucked cleanly below on mobile and beside bottom edge on desktop */}
-          <div className="mt-4 rounded-[var(--radius-card)] border border-nude bg-white px-5 py-4 shadow-[var(--shadow-soft)] lg:absolute lg:-left-16 lg:bottom-8 lg:mt-0 lg:max-w-[260px]">
-            <p className="font-sans text-xs font-semibold tracking-[0.08em] uppercase text-rose-deep">
-              {hero.captionTitle}
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-espresso-muted">{hero.captionBody}</p>
-          </div>
         </div>
       </div>
     </section>
