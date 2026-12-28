@@ -55,7 +55,7 @@ export function PhoneMenu({
 }: PhoneMenuProps) {
   const pathname = usePathname();
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
-  const [servicesOpen, setServicesOpen] = useState(true);
+  const [servicesOpen, setServicesOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const servicesListId = useId();
@@ -133,7 +133,7 @@ export function PhoneMenu({
               id={headingId}
               href="/"
               onClick={onClose}
-              className="inline-flex min-h-12 min-w-0 items-center rounded-sm font-serif text-2xl leading-[1.02] font-medium tracking-tight text-espresso focus-visible:outline-2 focus-visible:outline-espresso"
+              className="inline-flex min-h-12 min-w-0 max-w-[15ch] items-center rounded-sm font-serif text-[1.25rem] leading-[1.08] font-medium tracking-[-0.015em] text-espresso sm:max-w-none sm:text-2xl sm:leading-normal sm:tracking-tight focus-visible:outline-2 focus-visible:outline-espresso"
             >
               {settings.brand}
             </Link>
@@ -263,7 +263,7 @@ export function PhoneMenu({
           </nav>
 
           {/* Bottom actions */}
-          <div className="shrink-0 space-y-4 border-t border-sand bg-white px-4 py-5 sm:px-6">
+          <div className="shrink-0 space-y-3 border-t border-sand bg-white px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6">
             <Link
               href="/contact"
               onClick={onClose}

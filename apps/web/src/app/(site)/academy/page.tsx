@@ -37,17 +37,17 @@ export default async function AcademyPage() {
               Practical training built around Indian undertones, natural light judgement, hygiene,
               and calm client pacing — never rushed auditorium demos.
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
                 href="/contact?type=academy"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-espresso px-7 text-sm font-medium text-ivory transition-colors hover:bg-espresso-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-espresso px-7 text-sm font-medium text-ivory transition-colors hover:bg-espresso-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso sm:w-auto"
               >
                 <span>Enquire about classes</span>
                 <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               </Link>
               <a
                 href="#syllabus"
-                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-espresso px-6 text-sm font-medium text-espresso transition-colors hover:bg-sand/50"
+                className="inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-control)] border border-espresso px-6 text-sm font-medium text-espresso transition-colors hover:bg-sand/50 sm:w-auto"
               >
                 Explore syllabus
               </a>

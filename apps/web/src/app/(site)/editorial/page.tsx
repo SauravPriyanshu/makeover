@@ -38,7 +38,7 @@ export default async function EditorialPage() {
             <div className="lg:col-span-4 lg:flex lg:justify-end">
               <Link
                 href="/contact?type=editorial&occasion=Editorial"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-ivory px-7 text-sm font-medium text-espresso transition-colors hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-bronze"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-ivory px-7 text-sm font-medium text-espresso transition-colors hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-bronze sm:w-auto"
               >
                 <span>Discuss a shoot</span>
                 <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />

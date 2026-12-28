@@ -38,7 +38,7 @@ export function SiteShell({ settings, serviceItems, navLinks, children }: SiteSh
         transparentOverHero={isHome}
         heroTone="espresso"
       />
-      <main id="main-content" className={cn('flex-1 pb-20 sm:pb-0', !isHome && 'pt-[72px]')}>
+      <main id="main-content" className={cn('flex-1 pb-24 sm:pb-0', !isHome && 'pt-[72px]')}>
         {children}
       </main>
     </div>

@@ -37,17 +37,17 @@ export default async function BridalPage() {
               From dawn muhurtham silks to late-night receptions, each look is crafted around your
               features, climate, and comfort — luminous up close and effortless in photographs.
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
                 href="/contact?type=bridal&occasion=Bridal"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-espresso px-7 text-sm font-medium text-ivory transition-colors hover:bg-espresso-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-espresso px-7 text-sm font-medium text-ivory transition-colors hover:bg-espresso-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso sm:w-auto"
               >
                 <span>Enquire for bridal dates</span>
                 <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               </Link>
               <a
                 href="#packages"
-                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-espresso px-7 text-sm font-medium text-espresso transition-colors hover:bg-espresso hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso"
+                className="inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-control)] border border-espresso px-7 text-sm font-medium text-espresso transition-colors hover:bg-espresso hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-espresso sm:w-auto"
               >
                 Compare packages
               </a>
