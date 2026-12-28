@@ -237,7 +237,9 @@ export function Navbar({
               )}
             </div>
 
-            {navLinks.map((link) => {
+            {navLinks
+              .filter((link) => link.href !== '/contact')
+              .map((link) => {
               const active = pathname === link.href;
               return (
                 <Link

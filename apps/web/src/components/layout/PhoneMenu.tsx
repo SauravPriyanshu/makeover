@@ -210,7 +210,9 @@ export function PhoneMenu({
             </div>
 
             <ul className="divide-y divide-sand py-2">
-              {navLinks.map((link) => {
+              {navLinks
+                .filter((link) => link.href !== '/contact')
+                .map((link) => {
                 const active = pathname === link.href;
                 const idx = stagger++;
                 return (
