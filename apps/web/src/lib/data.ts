@@ -1,17 +1,26 @@
 import type {
   BeforeAfterLook,
   BehindBeautyItem,
+  CourseOption,
+  EnquiryFormValues,
+  EnquirySubmitResult,
+  FaqItem,
   HomeContent,
   JourneyStep,
   LookDetailResponse,
   LookItem,
   LookListResponse,
   LookQueryParams,
+  PackageOption,
   ServiceItem,
   StudioSettings,
   TestimonialItem,
 } from '@makeover/shared';
-import { PORTFOLIO_CATEGORIES } from '@makeover/shared';
+import {
+  enquiryFormSchema,
+  formatEnquiryWhatsAppMessage,
+  PORTFOLIO_CATEGORIES,
+} from '@makeover/shared';
 
 /**
  * Single source of truth for studio brand & contact details, navigation, and page content.
@@ -965,4 +974,211 @@ export async function getAllPublishedLooks(): Promise<LookItem[]> {
 export async function getLooksByIds(ids: readonly string[]): Promise<LookItem[]> {
   const idSet = new Set(ids);
   return DUMMY_LOOKS.filter((item) => idSet.has(item.id) && item.published);
+}
+
+/**
+ * DUMMY COURSES, PACKAGES & FAQs — replaced via Express API in the API milestone.
+ */
+const DUMMY_COURSES: CourseOption[] = [
+  {
+    slug: 'self-grooming-intensive',
+    title: 'Self-grooming intensive',
+    level: 'Beginner',
+    duration: '2 days · Small batch',
+    batches: ['2027-01-23', '2027-02-20'],
+  },
+  {
+    slug: 'pro-bridal-foundation',
+    title: 'Pro bridal foundations',
+    level: 'Beginner to intermediate',
+    duration: '4 weeks · Hands-on',
+    batches: ['2027-02-01', '2027-03-08'],
+  },
+  {
+    slug: 'skin-first-masterclass',
+    title: 'Skin-first bridal masterclass',
+    level: 'Working artists',
+    duration: '3 days · Intensive',
+    batches: ['2027-02-15', '2027-03-22'],
+  },
+];
+
+const DUMMY_PACKAGES: PackageOption[] = [
+  { name: 'Classic', summary: 'HD bridal makeup, classic hairstyling & saree draping.' },
+  { name: 'Signature', summary: 'HD or airbrush base, bespoke hairstyling, draping & prep ritual.' },
+  { name: 'Premium', summary: 'Full-day artistry, trial session, outfit changeover & touch-up kit.' },
+];
+
+const DUMMY_FAQS: FaqItem[] = [
+  {
+    id: 'faq-confirm',
+    question: 'Does submitting this enquiry confirm my booking?',
+    answer:
+      'No. Sending an enquiry checks availability for your date. A booking is only confirmed once the artist speaks with you directly and shares next steps.',
+  },
+  {
+    id: 'faq-phone',
+    question: 'Can I reach out directly on WhatsApp instead?',
+    answer:
+      'Yes. Saving the enquiry first helps share your exact date, venue, and inspiration looks in one structured WhatsApp message.',
+  },
+  {
+    id: 'faq-travel',
+    question: 'Do you travel outside Bengaluru?',
+    answer:
+      'Yes, venue travel across Bengaluru and destination weddings are available. Travel terms are outlined clearly in your quote.',
+  },
+  {
+    id: 'faq-classes',
+    question: 'How do academy enquiries differ from bridal enquiries?',
+    answer:
+      'Choosing Academy / classes switches the wizard to course, preferred batch, and experience questions so you skip irrelevant event fields.',
+  },
+];
+
+export async function getCourseOptions(): Promise<CourseOption[]> {
+  return DUMMY_COURSES;
+}
+
+export async function getPackageOptions(): Promise<PackageOption[]> {
+  return DUMMY_PACKAGES;
+}
+
+export async function getContactFaqs(): Promise<FaqItem[]> {
+  return DUMMY_FAQS;
+}
+
+export interface FindYourLookOptions {
+  occasions: string[];
+  styles: string[];
+  finishes: string[];
+  hairs: string[];
+}
+
+export async function getFindYourLookOptions(): Promise<FindYourLookOptions> {
+  const published = DUMMY_LOOKS.filter((l) => l.published && l.consentConfirmed);
+  return {
+    occasions: Array.from(new Set(published.flatMap((l) => l.occasions))).sort(),
+    styles: Array.from(new Set(published.map((l) => l.style))).sort(),
+    finishes: Array.from(new Set(published.map((l) => l.finish))).sort(),
+    hairs: Array.from(new Set(published.map((l) => l.hair))).sort(),
+  };
+}
+
+/**
+ * Mock enquiry persistence keyed by idempotencyKey so double submits never duplicate records.
+ * Supports deterministic error simulation via `options.simulateError` for QA / Playwright.
+ */
+const mockSubmittedEnquiries = new Map<string, EnquirySubmitResult>();
+const MOCK_STORAGE_KEY = 'aanya_mock_enquiries';
+
+function readStoredEnquiry(idempotencyKey: string): EnquirySubmitResult | null {
+  const mem = mockSubmittedEnquiries.get(idempotencyKey);
+  if (mem) return mem;
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(MOCK_STORAGE_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw) as Record<string, EnquirySubmitResult>;
+    return map[idempotencyKey] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function storeSubmittedEnquiry(result: EnquirySubmitResult): void {
+  mockSubmittedEnquiries.set(result.idempotencyKey, result);
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = window.sessionStorage.getItem(MOCK_STORAGE_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, EnquirySubmitResult>) : {};
+    map[result.idempotencyKey] = result;
+    window.sessionStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota / privacy mode errors.
+  }
+}
+
+export class EnquirySubmitError extends Error {
+  public readonly code: string;
+  public readonly fieldErrors?: Record<string, string>;
+
+  constructor(code: string, message: string, fieldErrors?: Record<string, string>) {
+    super(message);
+    this.name = 'EnquirySubmitError';
+    this.code = code;
+    this.fieldErrors = fieldErrors;
+  }
+}
+
+export async function submitEnquiry(
+  input: EnquiryFormValues,
+  options?: { simulateError?: boolean; delayMs?: number },
+): Promise<EnquirySubmitResult> {
+  const delayMs = options?.delayMs ?? 450;
+  await new Promise((resolve) => setTimeout(resolve, delayMs));
+
+  const parsed = enquiryFormSchema.safeParse(input);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] ?? 'form');
+      if (!fieldErrors[key]) fieldErrors[key] = issue.message;
+    }
+    throw new EnquirySubmitError(
+      'VALIDATION_ERROR',
+      'Please review the highlighted fields before submitting.',
+      fieldErrors,
+    );
+  }
+
+  // Silent honeypot reject (returns neutral error instead of leaking bot detection details).
+  if (parsed.data.website && parsed.data.website.trim().length > 0) {
+    throw new EnquirySubmitError('REJECTED', 'Unable to submit this enquiry. Please try again.');
+  }
+
+  // Deterministic failure test hook (for Playwright & QA).
+  if (options?.simulateError) {
+    throw new EnquirySubmitError(
+      'NETWORK_ERROR',
+      'We could not save your enquiry right now. Everything you typed is safe below — retry or reach out on WhatsApp or phone.',
+    );
+  }
+
+  // Idempotency guard prevents duplicate enquiries on double click or retry.
+  const existing = readStoredEnquiry(parsed.data.idempotencyKey);
+  if (existing) {
+    return { ...existing, duplicate: true };
+  }
+
+  const looks = await getLooksByIds(parsed.data.lookIds);
+  const course = DUMMY_COURSES.find((c) => c.slug === parsed.data.courseSlug);
+
+  const result: EnquirySubmitResult = {
+    id: `enq_${Date.now().toString(36)}`,
+    idempotencyKey: parsed.data.idempotencyKey,
+    duplicate: false,
+    receivedAt: new Date().toISOString(),
+    status: 'new',
+    whatsappMessage: formatEnquiryWhatsAppMessage(
+      parsed.data,
+      looks.map((l) => l.title),
+      course?.title,
+    ),
+  };
+
+  storeSubmittedEnquiry(result);
+  return result;
+}
+
+export function getMockEnquiryCount(): number {
+  if (typeof window === 'undefined') return mockSubmittedEnquiries.size;
+  try {
+    const raw = window.sessionStorage.getItem(MOCK_STORAGE_KEY);
+    if (!raw) return mockSubmittedEnquiries.size;
+    const map = JSON.parse(raw) as Record<string, EnquirySubmitResult>;
+    return Object.keys(map).length;
+  } catch {
+    return mockSubmittedEnquiries.size;
+  }
 }
