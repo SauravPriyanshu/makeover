@@ -51,18 +51,24 @@ export function ImageFrame({
   imgClassName,
 }: ImageFrameProps) {
   const [imageState, setImageState] = useState<'idle' | 'loading' | 'loaded'>('idle');
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const isPortrait = aspect === 'portrait' || aspect === 'editorial';
+  const showImage = Boolean(src) && failedSrc !== src;
 
   // Callback ref runs immediately when React attaches the <img> node.
-  // If the browser already loaded it before hydration, mark it 'loaded' right away.
+  // If the browser already loaded (or failed) before hydration, update state right away.
   const imgRef = useCallback((node: HTMLImageElement | null) => {
-    if (!node) return;
-    if (node.complete && node.naturalWidth > 0) {
-      setImageState('loaded');
+    if (!node || !src) return;
+    if (node.complete) {
+      if (node.naturalWidth > 0) {
+        setImageState('loaded');
+      } else {
+        setFailedSrc(src);
+      }
     } else if (!priority) {
       setImageState('loading');
     }
-  }, [priority]);
+  }, [priority, src]);
 
   return (
     <div
@@ -73,7 +79,7 @@ export function ImageFrame({
         className,
       )}
     >
-      {src ? (
+      {showImage && src ? (
         <Image
           ref={imgRef}
           src={src}
@@ -85,7 +91,7 @@ export function ImageFrame({
           sizes={sizes}
           data-image-state={priority ? 'loaded' : imageState}
           onLoad={() => setImageState('loaded')}
-          onError={() => setImageState('loaded')}
+          onError={() => setFailedSrc(src)}
           className={cn(
             !priority && 'image-frame-img',
             'object-cover',
