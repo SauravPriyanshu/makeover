@@ -58,12 +58,43 @@ const TAB_ITEMS: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> =
   { id: 'settings', label: 'Studio info', icon: <Settings className="h-4 w-4" strokeWidth={1.5} /> },
 ];
 
+const TAB_IDS = new Set<AdminTab>(['enquiries', 'photos', 'prices', 'classes', 'reviews', 'settings']);
+
+function parseTabParam(raw: string | null): AdminTab {
+  if (raw && TAB_IDS.has(raw as AdminTab)) return raw as AdminTab;
+  return 'enquiries';
+}
+
 export function AdminDashboard() {
   const router = useRouter();
   const { showToast } = useToast();
   const [authState, setAuthState] = useState<'checking' | 'signed-in'>('checking');
   const [adminEmail, setAdminEmail] = useState<string>('');
-  const [tab, setTab] = useState<AdminTab>('enquiries');
+  const [tab, setTabState] = useState<AdminTab>('enquiries');
+
+  // Keep active admin tab in URL so reloading or pressing Back keeps the exact section.
+  const setTab = useCallback((nextTab: AdminTab) => {
+    setTabState(nextTab);
+    try {
+      const url = new URL(window.location.href);
+      if (nextTab === 'enquiries') {
+        url.searchParams.delete('tab');
+      } else {
+        url.searchParams.set('tab', nextTab);
+      }
+      window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+    } catch {
+      // Ignore history errors.
+    }
+  }, []);
+
+  useEffect(() => {
+    function onPopState() {
+      setTabState(parseTabParam(new URLSearchParams(window.location.search).get('tab')));
+    }
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Re-auth modal state (shown if session expires mid-edit so typed drafts are NEVER lost)
   const [sessionExpired, setSessionExpired] = useState(false);
@@ -117,26 +148,58 @@ export function AdminDashboard() {
     }
   }, [showToast]);
 
+  // Initial mount: verify session & load all 7 datasets in ONE parallel roundtrip (cuts reload latency in half).
   useEffect(() => {
     let active = true;
-    adminFetch<{ email: string }>('/api/admin/me')
-      .then((res) => {
+    const savedTab = parseTabParam(new URLSearchParams(window.location.search).get('tab'));
+
+    Promise.all([
+      adminFetch<{ email: string }>('/api/admin/me'),
+      adminFetch<{ items: AdminEnquiry[] }>('/api/admin/enquiries'),
+      adminFetch<{ items: AdminLook[] }>('/api/admin/looks'),
+      adminFetch<{ items: AdminService[] }>('/api/admin/services'),
+      adminFetch<{ items: AdminPackage[] }>('/api/admin/packages'),
+      adminFetch<{ items: AdminCourse[] }>('/api/admin/courses'),
+      adminFetch<{ items: AdminTestimonial[] }>('/api/admin/testimonials'),
+      adminFetch<AdminSettings>('/api/admin/settings'),
+    ])
+      .then(([me, enq, lks, srv, pkg, crs, tst, stg]) => {
         if (!active) return;
-        setAdminEmail(res.email);
+        setTabState(savedTab);
+        setAdminEmail(me.email);
         setAdminHint();
+        setEnquiries(enq.items);
+        setLooks(lks.items);
+        setServices(srv.items);
+        setPackages(pkg.items);
+        setCourses(crs.items);
+        setTestimonials(tst.items);
+        setSettings(stg);
         setAuthState('signed-in');
-        void loadAll();
       })
-      .catch(() => {
+      .catch((err) => {
         if (!active) return;
-        clearAdminHint();
-        const nextPath = `${window.location.pathname}${window.location.search}`;
-        router.replace(`/admin/login?next=${encodeURIComponent(nextPath)}`);
+        if (err instanceof AdminClientError && err.status === 401) {
+          clearAdminHint();
+          const nextPath = `${window.location.pathname}${window.location.search}`;
+          router.replace(`/admin/login?next=${encodeURIComponent(nextPath)}`);
+        } else {
+          setAuthState('signed-in');
+          showToast({
+            title: 'Could not load studio data',
+            description: err instanceof Error ? err.message : 'Please try again.',
+            tone: 'error',
+          });
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingData(false);
       });
+
     return () => {
       active = false;
     };
-  }, [loadAll, router]);
+  }, [router, showToast]);
 
   useEffect(() => {
     function onExpired() {
